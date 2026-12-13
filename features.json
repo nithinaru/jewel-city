@@ -1,0 +1,12 @@
+{
+  "locked": false,
+  "features": [
+    {
+      "id": "f1",
+      "title": "Example: hero scene renders on load",
+      "criteria": "Open / and see the 3D scene within 3s, no console errors",
+      "test": "tests/f1-hero.spec.ts",
+      "passes": false
+    }
+  ]
+}
