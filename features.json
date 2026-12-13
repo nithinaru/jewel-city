@@ -76,7 +76,7 @@
       "title": "Fast + light",
       "criteria": "50+ fps on an M3 MacBook at 1440p while walking; total download under 25 MB",
       "test": "tests/f11-perf.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f12",

@@ -210,6 +210,8 @@ function Post() {
   const bloom = useRef<{ intensity: number } | null>(null);
   const ao = useRef<{ configuration: { intensity: number } } | null>(null);
   const { camera } = useThree();
+  // on big screens (1440p+) the ao pass runs at half res: same look at that pixel density, ~20% of the frame back
+  const big = useThree((s) => s.size.width * s.size.height * s.viewport.dpr * s.viewport.dpr > 2.6e6);
   const horizon = useMemo(() => new THREE.Color(), []);
   useEffect(() => { fog.uniforms.get("uBorder")!.value.set(BORDER.x, BORDER.z, BORDER.r0, BORDER.r1); }, [fog]);
   useFrame(() => {
@@ -232,7 +234,7 @@ function Post() {
   });
   return (
     <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
-      <N8AO ref={ao as never} aoRadius={4.5} distanceFalloff={0.8} intensity={2.6} quality="high" halfRes={false} color="#1a1410" />
+      <N8AO ref={ao as never} aoRadius={4.5} distanceFalloff={0.8} intensity={2.6} quality="high" halfRes={big} color="#1a1410" />
       <primitive object={fog} />
       <Bloom ref={bloom as never} luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={0.5} mipmapBlur radius={0.75} />
       <ToneMapping mode={tm === "agx" ? ToneMappingMode.AGX : ToneMappingMode.ACES_FILMIC} />

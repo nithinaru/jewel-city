@@ -76,3 +76,4 @@ Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the 
 - f10 done: `?film=1` = a 22 s shot (`lib/film.ts`): 2026 street at golden hour → fair rises at 3 s → glide over the west pool → climb past the tower → blue hour at 12 s, night at 15 s → wide over the bay with the beams. Camera, era, look blend and the shader clock (gems, water, beams) are all pure functions of the film clock; `&t=N` pins it, so frames match run to run. No hud, no walker.
   - The morph wave now always runs outward from you, both directions (it used to run far→near on the way back to 1915).
   - Camera path near the ground was raycast-checked against palms + lamps (shifted 3 m west to clear one).
+- f11 done: 1440p walking was 48.8 fps; the ao pass now runs at half res when the canvas is over ~2.6 MP (no visible difference at that density) → 60 fps (vsync). Total download 0.8 MB (everything is procedural; the biggest data is marina.json in the js bundle).
