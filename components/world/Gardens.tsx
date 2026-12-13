@@ -96,37 +96,50 @@ function hex(c: string) { const k = new THREE.Color(c); return `vec3(${k.r.toFix
 
 export const lampGlobe = new THREE.MeshStandardMaterial({ color: "#f6ecd6", emissive: "#ffcf8a", emissiveIntensity: 0, roughness: 0.3 });
 
-function palmGeometry(kind: "canary" | "fan") {
+// three palms the fair planted (canary island date, fan, date), two shapes each: frond count, droop and a
+// bent trunk differ, so rows don't read as one stamped tree
+type PalmKind = "canary" | "fan" | "date";
+const PALM = {
+  canary: { h: 9.5, r: 0.5, fronds: 22, len: 5.2, wid: 0.9, droop: 0.35, flare: 1.25 },
+  fan: { h: 15, r: 0.24, fronds: 16, len: 2.8, wid: 1.3, droop: 0.2, flare: 1.0 },
+  date: { h: 12, r: 0.32, fronds: 18, len: 4.2, wid: 0.75, droop: 0.5, flare: 1.1 },
+};
+function palmGeometry(kind: PalmKind, variant: number) {
   const b = new Builder();
   const trunkMat = MAT.trunk(), leaf = MAT.foliage();
-  const h = kind === "canary" ? 9.5 : 15, r = kind === "canary" ? 0.5 : 0.24;
-  b.lathe(trunkMat, 0, 0, 0, [[0, 0], [r * 1.5, 0], [r * 1.15, 0.8], [r, 2], [r * 0.95, h * 0.6], [r * (kind === "canary" ? 1.25 : 1.0), h], [0, h + 0.3]], 9);
-  const n = kind === "canary" ? 22 : 16, L = kind === "canary" ? 5.2 : 2.8;
+  const P = PALM[kind], h = P.h * (variant ? 0.88 : 1), r = P.r;
+  const bend = variant ? 0.9 : -0.5; // trunk lean at the top, in m
+  const trunk = new THREE.LatheGeometry([[0, 0], [r * 1.5, 0], [r * 1.15, 0.8], [r, 2], [r * 0.95, h * 0.6], [r * P.flare, h], [0, h + 0.3]].map(([x, y]) => new THREE.Vector2(x, y)), 9);
+  const tp = trunk.attributes.position;
+  for (let k = 0; k < tp.count; k++) tp.setX(k, tp.getX(k) + bend * Math.pow(tp.getY(k) / h, 2));
+  trunk.computeVertexNormals();
+  b.add(trunkMat, trunk);
+  const n = P.fronds - variant * 3, L = P.len * (variant ? 0.9 : 1);
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + (i % 2) * 0.13;
-    const droop = kind === "canary" ? 0.35 + (i % 3) * 0.22 : 0.2 + (i % 3) * 0.25;
-    const g = new THREE.PlaneGeometry(L, kind === "canary" ? 0.9 : 1.3, 8, 1);
+    const a = (i / n) * Math.PI * 2 + (i % 2) * 0.13 + variant * 0.4;
+    const droop = P.droop + ((i * 7 + variant * 3) % 4) * 0.18;
+    const g = new THREE.PlaneGeometry(L * (0.8 + ((i * 5) % 3) * 0.12), P.wid, 8, 1);
     const p = g.attributes.position;
+    const Li = L * (0.8 + ((i * 5) % 3) * 0.12);
     for (let k = 0; k < p.count; k++) {
-      const x = (p.getX(k) + L / 2) / L; // 0 at trunk, 1 at tip
+      const x = (p.getX(k) + Li / 2) / Li; // 0 at trunk, 1 at tip
       p.setY(k, p.getY(k) * (1 - x * 0.85) * (kind === "fan" ? 1 + Math.sin(x * 3) * 0.4 : 1));
-      p.setZ(k, -droop * x * x * L);
-      p.setX(k, x * L);
+      p.setZ(k, -droop * x * x * Li);
+      p.setX(k, x * Li);
     }
-    g.rotateX(-Math.PI / 2 + 0.3); // lay flat, then tilt
+    g.rotateX(-Math.PI / 2 + 0.3 - ((i * 3) % 4) * 0.12); // lay flat, then tilt (some fronds stand up)
     g.computeVertexNormals();
-    b.add(leaf, g, 0, h, 0, a, 0, 0);
+    b.add(leaf, g, bend, h, 0, a, 0, 0);
   }
   return b.meshes();
 }
 
-function scatter(positions: [number, number, number, number][]) {
-  // [x, z, scale, rot] -> matrices
-  // plus a small random lean so rows don't read as stamped copies
+function scatter(positions: ([number, number, number, number] | [number, number, number, number, number, number])[]) {
+  // [x, z, scale, rot, heightScale?, lean?] -> matrices. lean + height vary so rows don't read as stamped copies
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  return positions.map(([x, z, s, r]) => {
-    e.set(Math.sin(r * 3.1) * 0.06, r, Math.cos(r * 2.3) * 0.06, "YXZ");
-    return m.compose(new THREE.Vector3(x, 0, z), q.setFromEuler(e), new THREE.Vector3(s, s, s)).clone();
+  return positions.map(([x, z, s, r, sy = 1, lean = 0.06]) => {
+    e.set(Math.sin(r * 3.1) * lean, r, Math.cos(r * 2.3) * lean, "YXZ");
+    return m.compose(new THREE.Vector3(x, 0, z), q.setFromEuler(e), new THREE.Vector3(s, s * sy, s)).clone();
   });
 }
 
@@ -216,17 +229,21 @@ function buildGardens() {
   for (const m of b.meshes()) root.add(m);
 
   // palms: double rows on either side of the avenue of palms, canary and fan palms alternating
-  const canary: [number, number, number, number][] = [], fan: [number, number, number, number][] = [];
+  // two loose rows (fewer than before), uneven spacing, mixed kinds, each tree its own height + lean
+  const c = () => rnd() - 0.5; // this file's rnd is 0..1, these offsets want -0.5..0.5
+  const kinds: PalmKind[] = ["canary", "fan", "date"];
+  const buckets = new Map<string, [number, number, number, number, number, number][]>();
   const [a0, a1] = GARDEN.avenue;
-  for (const z of [a0 + 8.5, a1 - 8.5, a1 - 3.5]) { // inner row left out so the colonnade reads
-    for (let x = -470, i = 0; x <= 470; x += 8.5, i++) {
-      if (Math.abs(x) < 36 || rnd() < -0.3) continue; // a few gaps, like real plantings
-      const s = 0.72 + (rnd() + 0.5) * 0.55;
-      ((i + Math.round(z)) % 2 ? canary : fan).push([x + rnd() * 2.6, z + rnd() * 1.4, s, rnd() * 6.28]);
+  for (const z of [a0 + 9, a1 - 5, a1 - 11]) {
+    for (let x = -470; x <= 470; x += 6.5 + (c() + 0.5) * 5.5) {
+      if (Math.abs(x) < 38 || c() < (z === a1 - 11 ? 0.15 : -0.38)) continue; // third row only in patches
+      const kind = kinds[Math.floor((c() + 0.5) * 2.999)], v = c() > 0 ? 1 : 0;
+      const key = kind + v;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key)!.push([x + c() * 3, z + c() * 2.4, 0.78 + (c() + 0.5) * 0.4, c() * 6.28, 0.72 + (c() + 0.5) * 0.62, 0.03 + (c() + 0.5) * 0.11]);
     }
   }
-  root.add(instanced(palmGeometry("canary"), scatter(canary)));
-  root.add(instanced(palmGeometry("fan"), scatter(fan)));
+  buckets.forEach((list, key) => root.add(instanced(palmGeometry(key.slice(0, -1) as PalmKind, Number(key.slice(-1))), scatter(list))));
 
   // round trees (eucalyptus / acacia) in clumps along the garden edges and behind the green wall
   const tb = new Builder();

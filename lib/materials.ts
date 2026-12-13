@@ -75,12 +75,14 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
           // searchlights on the roofs around it, so it stays bright all the way up.
           float tower = step(1.2, ${flood.toFixed(3)});
           float hp = exp(-max(vWPos.y, 0.0) / 16.0) * 0.85 + 0.15;
-          float ht = 0.55 + 0.75 * exp(-max(vWPos.y, 0.0) / 38.0); // warm and bright at the base, falling off up the shaft
+          float ht = mix(0.72, 1.0, smoothstep(5.0, 125.0, vWPos.y)); // roof searchlights converge high: brighter toward the top
           float h = mix(hp, ht, tower);
           float sc = 0.5 + 0.5 * cos(6.2832 * (vWPos.x + vWPos.z) / 13.0);
           float scallop = mix(1.0, 0.45 + 0.75 * sc * sc, exp(-max(vWPos.y, 0.0) / 9.0) * (1.0 - tower));
           float facing = 1.0 - 0.8 * up;
-          totalEmissiveRadiance += uFloodColor * uFlood * ${flood.toFixed(3)} * h * scallop * facing * diffuseColor.rgb;
+          vec3 towerCol = mix(vec3(1.0, 0.68, 0.42), vec3(1.0, 0.97, 0.93), smoothstep(5.0, 110.0, vWPos.y)); // warm base, white top
+          vec3 fc = mix(uFloodColor, towerCol, tower);
+          totalEmissiveRadiance += fc * uFlood * ${flood.toFixed(3)} * h * scallop * facing * diffuseColor.rgb;
           totalEmissiveRadiance += uRecessColor * uFlood * ${recess.toFixed(3)} * diffuseColor.rgb;
         }`);
   };
@@ -127,6 +129,14 @@ export const MAT = {
   // tower-only finishes: flood > 1.2 puts them on the roof searchlights, not the low wall floods
   towerCore: () => finish({ color: "#c9b18c", grain: 0.05, flood: 1.25, contact: 0.1 }),
   towerGold: () => finish({ color: PAL.domeGold, roughness: 0.4, metalness: 0.3, grain: 0.04, flood: 1.5 }),
+  // the plates' red + green accents on the tower, red pointed domes, terracotta sculpture
+  towerRed: () => finish({ color: "#a8382c", roughness: 0.7, grain: 0.06, flood: 1.3 }),
+  towerGreen: () => finish({ color: "#4f8460", roughness: 0.7, grain: 0.06, flood: 1.3 }),
+  towerRedDome: () => finish({ color: "#b3452f", roughness: 0.6, grain: 0.08, flood: 1.35 }),
+  towerSculpt: () => finish({ color: "#b07658", roughness: 0.75, grain: 0.12, grainScale: 2, flood: 1.3 }),
+  // palace domes: green + red like the night colortype; flood > 1.2 so they read lit up high
+  domeGreen: () => finish({ color: "#6f9b68", roughness: 0.55, metalness: 0.1, grain: 0.05, flood: 1.25 }),
+  domeRed: () => finish({ color: "#a9533b", roughness: 0.6, grain: 0.06, flood: 1.25 }),
   statue: () => finish({ color: "#b8873f", roughness: 0.55, metalness: 0.2, grain: 0.1, grainScale: 2, flood: 1.2 }),
   lamp: () => finish({ color: PAL.lampGreen, roughness: 0.5, metalness: 0.3, grain: 0.05 }),
   cypress: () => finish({ color: PAL.cypress, roughness: 0.95, grain: 0.25, grainScale: 1.8, contact: 0.1 }),

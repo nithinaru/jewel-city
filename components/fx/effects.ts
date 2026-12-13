@@ -61,9 +61,6 @@ const gradeFrag = /* glsl */ `
     c = mix(vec3(l), c, uSat);
     c = (c - 0.5) * uContrast + 0.5;
     c = c * (1.0 - uLift) + uLift;
-    // tiny grain, film still not game demo
-    float n = fract(sin(dot(uv * 1000.0 + fract(time), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-    c += n * 0.012;
     outputColor = vec4(clamp(c, 0.0, 1.0), inputColor.a);
   }
 `;

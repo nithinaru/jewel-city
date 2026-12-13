@@ -39,3 +39,15 @@ Scores are mine unless marked reviewer. Each line: score, then the fix for the w
 - Gems need >= 102,000 anchor spots or `gemPoints` throws, so the count can't silently duplicate.
 - Dev-only `window.__r3f` / `window.__U` hooks exist for probing the scene in the critic loop.
 - `next.config.ts` turns off the dev badge so it doesn't show in screenshots.
+
+## Look fix pass (Nithin's notes after r5), 2026-12-13
+Notes: tower silhouette, gems in openings/cornices, night palace color + windows + beam haze + no grain, palms.
+- tower: square podium + tall square colonnade + octagonal drum + 2 octagonal colonnades + lantern, corner kiosks with red domes, horse-and-rider sculpture groups, red/green bay panels
+- gems: festoon curtains in the colonnade/octagon/lantern openings, swags on cornice lips, arch rim. per-gem glint strength so it's not uniform glitter
+- night: tower flood warm at base → white at top, green/red palace domes, lit arched windows (palace niches, clerestories, colonnade back walls), violet haze sprite at the Scintillator, grain removed
+- palms: 3 kinds x 2 shapes with bent trunks, per-tree height/lean/scale, uneven spacing, fewer
+- roof searchlights stopped 22 m short of the tower (they piled up into a hot spot)
+Critic: c1 golden 7.5 / night 7.5, c2 golden 8 / night 8. Stopped at 2 of max 3 rounds.
+Side by side with refs: shots/compare-golden.png, shots/compare-night.png (scripts/compare.py).
+Still open (not blocking): arch block a bit tall vs refs (~40% of height), sculpture groups tiny at hero distance, day glints faint, right palace dimmer than the colortype's glowing mass, water fills ~25% of desktop frame.
+Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the palm picker.

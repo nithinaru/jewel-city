@@ -6,6 +6,14 @@ import { MAT } from "@/lib/materials";
 import world from "@/lib/world.json";
 
 const FT = 0.3048;
+
+// arched windows lit from inside at night (the colortype's rows of glowing arches). intensity set per look
+export const windowGlow = new THREE.MeshStandardMaterial({ color: "#3b3229", emissive: "#ffb85c", emissiveIntensity: 0, roughness: 0.4 });
+export function archPane(w: number, h: number) {
+  const s = new THREE.Shape(), r = w / 2;
+  s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-r, 0);
+  return new THREE.ShapeGeometry(s, 8);
+}
 type P = (typeof world.palaces)[number];
 
 // shared heights (official guide): 70 ft cornice, 113 ft gables, 160 ft central domes
@@ -26,6 +34,12 @@ function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, 
   const t = 1.4;
   const dir = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
   b.archWall(M.stone, cx, 1.2, cz, len, CORNICE - 1.2, t, arches, ry);
+  // a lit window at the back of each small niche, on the pink wall behind
+  for (const a of arches) {
+    if (a.w > 6) continue;
+    const ux = Math.cos(ry), uz = -Math.sin(ry);
+    b.add(M.win, archPane(2.3, 5.2), cx + ux * a.cx - dir.x * 0.64, 5.4, cz + uz * a.cx - dir.z * 0.64, ry);
+  }
   // the cornice + parapet line
   b.box(M.trim, cx + dir.x * 0.6, CORNICE, cz + dir.z * 0.6, Math.abs(Math.cos(ry)) > 0.5 ? len + 2 : 2.6, 1.0, Math.abs(Math.cos(ry)) > 0.5 ? 2.6 : len + 2);
   b.box(M.stone, cx, CORNICE + 1.0, cz, Math.abs(Math.cos(ry)) > 0.5 ? len : 1.6, 1.6, Math.abs(Math.cos(ry)) > 0.5 ? 1.6 : len);
@@ -48,10 +62,10 @@ function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, 
 }
 
 function mats() {
-  return { stone: MAT.travertine(), trim: MAT.travertinePlain(), pink: MAT.pink(), recess: MAT.recess(), blue: MAT.shadowBlue(), roof: MAT.roof(), dome: MAT.domeGold(), burnt: MAT.burnt(), cypress: MAT.cypress(), glass: MAT.glass(), copper: MAT.copper(), turq: MAT.turquoise() };
+  return { domeGreen: MAT.domeGreen(), domeRed: MAT.domeRed(), win: windowGlow, stone: MAT.travertine(), trim: MAT.travertinePlain(), pink: MAT.pink(), recess: MAT.recess(), blue: MAT.shadowBlue(), roof: MAT.roof(), dome: MAT.domeGold(), burnt: MAT.burnt(), cypress: MAT.cypress(), glass: MAT.glass(), copper: MAT.copper(), turq: MAT.turquoise() };
 }
 
-function palace(b: Builder, M: ReturnType<typeof mats>, p: P) {
+function palace(b: Builder, M: ReturnType<typeof mats>, p: P, i: number) {
   const { x, z, w, d } = p;
   b.box(M.trim, x, 0, z, w + 1.6, 1.2, d + 1.6); // plinth
   b.box(M.pink, x, 1.2, z, w - 2.8, CORNICE - 1.4, d - 2.8); // body behind the arcade (pastel pink walls)
@@ -69,12 +83,17 @@ function palace(b: Builder, M: ReturnType<typeof mats>, p: P) {
   const cw = w * 0.5, cd = d * 0.42;
   b.box(M.stone, x, CORNICE, z, cw, GABLE - CORNICE - 6, cd);
   b.prism(M.roof, x, GABLE - 6, z, cw + 1, cd + 1, 6);
+  // clerestory: a row of arched windows along the long sides of the raised center
+  for (const sz of [1, -1]) for (let k = 0; k < Math.floor(cw / 6); k++) {
+    const wx = x - cw / 2 + 3 + k * 6;
+    b.add(M.win, archPane(2.4, 5.2), wx, CORNICE + 4, z + sz * (cd / 2 + 0.05), sz > 0 ? 0 : Math.PI);
+  }
   for (const s of [-1, 1]) b.prism(M.stone, x + s * (cw / 2 + 0.2), GABLE - 6.3, z, 0.6, cd + 1.6, 6.6); // gable ends
   if (p.id === "palace_of_machinery") return; // machinery had naves, no central dome
   // central dome on a drum
   b.cyl(M.stone, x, GABLE - 2, z, 10.5, 10.5, 6.5, 24);
   b.cyl(M.trim, x, GABLE + 4.5, z, 11.2, 11.0, 0.8, 24);
-  b.dome(M.dome, x, GABLE + 5.3, z, 10.5, DOME - GABLE - 7.8, 28);
+  b.dome(i % 2 ? M.domeRed : M.domeGreen, x, GABLE + 5.3, z, 10.5, DOME - GABLE - 7.8, 28);
   b.cyl(M.trim, x, DOME - 2.5, z, 1.2, 1.6, 2.5, 10);
 }
 
@@ -169,7 +188,7 @@ function fineArts(b: Builder, M: ReturnType<typeof mats>) {
 export function buildPalaces() {
   const b = new Builder();
   const M = mats();
-  for (const p of world.palaces) palace(b, M, p);
+  world.palaces.forEach((p, i) => palace(b, M, p, i));
   horticulture(b, M);
   festivalHall(b, M);
   courtArches(b, M);

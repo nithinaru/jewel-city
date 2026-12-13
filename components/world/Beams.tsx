@@ -84,7 +84,7 @@ function glowTexture() {
   const c = document.createElement("canvas"); c.width = c.height = 128;
   const g = c.getContext("2d")!;
   const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, "rgba(255,240,225,1)"); r.addColorStop(0.25, "rgba(220,200,255,0.45)"); r.addColorStop(1, "rgba(120,100,180,0)");
+  r.addColorStop(0, "rgba(255,236,250,1)"); r.addColorStop(0.18, "rgba(214,186,250,0.45)"); r.addColorStop(0.5, "rgba(150,118,210,0.14)"); r.addColorStop(1, "rgba(90,60,160,0)");
   g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -121,7 +121,7 @@ export default function Beams() {
       const a = (i / 14) * Math.PI * 2 + 0.3, r = 120 + (i % 3) * 40;
       const src = new THREE.Vector3(Math.cos(a) * r, 26 + (i % 2) * 6, Math.sin(a) * r * 0.8 - 40);
       const d = tgt.clone().sub(src);
-      geos.push(beam(src, d.clone().normalize(), d.length(), 0.4, 5, new THREE.Color("#fff1dc"), 0.005));
+      geos.push(beam(src, d.clone().normalize(), d.length() - 22, 0.4, 5, new THREE.Color("#fff1dc"), 0.005)); // stop short of the wall so they don't pile up into a hot spot
     }
     // beams off the top of the tower (todd: "mile-long beams from searchlights on top of the Tower of Jewels")
     for (let i = 0; i < 4; i++) {
@@ -147,7 +147,7 @@ export default function Beams() {
     const m = new THREE.Mesh(merged, mat);
     m.frustumCulled = false; m.renderOrder = 5;
     const glow = glowSprite();
-    glow.position.set(sx, 18, sz); glow.scale.setScalar(240); glow.renderOrder = 4;
+    glow.position.set(sx, 10, sz); glow.scale.setScalar(560); glow.renderOrder = 4;
     const grp = new THREE.Group(); grp.add(m, glow);
     return grp;
   }, []);

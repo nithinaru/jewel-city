@@ -11,7 +11,7 @@ import Sky, { skyUniforms } from "./fx/Sky";
 import { GradeEffect, HeightFogEffect } from "./fx/effects";
 import Tower from "./world/Tower";
 import Novagems, { gemUniforms } from "./world/Novagems";
-import Palaces from "./world/Palaces";
+import Palaces, { windowGlow } from "./world/Palaces";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
@@ -54,8 +54,9 @@ function applyLook(look: Look) {
   U.uFlood.value = look.flood;
   waterSky.value.set(look.skyHorizon).multiplyScalar(look.skyGain * 0.5);
   beamUniforms.uBeams.value = look.beams;
-  sourceGlow.opacity = look.beams * 0.55;
+  sourceGlow.opacity = look.beams * 0.85;
   lampGlobe.emissiveIntensity = look.lamps * 3.2;
+  windowGlow.emissiveIntensity = look.flood * 1.7;
 }
 
 function Lighting({ time }: { time: TimeKey }) {

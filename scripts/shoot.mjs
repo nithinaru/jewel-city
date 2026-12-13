@@ -13,7 +13,10 @@ for (const t of times) for (const [name, opts] of Object.entries(views)) {
   page.on("pageerror", (e) => errs.push(e.message));
   const t0 = Date.now();
   await page.goto(`http://localhost:3100/?time=${t}${process.env.Q || ""}`);
-  await page.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+  await page.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 }).catch((e) => {
+    console.log(`${t}-${name} never got ready. page errors: ${errs.join(" | ").slice(0, 600) || "none"}`);
+    throw e;
+  });
   const ready = Date.now() - t0;
   await page.waitForTimeout(2500);
   const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const s = performance.now(); const f = () => { n++; if (performance.now() - s < 1500) requestAnimationFrame(f); else r(Math.round(n / ((performance.now() - s) / 1000))); }; requestAnimationFrame(f); }));

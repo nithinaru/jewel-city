@@ -79,13 +79,14 @@ const frag = /* glsl */ `
     vec3 ivory = mix(vec3(1.0, 0.93, 0.8), vTint, 0.18); // cut glass over a silvered back: warm, pale
     vec3 body = ivory * (sky * uSkyGain * 0.6 + uSunColor * uSunI * 0.62 * through);
     // the glint: mirror-backed facets throw sun straight back
-    float g = pow(max(dot(R, uSunDir), 0.0), 120.0);
-    vec3 col = body + sky * fres * 0.6 + uSunColor * uSunI * g * 90.0 * sqrt(vDim) * mix(vec3(1.0), vTint, 0.55);
+    float g = pow(max(dot(R, uSunDir), 0.0), 50.0);
+    g *= 0.15 + 2.0 * pow(fract(vPhase * 91.7), 4.0); // a few gems flash hard, most just shimmer
+    vec3 col = body + sky * fres * 0.6 + uSunColor * uSunI * g * 70.0 * sqrt(vDim) * mix(vec3(1.0), vTint, 0.55);
     // night: floodlit glow + glints from searchlights around the tower
-    vec3 nightCol = mix(vec3(1.0, 0.93, 0.8), vTint, 0.45) * uFloodColor * uFlood * 1.15; // lit glass + mirror backing: brighter than the stone it hangs on
+    vec3 nightCol = mix(vec3(1.0, 0.93, 0.8), vTint, 0.45) * uFloodColor * uFlood * 0.85; // lit glass + mirror backing: brighter than the stone it hangs on
     for (int i = 0; i < 6; i++) {
       float gs = pow(max(dot(R, uSpot[i]), 0.0), 70.0);
-      nightCol += mix(vec3(1.0), vTint * vTint * vTint, 0.8) * gs * 30.0 * vDim * uFlood;
+      nightCol += mix(vec3(1.0), vTint * vTint * vTint, 0.8) * gs * 12.0 * vDim * uFlood;
     }
     col = mix(col, nightCol + sky * fres * 0.3, uNight);
     gl_FragColor = vec4(col, 1.0);
