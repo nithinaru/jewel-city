@@ -1,5 +1,8 @@
 "use client";
 import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import { eraUp } from "@/lib/era";
+import { G } from "@/lib/game";
 import * as THREE from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { NOISE_GLSL, U } from "@/lib/materials";
@@ -53,6 +56,14 @@ export function makePool(geo: THREE.BufferGeometry) {
   return r;
 }
 
+const show = (o: THREE.Object3D, v: boolean) => { o.visible = v; };
+const centers = new WeakMap<THREE.BufferGeometry, THREE.Vector2>();
+function center(g: THREE.BufferGeometry) {
+  let c = centers.get(g);
+  if (!c) { g.computeBoundingBox(); const b = g.boundingBox!; c = new THREE.Vector2((b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2); centers.set(g, c); }
+  return c;
+}
+
 export default function Water({ geometry }: { geometry: THREE.BufferGeometry }) {
   const mesh = useMemo(() => {
     const m = makePool(geometry);
@@ -60,5 +71,10 @@ export default function Water({ geometry }: { geometry: THREE.BufferGeometry }) 
     m.position.y = 0.05;
     return m;
   }, [geometry]);
+  // the 1915 pools: gone once the wave passes them (the mirror can't sink, so it just goes)
+  useFrame(() => {
+    const c = center(geometry);
+    show(mesh, eraUp(c.x, c.y, "1915", G.eraT) > 0.5);
+  });
   return <primitive object={mesh} />;
 }

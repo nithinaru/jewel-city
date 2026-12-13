@@ -1,5 +1,6 @@
 "use client";
 import { useFrame, useThree } from "@react-three/fiber";
+import { ERA, ERA_GLSL } from "@/lib/era";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import facts from "@/data/facts.json";
@@ -39,6 +40,7 @@ const vert = /* glsl */ `
   varying vec3 vTint;
   varying float vDim;
   varying float vPhase;
+  ${ERA_GLSL}
   mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
   mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
   void main(){
@@ -54,6 +56,8 @@ const vert = /* glsl */ `
     float grow = max(1.0, 1.3 / max(size, 1e-4));
     vDim = 1.0 / (grow * grow);
     vec4 w = modelMatrix * instanceMatrix * vec4(p * grow, 1.0);
+    float up = jcEraUp(center.xz, 0.0); // they sink with the tower
+    w.y = w.y * up - 5.0 * (1.0 - up);
     vWPos = w.xyz;
     vTint = aTint;
     vPhase = aPhase;
@@ -120,7 +124,7 @@ export default function Novagems() {
     }
     geo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phase, 1));
     geo.setAttribute("aTint", new THREE.InstancedBufferAttribute(tint, 3));
-    const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { ...gemUniforms, uTime: U.uTime, uFlood: U.uFlood, uFloodColor: U.uFloodColor } });
+    const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { ...gemUniforms, ...ERA, uTime: U.uTime, uFlood: U.uFlood, uFloodColor: U.uFloodColor } });
     const m = new THREE.InstancedMesh(geo, mat, COUNT);
     const mtx = new THREE.Matrix4();
     for (let i = 0; i < COUNT; i++) {

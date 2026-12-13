@@ -11,7 +11,11 @@ import Sky, { skyUniforms } from "./fx/Sky";
 import { GradeEffect, HeightFogEffect } from "./fx/effects";
 import Tower from "./world/Tower";
 import Novagems, { gemUniforms } from "./world/Novagems";
-import Palaces, { windowGlow } from "./world/Palaces";
+import Palaces, { FineArts, windowGlow } from "./world/Palaces";
+import Marina from "./world/Marina";
+import Bridge, { bridgeLights } from "./world/Bridge";
+import { ERA } from "@/lib/era";
+import { setSolidEra } from "@/lib/colliders";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
@@ -72,7 +76,41 @@ function applyLook(look: Look) {
   windowGlow.emissiveIntensity = look.flood * 1.7;
   G.sun.elevation = look.sunElevation; G.sun.intensity = look.sunIntensity;
   G.lamps = look.lamps;
-  G.beams = look.beams > 0.05 && G.era === "1915" ? 48 : 0;
+  for (const m of bridgeLights) m.emissiveIntensity = look.lamps * 2.5;
+  // the tower's lights go down with it
+  beamUniforms.uBeams.value = look.beams * G.eraT;
+  sourceGlow.opacity = look.beams * 0.85 * G.eraT;
+  G.beams = look.beams > 0.05 && G.eraT > 0.5 ? 48 : 0;
+}
+
+// E: everything from one era sinks while the other rises, as a wave out from where you stand.
+// both eras are built up front and drawn for the first frames so nothing compiles or loads mid-morph
+const MORPH = { dur: 2.4, p: 1, from: 1, to: 1, warm: 0 };
+function EraDirector() {
+  const { scene } = useThree();
+  useFrame((_, dt) => {
+    const want = G.era === "1915" ? 1 : 0;
+    if (want !== MORPH.to) {
+      MORPH.from = G.eraT; MORPH.to = want; MORPH.p = 0;
+      ERA.uEraOrigin.value.set(G.started ? G.player.x : 0, G.started ? G.player.z : 100);
+    }
+    if (MORPH.p < 1) {
+      MORPH.p = Math.min(1, MORPH.p + Math.min(dt, 0.05) / MORPH.dur);
+      const e = MORPH.p * MORPH.p * (3 - 2 * MORPH.p);
+      G.eraT = MORPH.from + (MORPH.to - MORPH.from) * e;
+      if (MORPH.p >= 0.5) setSolidEra(G.era);
+    }
+    ERA.uEraT.value = G.eraT;
+    const warm = MORPH.warm++ < 4;
+    scene.traverse((o) => {
+      const era = o.userData.jcEra as string | undefined;
+      if (!era || o.type !== "Group" && !(o as THREE.Mesh).isMesh) return;
+      if (o.parent?.userData.jcEra) return; // just the roots
+      const up = era === "1915" ? G.eraT : 1 - G.eraT;
+      o.visible = warm || up > 0.001;
+    });
+  }, -3);
+  return null;
 }
 
 // steps the blend every frame; the environment map is recaptured once a blend settles
@@ -113,7 +151,7 @@ function Lighting() {
     l.color.set(CUR.sunColor); l.intensity = CUR.sunIntensity;
     l.castShadow = CUR.sunIntensity > 0.05;
     h.color.set(CUR.ambient); h.groundColor.set(nightness(CUR) > 0.5 ? "#5a4130" : "#6b5a3e"); h.intensity = CUR.ambientIntensity;
-    for (const p of lamps.current) if (p) p.intensity = CUR.lamps * 260;
+    for (const p of lamps.current) if (p) p.intensity = CUR.lamps * 260 * G.eraT; // the 1915 garden lamps
   }, -1);
   return (
     <>
@@ -148,8 +186,8 @@ function Post() {
     fog.uniforms.get("uExposure")!.value = CUR.exposure;
     // the haze matches the horizon so the edge reads as distance, not a wall
     fog.uniforms.get("uHaze")!.value.set(CUR.fogColor).lerp(horizon.set(CUR.skyHorizon), 0.75).multiplyScalar(CUR.skyGain * 0.92);
-    fog.uniforms.get("uGlow")!.value = n;
-    fog.uniforms.get("uBeams")!.value = CUR.beams * (G.era === "1915" ? 1 : 0);
+    fog.uniforms.get("uBeams")!.value = CUR.beams * G.eraT;
+    fog.uniforms.get("uGlow")!.value = n * G.eraT; // the tower halo goes with the tower
     grade.uniforms.get("uShadow")!.value.copy(cShadowDay).lerp(cShadowNight, n);
     grade.uniforms.get("uHigh")!.value.copy(cHighDay).lerp(cHighNight, n);
     if (bloom.current) bloom.current.intensity = 0.5 + 0.3 * n;
@@ -191,6 +229,7 @@ export default function Scene() {
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.SRGBColorSpace, stencil: false }}
       camera={{ fov: 52, near: 0.5, far: 90000, position: [0, 2, 100] }}
     >
+      <EraDirector />
       <TimeDirector />
       <Rig />
       <Player />
@@ -203,6 +242,9 @@ export default function Scene() {
       <Context />
       <Gardens />
       <Palaces />
+      <FineArts />
+      <Marina />
+      <Bridge />
       <Tower />
       <Novagems />
       <Beams />

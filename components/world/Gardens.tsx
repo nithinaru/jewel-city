@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { ERA, ERA_GLSL, tagEra } from "@/lib/era";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { addTrunks, trunksDone } from "@/lib/colliders";
@@ -60,14 +61,15 @@ function paintLayout() {
 function groundMaterial(layout: THREE.Texture) {
   const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95 });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, { uLayout: { value: layout }, uRect: { value: new THREE.Vector4(RECT.x0, RECT.z0, RECT.w, RECT.h) } });
+    Object.assign(s.uniforms, U, ERA, { uLayout: { value: layout }, uRect: { value: new THREE.Vector4(RECT.x0, RECT.z0, RECT.w, RECT.h) }, uPofa: { value: new THREE.Vector2(world.fineArts.rotunda[0], world.fineArts.rotunda[1]) } });
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vWPos; uniform sampler2D uLayout; uniform vec4 uRect; uniform float uFlood;
-        ${NOISE_GLSL}`)
+        varying vec3 vWPos; uniform sampler2D uLayout; uniform vec4 uRect; uniform float uFlood; uniform vec2 uPofa; float jcCity = 0.0;
+        ${NOISE_GLSL}
+        ${ERA_GLSL}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec2 luv = (vWPos.xz - uRect.xy) / uRect.zw;
         vec3 w = texture2D(uLayout, luv).rgb;
@@ -85,17 +87,33 @@ function groundMaterial(layout: THREE.Texture) {
         float joint = smoothstep(0.47, 0.5, max(slab.x, slab.y));
         vec3 pav = ${hex(PAL.travertineShade)} * mix(0.9, 1.05, n1) * (1.0 - joint * 0.18);
         diffuseColor.rgb = lawn * w.r + sand * w.g + asph * w.b + pav * pave;
+        // 2026: concrete sidewalks + asphalt streets between the blocks, marina green and the fine arts lawns
+        float now = jcEraUp(vWPos.xz, 1.0);
+        if (now > 0.0) {
+          vec3 street = ${hex(PAL.asphalt)} * mix(0.78, 1.0, n2 * 0.4 + n3 * 0.6);
+          vec3 walk = vec3(0.62, 0.6, 0.56) * mix(0.88, 1.04, n1) * (1.0 - joint * 0.12);
+          vec3 city = mix(street, walk, smoothstep(0.45, 0.6, jcNoise(vWPos * 0.05)));
+          float green = max(smoothstep(-300.0, -340.0, vWPos.z), smoothstep(190.0, 150.0, length(vWPos.xz - uPofa)));
+          city = mix(city, lawn, green);
+          diffuseColor.rgb = mix(diffuseColor.rgb, city, now);
+          pave *= 1.0 - now;
+          // pools of street light every ~35 m at night
+          vec2 lc = fract(vWPos.xz / 35.0) - 0.5;
+          jcCity = now * (0.05 + 0.3 * smoothstep(0.32, 0.0, length(lc))) * (green > 0.5 ? 0.3 : 1.0);
+        }
         `)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
         roughnessFactor = clamp(0.98 * (w.r + w.g) + 0.8 * w.b + 0.75 * pave, 0.5, 1.0);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        totalEmissiveRadiance += diffuseColor.rgb * uFlood * 0.05 * (pave + w.g);`);
+        totalEmissiveRadiance += diffuseColor.rgb * uFlood * 0.05 * (pave + w.g);
+        totalEmissiveRadiance += vec3(1.0, 0.76, 0.5) * uFlood * jcCity * 0.9;`);
   };
   return m;
 }
 function hex(c: string) { const k = new THREE.Color(c); return `vec3(${k.r.toFixed(4)}, ${k.g.toFixed(4)}, ${k.b.toFixed(4)})`; }
 
 export const lampGlobe = new THREE.MeshStandardMaterial({ color: "#f6ecd6", emissive: "#ffcf8a", emissiveIntensity: 0, roughness: 0.3 });
+lampGlobe.userData.jcSolo = true;
 
 // three palms the fair planted (canary island date, fan, date), two shapes each: frond count, droop and a
 // bent trunk differ, so rows don't read as one stamped tree
@@ -292,7 +310,7 @@ export default function Gardens() {
     const uvs = new Float32Array((arr.length / 3) * 2);
     for (let i = 0; i < arr.length / 3; i++) { uvs[i * 2] = arr[i * 3] / 50; uvs[i * 2 + 1] = arr[i * 3 + 1] / 50; }
     merged.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-    return { layout: paintLayout(), gardens: buildGardens(), poolGeo: merged };
+    return { layout: paintLayout(), gardens: tagEra(buildGardens(), "1915"), poolGeo: merged };
   }, []);
   const ground = useMemo(() => groundMaterial(layout), [layout]);
   return (

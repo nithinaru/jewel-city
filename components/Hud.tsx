@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { G, set, useGame } from "@/lib/game";
+import { G, set, toggleEra, useGame } from "@/lib/game";
 import { nextTime, TIME_LABEL } from "@/lib/look";
 import styles from "./hud.module.css";
 
@@ -11,7 +11,7 @@ function Hint() {
   useEffect(() => { const id = setTimeout(() => setShow(false), 5000); return () => clearTimeout(id); }, []);
   return (
     <div className={`${styles.hint} ${show ? "" : styles.gone}`} aria-hidden={!show}>
-      <span className={styles.desk}>WASD walk · Shift run · drag to look · T time of day</span>
+      <span className={styles.desk}>WASD walk · Shift run · drag to look · E 1915/2026 · T time of day</span>
       <span className={styles.touch}>Joystick to walk · drag to look</span>
     </div>
   );
@@ -27,6 +27,7 @@ export default function Hud() {
     const key = (e: KeyboardEvent) => {
       if (e.repeat || e.target instanceof HTMLInputElement) return;
       if (e.code === "KeyT") cycleTime();
+      if (e.code === "KeyE") toggleEra();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -53,6 +54,10 @@ export default function Hud() {
         <span data-testid="time-label">{TIME_LABEL[time]}</span>
       </div>
       <div className={styles.buttons}>
+        <button className={styles.btn} onClick={toggleEra} aria-label={`Change era to ${era === "1915" ? "2026" : "1915"} (E)`} title="1915 / 2026 (E)">
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 7h10.5l-2.6-2.6M16 13H5.5l2.6 2.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>{era === "1915" ? "2026" : "1915"}</span>
+        </button>
         <button className={styles.btn} onClick={cycleTime} aria-label="Change time of day (T)" title="Time of day (T)">
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3.2a6.8 6.8 0 1 0 6.8 6.8A5.2 5.2 0 0 1 10 3.2Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
           <span>Time</span>

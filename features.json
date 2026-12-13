@@ -41,7 +41,7 @@
       "title": "Era morph 1915 ↔ 2026",
       "criteria": "E or the era button morphs the world in about 2-3 s with no loading pause: Marina buildings dissolve, palaces rise, Golden Gate Bridge fades out in 1915, Palace of Fine Arts stays in both",
       "test": "tests/f6-era.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f7",

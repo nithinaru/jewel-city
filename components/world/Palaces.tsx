@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { tagEra } from "@/lib/era";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { MAT } from "@/lib/materials";
@@ -9,6 +10,7 @@ const FT = 0.3048;
 
 // arched windows lit from inside at night (the colortype's rows of glowing arches). intensity set per look
 export const windowGlow = new THREE.MeshStandardMaterial({ color: "#3b3229", emissive: "#ffb85c", emissiveIntensity: 0, roughness: 0.4 });
+windowGlow.userData.jcSolo = true;
 export function archPane(w: number, h: number) {
   const s = new THREE.Shape(), r = w / 2;
   s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-r, 0);
@@ -192,11 +194,16 @@ export function buildPalaces() {
   horticulture(b, M);
   festivalHall(b, M);
   courtArches(b, M);
-  fineArts(b, M);
   return b;
 }
 
+// the palace of fine arts is the one building that's still there in 2026, so it never morphs
+export function FineArts() {
+  const group = useMemo(() => { const b = new Builder(); fineArts(b, mats()); return b.group(); }, []);
+  return <primitive object={group} />;
+}
+
 export default function Palaces() {
-  const group = useMemo(() => buildPalaces().group(), []);
+  const group = useMemo(() => tagEra(buildPalaces().group(), "1915"), []);
   return <primitive object={group} />;
 }

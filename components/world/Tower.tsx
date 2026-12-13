@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import { tagEra } from "@/lib/era";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { MAT } from "@/lib/materials";
@@ -356,6 +357,6 @@ export function gemPoints(target: number) {
 }
 
 export default function Tower() {
-  const group = useMemo(() => buildTower().group(), []);
+  const group = useMemo(() => tagEra(buildTower().group(), "1915"), []);
   return <primitive object={group} />;
 }

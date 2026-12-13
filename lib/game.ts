@@ -42,6 +42,9 @@ export function useGame<T>(pick: (g: typeof G) => T): T {
   return useSyncExternalStore(subscribe, () => pick(G), () => pick(G));
 }
 
+// E: flip the era. the morph itself is stepped by Scene's EraDirector
+export const toggleEra = () => set("era", G.era === "1915" ? "2026" : "1915");
+
 // test + debug hook (see SPEC.md "Test hooks"). read-only views plus teleport/project for setup
 type Hooks = {
   teleport?: (x: number, z: number, yaw: number) => void;
@@ -57,6 +60,7 @@ if (typeof window !== "undefined") {
   get("player", () => (hooks.project ? v3(G.player) : undefined)); get("yaw", () => G.yaw); get("camera", () => v3(G.camera));
   get("character", () => G.character); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
   get("border", () => ({ ...BORDER }));
+  get("layers", () => ({ palaces: G.eraT, marina: 1 - G.eraT, bridge: 1 - G.eraT, fineArts: 1 }));
   get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { ...G.film } : null));
   jc.teleport = (x: number, z: number, yaw: number) => hooks.teleport?.(x, z, yaw);
   jc.project = (x: number, y: number, z: number) => hooks.project?.(x, y, z);
