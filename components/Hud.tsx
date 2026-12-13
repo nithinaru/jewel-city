@@ -2,7 +2,11 @@
 import { useEffect, useState } from "react";
 import { G, set, toggleEra, useGame } from "@/lib/game";
 import { nextTime, TIME_LABEL } from "@/lib/look";
+import { cardFor } from "@/lib/cards";
+import credits from "@/lib/credits.json";
 import styles from "./hud.module.css";
+
+const CREDITS = credits as Record<string, { caption: string; book: string; via: string }>;
 
 const cycleTime = () => set("time", nextTime(G.time));
 
@@ -14,6 +18,26 @@ function Hint() {
       <span className={styles.desk}>WASD walk · Shift run · drag to look · E 1915/2026 · T time of day</span>
       <span className={styles.touch}>Joystick to walk · drag to look</span>
     </div>
+  );
+}
+
+// the landmark card: archival plate, name, one sourced line. keeps the last card mounted while it slides out
+function Card() {
+  const id = useGame((g) => g.card);
+  const [shown, setShown] = useState<string | null>(id);
+  if (id && id !== shown) setShown(id);
+  if (!shown) return null;
+  const c = cardFor(shown), cr = CREDITS[c.photo];
+  return (
+    <aside className={`${styles.card} ${id ? "" : styles.cardOut}`} data-testid={id ? "landmark-card" : undefined} aria-hidden={!id} aria-live="polite" onTransitionEnd={() => { if (!id) setShown(null); }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small local archive thumbnails, no optimizer needed */}
+      <img className={styles.cardImg} src={`/${c.photo}`} alt={cr?.caption ?? c.name} width={480} height={306} />
+      <div className={styles.cardBody}>
+        <h2 className={styles.cardName}>{c.name}</h2>
+        <p className={styles.cardText}>{c.text}</p>
+        {cr && <p className={styles.cardCredit} data-testid="photo-credit">Photo: {cr.caption} ({cr.book.split(" at ")[0]}, 1915 · {cr.via})</p>}
+      </div>
+    </aside>
   );
 }
 
@@ -63,6 +87,7 @@ export default function Hud() {
           <span>Time</span>
         </button>
       </div>
+      <Card />
       <Hint />
     </>
   );

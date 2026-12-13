@@ -2,7 +2,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import * as THREE from "three";
-import { G, hooks, useGame } from "@/lib/game";
+import { G, hooks, set, useGame } from "@/lib/game";
+import { nearestCard } from "@/lib/cards";
 import { BORDER, distance, inside, resolve } from "@/lib/colliders";
 import { bindInput, input } from "@/lib/input";
 
@@ -129,6 +130,7 @@ export default function Player() {
     }
     // real speed after collisions (walking into a wall shouldn't animate a sprint)
     G.speed = t > 0 ? Math.hypot(px - G.player.x, pz - G.player.z) / t : 0;
+    set("card", nearestCard(G.player.x, G.player.z, G.era, G.card));
     G.player.x = px; G.player.z = pz;
 
     // --- walker: turn toward where it's going, swing legs + arms with speed

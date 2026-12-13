@@ -100,3 +100,14 @@ console.log("marina buildings", out.length);
 console.log("palaces", palaces.map((p) => `${p.id} ${p.x},${p.z} ${p.w}x${p.d}`).join("\n"));
 console.log("court", cx, cz, world.court.r, "hort", world.horticulture.pos, "fest", world.festivalHall.pos);
 console.log("context", context.map((c) => `${c.id} ${c.pos}`).join(" | "));
+
+// photo credits for the landmark cards, straight from public/archive/CREDITS.md (the one place they live)
+const credMd = fs.readFileSync("public/archive/CREDITS.md", "utf8");
+const book = (credMd.match(/\*([^*]+)\*/) || [])[1];
+const credits = {};
+for (const line of credMd.split("\n")) {
+  const m = line.match(/^\|\s*([\w-]+\.jpg)\s*\|\s*([^|]+?)\s*\|/);
+  if (m) credits[`archive/${m[1]}`] = { caption: m[2], book, via: "Internet Archive" };
+}
+fs.writeFileSync("lib/credits.json", JSON.stringify(credits, null, 1));
+console.log("credits", Object.keys(credits).length);

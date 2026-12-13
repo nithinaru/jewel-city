@@ -55,7 +55,7 @@
       "title": "Landmark info cards",
       "criteria": "Within ~25 m of a hero landmark its card shows (name, one sourced sentence, archival photo + credit); it hides when you walk away",
       "test": "tests/f8-cards.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f9",

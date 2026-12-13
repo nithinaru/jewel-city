@@ -10,7 +10,7 @@ export const SPOTS: Record<string, [number, number, number, number]> = {
   palace_of_fine_arts: [avg(0), avg(1), 80, 0],
   palace_of_horticulture: [world.horticulture.pos[0], world.horticulture.pos[1], 125, Math.PI / 2],
   festival_hall: [world.festivalHall.pos[0], world.festivalHall.pos[1], 98, Math.PI * 0.4],
-  court_of_the_universe: [world.court.x, world.court.z, world.court.r * 0.45, Math.PI / 2],
+  court_of_the_universe: [world.court.x, world.court.z, world.court.r * 0.45, Math.PI], // west side, facing the arch of the rising sun,
 };
 
 // walks round the landmark from the preferred side until there's open ground (whatever era is solid)
