@@ -1,0 +1,28 @@
+/* almost no ui: thin type, low contrast, out of the way */
+.title {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; align-items: flex-end; justify-content: flex-start;
+  padding: clamp(28px, 7vw, 96px);
+  background: linear-gradient(to top, rgba(12, 9, 6, 0.62), rgba(12, 9, 6, 0.08) 55%, rgba(12, 9, 6, 0));
+  color: #f6eee2;
+}
+.titleInner { max-width: 520px; }
+.h1 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 400; font-size: clamp(38px, 6vw, 72px); letter-spacing: -0.01em; line-height: 1.02;
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.35);
+}
+.sub {
+  margin-top: 14px; font-size: clamp(14px, 1.4vw, 16px); line-height: 1.5; font-weight: 300;
+  color: rgba(246, 238, 226, 0.82); max-width: 420px;
+}
+.play {
+  margin-top: 26px; padding: 11px 30px;
+  font: 400 15px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #1c140c; background: #f3e6cf; border: 0; border-radius: 999px; cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease;
+}
+.play:hover { background: #fff4e0; transform: translateY(-1px); }
+.play:active { transform: translateY(0) scale(0.98); }
+.play:focus { outline: none; }
+.play:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 4px; }

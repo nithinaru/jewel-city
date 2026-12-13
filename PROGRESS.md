@@ -51,3 +51,9 @@ Critic: c1 golden 7.5 / night 7.5, c2 golden 8 / night 8. Stopped at 2 of max 3 
 Side by side with refs: shots/compare-golden.png, shots/compare-night.png (scripts/compare.py).
 Still open (not blocking): arch block a bit tall vs refs (~40% of height), sculpture groups tiny at hero distance, day glints faint, right palace dimmer than the colortype's glowing mass, water fills ~25% of desktop frame.
 Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the palm picker.
+
+## Session 2: features (look approved 2026-12-13)
+- Spec + 12 features locked (`7b4fbad`). Tests run on the real gpu (metal) against a prod build on :3101. Software gl was ~1 fps, useless for timing tests. `SWGL=1` falls back.
+- Nithin's night notes are part of f4: bright white tower + halo, gems shimmer, near-black sky with purple haze at the beam bases.
+- f1 done: title screen over the hero frame (scene preloads behind it), Play drops you on the west pool terrace behind a small fairgoer (boater, long coat). State lives in `lib/game.ts`; `window.__jc` is the test hook.
+- `scripts/snap.mjs` = one gpu screenshot of any url (dev server).

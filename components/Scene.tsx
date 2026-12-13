@@ -16,6 +16,8 @@ import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
 import { waterSky } from "./world/Water";
+import Player from "./Player";
+import { G, useGame } from "@/lib/game";
 
 // the hero spot: street level in the south gardens, looking up at the tower of jewels
 export const HERO = {
@@ -26,15 +28,18 @@ export const HERO = {
 // the balustrade lamps nearest the hero spot (positions from Gardens' terrace layout)
 const LAMP_LIGHTS: [number, number][] = [[-20.9, 102.4], [-48.3, 102.4], [-75.7, 102.4], [-20.9, 144.7], [-75.7, 144.7]];
 
+// the title screen's backdrop: the approved hero frame. once you hit Play the player camera takes over
 function Rig() {
   const size = useThree((s) => s.size);
   const get = useThree((s) => s.get);
+  const started = useGame((g) => g.started);
   useEffect(() => {
+    if (started) return;
     const v = size.width < size.height ? HERO.mobile : HERO.desktop;
     const cam = get().camera as THREE.PerspectiveCamera;
     cam.position.copy(v.pos); cam.fov = v.fov; cam.near = 0.5; cam.far = 90000;
     cam.lookAt(v.target); cam.updateProjectionMatrix();
-  }, [get, size]);
+  }, [get, size, started]);
   return null;
 }
 
@@ -130,7 +135,7 @@ function Ticker() {
 }
 
 export default function Scene() {
-  const [time] = useState<TimeKey>(() => timeFromUrl());
+  const [time] = useState<TimeKey>(() => (G.time = timeFromUrl()));
   useEffect(() => () => { delete document.body.dataset.ready; }, []);
   const look = LOOKS[time];
   applyLook(look);
@@ -143,6 +148,7 @@ export default function Scene() {
       onCreated={({ gl }) => { gl.toneMappingExposure = look.exposure; }}
     >
       <Rig />
+      <Player />
       <Ticker />
       <Lighting time={time} />
       <Environment key={time} resolution={128} frames={1} near={1} far={100000} environmentIntensity={time === "night" ? 0.3 : 1.0}>

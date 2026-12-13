@@ -1,0 +1,62 @@
+import { useSyncExternalStore } from "react";
+import * as THREE from "three";
+import type { TimeKey } from "./look";
+
+// one mutable game state. per-frame stuff (player, camera) is mutated in place; things the ui shows go
+// through set() so react re-renders
+export type Era = "1915" | "2026";
+
+// where Play drops you: the west pool terrace in the south gardens, looking up at the tower
+export const START = { x: -30, z: 138.6, yaw: -0.214 };
+
+export const G = {
+  started: false,
+  era: "1915" as Era,
+  eraT: 1, // 1 = fully 1915, 0 = fully 2026
+  time: "golden" as TimeKey,
+  card: null as string | null,
+  player: new THREE.Vector3(START.x, 0, START.z),
+  yaw: START.yaw,
+  pitch: 0.2, // camera looks a little up: the tower is tall
+  speed: 0, // m/s, for the walk cycle
+  camera: new THREE.Vector3(),
+  character: true,
+  sun: { elevation: 8, intensity: 15 },
+  lamps: 0,
+  beams: 0,
+  gems: 0,
+  film: null as { t: number; duration: number } | null,
+};
+
+type UiKey = "started" | "era" | "time" | "card";
+const subs = new Set<() => void>();
+export function set<K extends UiKey>(k: K, v: (typeof G)[K]) {
+  if (G[k] === v) return;
+  G[k] = v;
+  subs.forEach((f) => f());
+}
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export function useGame<T>(pick: (g: typeof G) => T): T {
+  return useSyncExternalStore(subscribe, () => pick(G), () => pick(G));
+}
+
+// test + debug hook (see SPEC.md "Test hooks"). read-only views plus teleport/project for setup
+type Hooks = {
+  teleport?: (x: number, z: number, yaw: number) => void;
+  project?: (x: number, y: number, z: number) => { x: number; y: number };
+  inside?: (x: number, z: number) => boolean;
+};
+export const hooks: Hooks = {};
+if (typeof window !== "undefined") {
+  const v3 = (v: THREE.Vector3) => ({ x: v.x, y: v.y, z: v.z });
+  const jc = {} as Record<string, unknown>;
+  const get = (k: string, f: () => unknown) => Object.defineProperty(jc, k, { get: f, enumerable: true });
+  get("era", () => G.era); get("eraT", () => G.eraT); get("time", () => G.time); get("card", () => G.card);
+  get("player", () => (hooks.project ? v3(G.player) : undefined)); get("yaw", () => G.yaw); get("camera", () => v3(G.camera));
+  get("character", () => G.character); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
+  get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { ...G.film } : null));
+  jc.teleport = (x: number, z: number, yaw: number) => hooks.teleport?.(x, z, yaw);
+  jc.project = (x: number, y: number, z: number) => hooks.project?.(x, y, z);
+  jc.inside = (x: number, z: number) => hooks.inside?.(x, z) ?? false;
+  (window as unknown as { __jc: unknown }).__jc = jc;
+}

@@ -6,7 +6,7 @@
       "title": "Title screen, then drop in front of the tower",
       "criteria": "Opening / shows the title screen (\"Jewel City, 1915\" + Play) within 5 s; Play drops you at street level in front of the Tower of Jewels within 5 s on desktop; no console errors",
       "test": "tests/f1-title.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f2",

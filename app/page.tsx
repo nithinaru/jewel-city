@@ -1,13 +1,15 @@
 "use client";
 import dynamic from "next/dynamic";
+import Hud from "@/components/Hud";
 
-// look step: one still hero frame, no walking, no ui
+// the scene loads behind the title screen, so Play is instant
 const Scene = dynamic(() => import("@/components/Scene"), { ssr: false });
 
 export default function Home() {
   return (
     <main style={{ position: "fixed", inset: 0 }}>
       <Scene />
+      <Hud />
     </main>
   );
 }
