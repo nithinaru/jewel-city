@@ -3,6 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import * as THREE from "three";
 import { G, hooks, useGame } from "@/lib/game";
+import { distance, inside, resolve } from "@/lib/colliders";
+import { bindInput, input } from "@/lib/input";
 
 // a small fairgoer in 1915 clothes: straw boater, long coat, trousers. ~1.75 m
 function makeCharacter() {
@@ -20,69 +22,130 @@ function makeCharacter() {
     add(new THREE.BoxGeometry(0.11, 0.07, 0.25), shoe, hip, 0, -0.83, -0.05);
     legs.push(hip);
   }
+  const body = new THREE.Group(); root.add(body);
   // coat: flared skirt + body
-  add(new THREE.LatheGeometry([[0, 0.55], [0.25, 0.55], [0.22, 0.95], [0.2, 1.35], [0.16, 1.48], [0, 1.5]].map(([x, y]) => new THREE.Vector2(x, y)), 14), coat, root);
-  add(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), shirt, root, 0, 1.52, 0); // collar
-  const head = add(new THREE.SphereGeometry(0.11, 14, 12), skin, root, 0, 1.64, 0);
+  add(new THREE.LatheGeometry([[0, 0.55], [0.25, 0.55], [0.22, 0.95], [0.2, 1.35], [0.16, 1.48], [0, 1.5]].map(([x, y]) => new THREE.Vector2(x, y)), 14), coat, body);
+  add(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), shirt, body, 0, 1.52, 0); // collar
+  const head = add(new THREE.SphereGeometry(0.11, 14, 12), skin, body, 0, 1.64, 0);
   head.scale.set(1, 1.1, 1);
   // straw boater: flat crown + wide brim + black band
-  add(new THREE.CylinderGeometry(0.2, 0.2, 0.015, 20), straw, root, 0, 1.73, 0);
-  add(new THREE.CylinderGeometry(0.115, 0.12, 0.08, 18), straw, root, 0, 1.78, 0);
-  add(new THREE.CylinderGeometry(0.121, 0.121, 0.025, 18), band, root, 0, 1.755, 0);
+  add(new THREE.CylinderGeometry(0.2, 0.2, 0.015, 20), straw, body, 0, 1.73, 0);
+  add(new THREE.CylinderGeometry(0.115, 0.12, 0.08, 18), straw, body, 0, 1.78, 0);
+  add(new THREE.CylinderGeometry(0.121, 0.121, 0.025, 18), band, body, 0, 1.755, 0);
   const arms: THREE.Group[] = [];
   for (const s of [-1, 1]) {
-    const sh = new THREE.Group(); sh.position.set(s * 0.22, 1.42, 0); root.add(sh);
+    const sh = new THREE.Group(); sh.position.set(s * 0.22, 1.42, 0); body.add(sh);
     add(new THREE.CapsuleGeometry(0.055, 0.5, 4, 8), coat, sh, 0, -0.3, 0);
     add(new THREE.SphereGeometry(0.05, 8, 8), skin, sh, 0, -0.6, 0);
     sh.rotation.z = s * 0.06;
     arms.push(sh);
   }
-  return { root, legs, arms };
+  return { root, body, legs, arms };
 }
 
-export const CAM = { dist: 5.2, height: 1.55, fov: 55 };
+export const CAM = { dist: 5.2, height: 1.55, fov: 55, radius: 0.35 };
+export const MOVE = { walk: 2.2, run: 5.6, radius: 0.35 };
 
 // one walker for the whole app (built on first use, client only)
 let built: ReturnType<typeof makeCharacter> | null = null;
 const character = () => (built ??= makeCharacter());
 
+// controller state that isn't part of the shared game state
+const S = {
+  vel: new THREE.Vector2(),
+  heading: G.yaw, // where the walker faces (the camera can look elsewhere)
+  phase: 0,
+  target: new THREE.Vector3(), // smoothed camera target
+  camDist: CAM.dist,
+  snap: true,
+};
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
 export default function Player() {
   const started = useGame((g) => g.started);
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
 
-  // screen projection for tests + ui
+  useEffect(() => bindInput(gl.domElement), [gl]);
+
   useEffect(() => {
     const v = new THREE.Vector3();
     hooks.project = (x, y, z) => {
       v.set(x, y, z).project(camera);
       return { x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height };
     };
+    hooks.inside = inside;
+    hooks.teleport = (x, z, yaw) => {
+      G.player.set(x, 0, z); G.yaw = yaw; S.heading = yaw; S.vel.set(0, 0); S.snap = true;
+    };
   }, [camera, size]);
 
   useFrame((state, dt) => {
-    const ch = character(), camera = state.camera;
+    const ch = character(), cam = state.camera as THREE.PerspectiveCamera;
     const t = Math.min(dt, 0.1);
     ch.root.visible = G.character && started;
-    ch.root.position.copy(G.player);
-    ch.root.rotation.y = G.yaw;
-    // walk cycle from speed; settles back to standing
-    const phase = (ch.root.userData.phase = (ch.root.userData.phase ?? 0) + t * G.speed * 2.6);
-    const amp = Math.min(1, G.speed / 1.6) * (G.speed > 3 ? 0.75 : 0.5);
-    ch.legs.forEach((l, i) => (l.rotation.x = Math.sin(phase + i * Math.PI) * amp));
-    ch.arms.forEach((a, i) => (a.rotation.x = -Math.sin(phase + i * Math.PI) * amp * 0.8));
+    if (!started) { G.camera.copy(cam.position); return; }
 
-    if (!started) { G.camera.copy(camera.position); return; }
-    const cam = camera as THREE.PerspectiveCamera;
+    // --- look: drag turns the view
+    G.yaw = wrap(G.yaw - input.look.dx * 0.005);
+    G.pitch = THREE.MathUtils.clamp(G.pitch + input.look.dy * 0.004, -0.45, 0.85);
+    input.look.dx = 0; input.look.dy = 0;
+
+    // --- move relative to where the camera looks
+    const k = input.keys;
+    let fwd = (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) - (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0);
+    let side = (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) - (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0);
+    fwd += input.stick.y; side += input.stick.x;
+    const run = k.has("ShiftLeft") || k.has("ShiftRight") || Math.hypot(input.stick.x, input.stick.y) > 0.92;
+    const fx = -Math.sin(G.yaw), fz = -Math.cos(G.yaw);
+    let wx = fx * fwd - fz * side, wz = fz * fwd + fx * side;
+    const wl = Math.hypot(wx, wz);
+    if (wl > 1) { wx /= wl; wz /= wl; }
+    const top = run ? MOVE.run : MOVE.walk;
+    const ease = 1 - Math.exp(-t * 9);
+    S.vel.x += (wx * top - S.vel.x) * ease;
+    S.vel.y += (wz * top - S.vel.y) * ease;
+
+    // substeps so fast frames can't tunnel through thin walls
+    const stepLen = S.vel.length() * t, n = Math.max(1, Math.ceil(stepLen / 0.15));
+    let px = G.player.x, pz = G.player.z;
+    for (let i = 0; i < n; i++) [px, pz] = resolve(px + (S.vel.x * t) / n, pz + (S.vel.y * t) / n, MOVE.radius);
+    // real speed after collisions (walking into a wall shouldn't animate a sprint)
+    G.speed = t > 0 ? Math.hypot(px - G.player.x, pz - G.player.z) / t : 0;
+    G.player.x = px; G.player.z = pz;
+
+    // --- walker: turn toward where it's going, swing legs + arms with speed
+    if (G.speed > 0.15) S.heading += wrap(Math.atan2(-S.vel.x, -S.vel.y) - S.heading) * (1 - Math.exp(-t * 10));
+    ch.root.position.copy(G.player);
+    ch.root.rotation.y = S.heading;
+    S.phase += t * G.speed * 2.4;
+    const amp = Math.min(1, G.speed / 1.8) * (G.speed > 3.5 ? 0.7 : 0.5);
+    ch.legs.forEach((l, i) => (l.rotation.x = Math.sin(S.phase + i * Math.PI) * amp));
+    ch.arms.forEach((a, i) => (a.rotation.x = -Math.sin(S.phase + i * Math.PI) * amp * 0.8));
+    ch.body.position.y = Math.abs(Math.sin(S.phase)) * 0.035 * amp;
+    ch.body.rotation.x = -Math.min(0.12, G.speed * 0.018); // lean into a run
+
+    // --- camera: orbit behind, smoothed target, pulled in before it can enter a wall
     if (cam.fov !== CAM.fov) { cam.fov = CAM.fov; cam.updateProjectionMatrix(); }
-    // orbit behind the player: yaw around, pitch tilts the view
-    const target = new THREE.Vector3(G.player.x, G.player.y + CAM.height, G.player.z);
-    const back = new THREE.Vector3(Math.sin(G.yaw), 0, Math.cos(G.yaw));
-    const want = target.clone().addScaledVector(back, CAM.dist * Math.cos(G.pitch * 0.5)).add(new THREE.Vector3(0, 0.5 - Math.sin(G.pitch) * 1.2, 0));
-    want.y = Math.max(want.y, 0.4);
-    cam.position.copy(want);
-    const look = target.clone().addScaledVector(back, -10).add(new THREE.Vector3(0, Math.tan(G.pitch) * 10, 0));
-    cam.lookAt(look);
+    const want = new THREE.Vector3(G.player.x, CAM.height, G.player.z);
+    if (S.snap) { S.target.copy(want); S.camDist = CAM.dist; S.snap = false; }
+    else S.target.lerp(want, 1 - Math.exp(-t * 12));
+    const bx = Math.sin(G.yaw) * Math.cos(G.pitch), by = Math.sin(G.pitch), bz = Math.cos(G.yaw) * Math.cos(G.pitch);
+    // camera sits behind and a little above; pitching up (looking up) lowers it toward the ground
+    // pulled in close (wall behind), it rises to look over the walker's head instead of into their back
+    const camY = (d: number) => S.target.y + 0.45 - by * d * 0.55 + Math.max(0, CAM.dist - d) * 0.22;
+    let free = CAM.dist;
+    for (let d = 0.3; d <= CAM.dist; d += 0.2) {
+      const x = S.target.x + bx * d, z = S.target.z + bz * d;
+      if (distance(x, z, camY(d) - 0.3, 1) < CAM.radius) { free = Math.max(0.3, d - 0.2); break; }
+    }
+    S.camDist = free < S.camDist ? free : S.camDist + (free - S.camDist) * (1 - Math.exp(-t * 4));
+    const d = S.camDist;
+    cam.position.set(S.target.x + bx * d, Math.max(0.35, camY(d)), S.target.z + bz * d);
+    cam.lookAt(S.target.x - bx * 8, S.target.y + 0.2 + Math.tan(G.pitch) * 8 * 0.9, S.target.z - bz * 8);
     G.camera.copy(cam.position);
+    // camera jammed right up against the walker: hide them rather than fill the screen with a coat
+    ch.root.visible = G.character && d > 1.15;
   });
 
   return <primitive object={character().root} />;

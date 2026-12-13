@@ -13,7 +13,7 @@
       "title": "Walk, run, look; smooth third-person camera",
       "criteria": "WASD/arrows walk, Shift runs clearly faster, mouse drag looks; the third-person camera follows smoothly and never ends up inside a building",
       "test": "tests/f2-walk.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f3",

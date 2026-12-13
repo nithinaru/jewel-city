@@ -57,3 +57,4 @@ Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the 
 - Nithin's night notes are part of f4: bright white tower + halo, gems shimmer, near-black sky with purple haze at the beam bases.
 - f1 done: title screen over the hero frame (scene preloads behind it), Play drops you on the west pool terrace behind a small fairgoer (boater, long coat). State lives in `lib/game.ts`; `window.__jc` is the test hook.
 - `scripts/snap.mjs` = one gpu screenshot of any url (dev server).
+- f2 done: WASD/arrows + Shift run + drag look (`lib/input.ts`), controller + chase camera in `components/Player.tsx`. Colliders in `lib/colliders.ts` mirror what the world components build (palaces, tower piers + colonnades, court arches, fine arts crescent + rotunda piers, pools, fountains). Camera marches out from the player and stops before any collider taller than it; jammed close, it rises and the walker hides.
