@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import * as THREE from "three";
 import type { TimeKey } from "./look";
+import { BORDER } from "./colliders";
 
 // one mutable game state. per-frame stuff (player, camera) is mutated in place; things the ui shows go
 // through set() so react re-renders
@@ -54,6 +55,7 @@ if (typeof window !== "undefined") {
   get("era", () => G.era); get("eraT", () => G.eraT); get("time", () => G.time); get("card", () => G.card);
   get("player", () => (hooks.project ? v3(G.player) : undefined)); get("yaw", () => G.yaw); get("camera", () => v3(G.camera));
   get("character", () => G.character); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
+  get("border", () => ({ ...BORDER }));
   get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { ...G.film } : null));
   jc.teleport = (x: number, z: number, yaw: number) => hooks.teleport?.(x, z, yaw);
   jc.project = (x: number, y: number, z: number) => hooks.project?.(x, y, z);

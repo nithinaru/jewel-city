@@ -7,6 +7,7 @@ const fogFrag = /* glsl */ `
   uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform vec3 uCamPos;
   uniform vec3 uFogColor; uniform vec3 uSunColor; uniform vec3 uSunDir;
   uniform float uDensity; uniform float uFalloff; uniform float uBase; uniform float uExposure;
+  uniform vec4 uBorder; uniform vec3 uHaze;
   void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor){
     if (depth >= 0.9999995) { outputColor = vec4(inputColor.rgb * uExposure, inputColor.a); return; }
     vec4 ndc = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
@@ -22,7 +23,13 @@ const fogFrag = /* glsl */ `
     float f = 1.0 - exp(-integ);
     float mu = max(dot(rd, uSunDir), 0.0);
     vec3 fc = uFogColor + uSunColor * (pow(mu, 8.0) * 0.45 + pow(mu, 40.0) * 0.5);
-    outputColor = vec4(mix(inputColor.rgb, fc, clamp(f, 0.0, 0.97)) * uExposure, inputColor.a);
+    vec3 col = mix(inputColor.rgb, fc, clamp(f, 0.0, 0.97));
+    // soft world edge: past r0 everything melts into haze, except tall, far silhouettes rising above it
+    float rad = length(wp.xz - uBorder.xy);
+    float edge = smoothstep(uBorder.z - 90.0, uBorder.w - 30.0, rad) * smoothstep(4.0, 34.0, dist); // the walker stays crisp
+    edge *= 1.0 - smoothstep(12.0, 70.0, wp.y) * smoothstep(uBorder.w + 300.0, uBorder.w + 900.0, rad);
+    col = mix(col, uHaze, edge * 0.96);
+    outputColor = vec4(col * uExposure, inputColor.a);
   }
 `;
 
@@ -41,6 +48,8 @@ export class HeightFogEffect extends Effect {
         ["uFalloff", new THREE.Uniform(0.01)],
         ["uBase", new THREE.Uniform(0)],
         ["uExposure", new THREE.Uniform(1)],
+        ["uBorder", new THREE.Uniform(new THREE.Vector4(0, 0, 1e5, 1e5))],
+        ["uHaze", new THREE.Uniform(new THREE.Color())],
       ]),
     });
   }

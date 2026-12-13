@@ -18,6 +18,7 @@ import Context from "./world/Context";
 import { waterSky } from "./world/Water";
 import Player from "./Player";
 import { G, useGame } from "@/lib/game";
+import { BORDER } from "@/lib/colliders";
 
 // the hero spot: street level in the south gardens, looking up at the tower of jewels
 export const HERO = {
@@ -105,6 +106,9 @@ function Post({ time }: { time: TimeKey }) {
     fog.uniforms.get("uDensity")!.value = look.fogDensity;
     fog.uniforms.get("uFalloff")!.value = look.fogFalloff;
     fog.uniforms.get("uExposure")!.value = look.exposure;
+    fog.uniforms.get("uBorder")!.value.set(BORDER.x, BORDER.z, BORDER.r0, BORDER.r1);
+    // the haze matches the horizon so the edge reads as distance, not a wall
+    fog.uniforms.get("uHaze")!.value.set(look.fogColor).lerp(new THREE.Color(look.skyHorizon), 0.75).multiplyScalar(look.skyGain * 0.92);
     const night = time === "night";
     grade.uniforms.get("uShadow")!.value.set(night ? "#3a2a6a" : "#2b4f7a");
     grade.uniforms.get("uHigh")!.value.set(night ? "#ffbf80" : "#ffb070");

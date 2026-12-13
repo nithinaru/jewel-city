@@ -69,6 +69,12 @@ for (const p of world.palaces) rect(p.x, p.z, p.w + 1.6, p.d + 1.6, 21); // hort
   rect(-20, z1 + 7.5, 520, 3, 6.1);
 }
 
+// the bay: water past the marina shore (Context's water plane starts at z = -440). low, so the camera passes
+rect(0, -440 - 2000, 8000, 4000 - 4, 0.4, "both");
+
+// the soft edge of the world: haze starts at r0, you can never get past r1 (see SPEC "Test hooks")
+export const BORDER = { x: -60, z: -80, r0: 690, r1: 830 };
+
 // --- spatial grid so lookups stay cheap once the 2026 buildings are in
 const CELL = 40;
 const grid = new Map<string, number[]>();
@@ -82,6 +88,14 @@ function index(i: number) {
     }
 }
 all.forEach((_, i) => index(i));
+
+let treesIn = false;
+// trunks, masts, lamp posts: registered once by whoever builds them
+export function addTrunks(list: [number, number, number][], h = 4) {
+  if (treesIn) return;
+  for (const [x, z, r] of list) { circle(x, z, r, h); index(all.length - 1); }
+}
+export const trunksDone = () => { treesIn = true; };
 
 export function addColliders(list: { pts: [number, number][]; h: number; era: Era3 }[]) {
   for (const c of list) { poly(c.pts, c.h, c.era); index(all.length - 1); }

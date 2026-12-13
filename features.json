@@ -20,7 +20,7 @@
       "title": "Solid buildings + soft world border",
       "criteria": "Can't walk through buildings or off the world: past the fair the world fades into haze, movement slows and steers you back, no visible wall, never a dead stop",
       "test": "tests/f3-collision.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f4",

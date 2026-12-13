@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import * as THREE from "three";
 import { G, hooks, useGame } from "@/lib/game";
-import { distance, inside, resolve } from "@/lib/colliders";
+import { BORDER, distance, inside, resolve } from "@/lib/colliders";
 import { bindInput, input } from "@/lib/input";
 
 // a small fairgoer in 1915 clothes: straw boater, long coat, trousers. ~1.75 m
@@ -44,7 +44,7 @@ function makeCharacter() {
 }
 
 export const CAM = { dist: 5.2, height: 1.55, fov: 55, radius: 0.35 };
-export const MOVE = { walk: 2.2, run: 5.6, radius: 0.35 };
+export const MOVE = { walk: 2.6, run: 6.0, radius: 0.35 };
 
 // one walker for the whole app (built on first use, client only)
 let built: ReturnType<typeof makeCharacter> | null = null;
@@ -101,7 +101,19 @@ export default function Player() {
     let wx = fx * fwd - fz * side, wz = fz * fwd + fx * side;
     const wl = Math.hypot(wx, wz);
     if (wl > 1) { wx /= wl; wz /= wl; }
-    const top = run ? MOVE.run : MOVE.walk;
+    // soft border: past r0 you slow down and your heading bends sideways and back in. never a dead stop
+    const bdx = G.player.x - BORDER.x, bdz = G.player.z - BORDER.z, br = Math.hypot(bdx, bdz) || 1;
+    const u = THREE.MathUtils.clamp((br - BORDER.r0) / (BORDER.r1 - BORDER.r0), 0, 1);
+    const nx = bdx / br, nz = bdz / br;
+    if (u > 0) {
+      const out = wx * nx + wz * nz;
+      if (out > 0) {
+        const tx = -nz, tz = nx, side = wx * tx + wz * tz >= 0 ? 1 : -1, keep = (1 - u) * (1 - u);
+        wx += -nx * out * (1 - keep) + tx * side * out * u * 0.9;
+        wz += -nz * out * (1 - keep) + tz * side * out * u * 0.9;
+      }
+    }
+    const top = (run ? MOVE.run : MOVE.walk) * (1 - 0.65 * u);
     const ease = 1 - Math.exp(-t * 9);
     S.vel.x += (wx * top - S.vel.x) * ease;
     S.vel.y += (wz * top - S.vel.y) * ease;
@@ -110,6 +122,11 @@ export default function Player() {
     const stepLen = S.vel.length() * t, n = Math.max(1, Math.ceil(stepLen / 0.15));
     let px = G.player.x, pz = G.player.z;
     for (let i = 0; i < n; i++) [px, pz] = resolve(px + (S.vel.x * t) / n, pz + (S.vel.y * t) / n, MOVE.radius);
+    if (u > 0) { // a gentle current back toward the fair
+      px -= nx * (0.3 + 2.4 * u) * t; pz -= nz * (0.3 + 2.4 * u) * t;
+      const r = Math.hypot(px - BORDER.x, pz - BORDER.z), lim = BORDER.r1 - 2;
+      if (r > lim) { px = BORDER.x + ((px - BORDER.x) * lim) / r; pz = BORDER.z + ((pz - BORDER.z) * lim) / r; }
+    }
     // real speed after collisions (walking into a wall shouldn't animate a sprint)
     G.speed = t > 0 ? Math.hypot(px - G.player.x, pz - G.player.z) / t : 0;
     G.player.x = px; G.player.z = pz;

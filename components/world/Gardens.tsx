@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
+import { addTrunks, trunksDone } from "@/lib/colliders";
 import { MAT, NOISE_GLSL, PAL, U } from "@/lib/materials";
 import world from "@/lib/world.json";
 import Water from "./Water";
@@ -27,8 +28,8 @@ function paintLayout() {
   const X = (x: number) => (x - RECT.x0) / RECT.px, Z = (z: number) => (z - RECT.z0) / RECT.px, S = (m: number) => m / RECT.px;
   const rect = (col: string, x0: number, z0: number, x1: number, z1: number) => { g.fillStyle = col; g.fillRect(X(Math.min(x0, x1)), Z(Math.min(z0, z1)), S(Math.abs(x1 - x0)), S(Math.abs(z1 - z0))); };
   const LAWN = "#ff0000", SAND = "#00ff00", ASPH = "#0000ff", PAVE = "#000000";
-  // base: sandy ground everywhere (the fill), lawns across the fair
-  g.fillStyle = SAND; g.fillRect(0, 0, W, H);
+  // base: dusty grass + sand past the fair (it melts into the haze out there), lawns across the fair
+  g.fillStyle = "#8c7300"; g.fillRect(0, 0, W, H);
   rect(LAWN, -700, -520, 700, 330);
   // avenues around and between the palaces (paved with asphalt)
   rect(ASPH, -520, -400, 620, GARDEN.avenue[1]);
@@ -224,6 +225,10 @@ function buildGardens() {
     b.box(burnt, x, 14, z + 0.3, 0.12, 6.5, 2.4);
     b.box(MAT.shadowBlue(), x, 16.4, z + 0.36, 0.13, 1.4, 2.4);
   }
+  const trunks: [number, number, number][] = [];
+  for (let z = GARDEN.z0 + 12; z < GARDEN.z1 - 8; z += 16) for (const s of [-1, 1]) if (Math.abs(z - fz) >= 36) trunks.push([s * 12, z, 1.1]);
+  for (const x of [-180, -110, -40, 40, 110, 175]) for (let z = GARDEN.z0 + 20; z < GARDEN.z1; z += 34) trunks.push([x + 3.5, z, 0.25]);
+  for (let x = -230; x <= 230; x += 46) if (Math.abs(x) >= 30) trunks.push([x, GARDEN.avenue[1] - 2, 0.45]);
   // the living green wall on the south boundary (james: "a wall, twenty feet high, of living green")
   b.box(MAT.cypress(), -20, 0, GARDEN.z1 + 6, 520, 6.1, 3);
   for (const m of b.meshes()) root.add(m);
@@ -243,6 +248,7 @@ function buildGardens() {
       buckets.get(key)!.push([x + c() * 3, z + c() * 2.4, 0.78 + (c() + 0.5) * 0.4, c() * 6.28, 0.72 + (c() + 0.5) * 0.62, 0.03 + (c() + 0.5) * 0.11]);
     }
   }
+  buckets.forEach((list) => list.forEach(([x, z, s]) => trunks.push([x, z, 0.42 * s])));
   buckets.forEach((list, key) => root.add(instanced(palmGeometry(key.slice(0, -1) as PalmKind, Number(key.slice(-1))), scatter(list))));
 
   // round trees (eucalyptus / acacia) in clumps along the garden edges and behind the green wall
@@ -262,6 +268,9 @@ function buildGardens() {
   for (let i = 0; i < 26; i++) trees.push([-252 + rnd() * 10, GARDEN.z0 + rnd() * (GARDEN.z1 - GARDEN.z0), 0.7 + rnd() * 0.5, rnd() * 6.28]);
   for (let i = 0; i < 26; i++) trees.push([210 + rnd() * 10, GARDEN.z0 + rnd() * (GARDEN.z1 - GARDEN.z0), 0.7 + rnd() * 0.5, rnd() * 6.28]);
   root.add(instanced(tb.meshes(), scatter(trees)));
+  for (const [x, z, s] of trees) trunks.push([x, z, 0.35 * s]);
+  addTrunks(trunks);
+  trunksDone();
   return root;
 }
 
