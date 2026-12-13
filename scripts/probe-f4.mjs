@@ -1,7 +1,8 @@
 // prints the f4 night metrics at the start spot, same math as the test (dev server)
 import { chromium } from "@playwright/test";
 const b = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
-const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const W = Number(process.env.W || 1440), H = Number(process.env.H || 900);
+const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: Number(process.env.DPR || 1) });
 await p.goto("http://localhost:3100/");
 await p.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 60000 });
 await p.getByRole("button", { name: /play/i }).click();
@@ -22,11 +23,11 @@ async function stats(clip) {
     return { r: +r.toFixed(3), g: +g.toFixed(3), b: +bl.toFixed(3), lum: +(0.2126 * r + 0.7152 * g + 0.0722 * bl).toFixed(3), sat: +((Math.max(r, g, bl) - Math.min(r, g, bl)) / Math.max(r, g, bl)).toFixed(3), medL: +L[L.length >> 1].toFixed(3), medB: +B[B.length >> 1].toFixed(3) };
   }, buf.toString("base64"));
 }
-const box = (cx, cy, w, h) => ({ x: Math.round(Math.max(0, Math.min(1440 - w, cx - w / 2))), y: Math.round(Math.max(0, Math.min(900 - h, cy - h / 2))), width: w, height: h });
+const box = (cx, cy, w, h) => ({ x: Math.round(Math.max(0, Math.min(W - w, cx - w / 2))), y: Math.round(Math.max(0, Math.min(H - h, cy - h / 2))), width: w, height: h });
 const f = await proj(0, 38, 19.3), nr = await proj(16, 100, 0), fr = await proj(70, 100, 0), hz = await proj(-117.2, 40, -474.4);
 console.log("tower face", await stats(box(f.x, f.y, 40, 40)), "(need lum>0.72 sat<0.22)");
 console.log("halo near", await stats(box(nr.x, nr.y, 14, 14)), "far", await stats(box(fr.x, fr.y, 14, 14)), "(near > far*1.3+0.02)");
-console.log("sky top", await stats({ x: 0, y: 0, width: 1440, height: 108 }), "(medL<0.08 medB<0.1)");
+console.log("sky top", await stats({ x: 0, y: 0, width: W, height: Math.round(H * 0.12) }), "(medL<0.08 medB<0.1)");
 console.log("haze at", hz, await stats(box(hz.x, hz.y, 60, 30)), "(r>1.08g b>1.08g lum>sky+0.03)");
 const col = await proj(0, 68, 14);
 const diff = async () => {

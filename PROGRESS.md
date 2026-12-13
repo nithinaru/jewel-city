@@ -79,3 +79,5 @@ Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the 
 - f11 done: 1440p walking was 48.8 fps; the ao pass now runs at half res when the canvas is over ~2.6 MP (no visible difference at that density) → 60 fps (vsync). Total download 0.8 MB (everything is procedural; the biggest data is marina.json in the js bundle).
 - f12 done: "Sources" link top right → `/sources`: every facts.json source (title, author, year, license, link) plus what each one is used for (read from the claims), the 5 archive plates with captions from CREDITS.md, and the Overture/OSM attribution.
 - Status: 11 of 12 pass. f4 is blocked only by its haze check (see above), waiting on Nithin.
+- Night polish from the gate: halo tightened (it washed the upper sky grey), phones keep ≥48° horizontal view (portrait used to show a ~27° sliver with the tower's top cut off), hint wraps on narrow screens instead of running under the Sources link.
+- f4 now fails ONLY the beam-base haze check (both projects). Probe: sampling at 90 m instead of 40 m passes it on desktop + phone (purple, brighter than sky). Needs Nithin's OK to change that one number in the locked test.

@@ -21,7 +21,7 @@ const fogFrag = /* glsl */ `
   }
   vec3 glows(vec3 o, vec3 rd, float L){
     // the floodlit tower of jewels: a soft halo hugging the shaft, strongest up the crown
-    vec3 g = vec3(1.0, 0.93, 0.82) * (scatter(o, rd, L, vec3(0.0, 55.0, 0.0), 26.0) * 0.16 + scatter(o, rd, L, vec3(0.0, 100.0, 0.0), 20.0) * 0.2) * uGlow;
+    vec3 g = vec3(1.0, 0.93, 0.82) * (scatter(o, rd, L, vec3(0.0, 60.0, 0.0), 14.0) * 0.14 + scatter(o, rd, L, vec3(0.0, 104.0, 0.0), 11.0) * 0.24) /* tight: a halo round the crown, not a grey wash */ * uGlow;
     // the scintillator's 48 arc lights in the bay fog: a broad violet haze where the beams start
     g += vec3(0.62, 0.42, 1.0) * (scatter(o, rd, L, uScint + vec3(0.0, 25.0, 0.0), 110.0) * 0.3 + scatter(o, rd, L, uScint + vec3(0.0, 10.0, 0.0), 55.0) * 0.45) * uBeams;
     return g;

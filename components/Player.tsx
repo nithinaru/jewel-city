@@ -145,7 +145,10 @@ export default function Player() {
     ch.body.rotation.x = -Math.min(0.12, G.speed * 0.018); // lean into a run
 
     // --- camera: orbit behind, smoothed target, pulled in before it can enter a wall
-    if (cam.fov !== CAM.fov) { cam.fov = CAM.fov; cam.updateProjectionMatrix(); }
+    // portrait phones: keep at least ~48° across, or you'd see a sliver and lose the tower's top
+    const aspect = size.width / size.height, minV = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(24)) / aspect));
+    const fov = Math.min(85, Math.max(CAM.fov, minV));
+    if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     const want = new THREE.Vector3(G.player.x, CAM.height, G.player.z);
     if (S.snap) { S.target.copy(want); S.camDist = CAM.dist; S.snap = false; }
     else S.target.lerp(want, 1 - Math.exp(-t * 12));

@@ -57,6 +57,7 @@
 .gone { opacity: 0; }
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .desk { display: none; } }
+@media (max-width: 640px) { .hint { white-space: normal; text-align: center; width: calc(100vw - 150px); line-height: 1.4; left: 22px; transform: none; text-align: left; } }
 
 /* landmark card: bottom left, above the era label. slides up in, fades down out */
 .card {
