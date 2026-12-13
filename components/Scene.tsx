@@ -5,7 +5,7 @@ import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { LOOKS, lerpLook, sunDirection, timeFromUrl, type Look, type TimeKey } from "@/lib/look";
+import { LOOKS, lerpLook, sunDirection, type Look, type TimeKey } from "@/lib/look";
 import { U } from "@/lib/materials";
 import Sky, { skyUniforms } from "./fx/Sky";
 import { GradeEffect, HeightFogEffect } from "./fx/effects";
@@ -16,6 +16,7 @@ import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
 import { setSolidEra } from "@/lib/colliders";
+import { MORPH_AT, filmEra, filmShot, filmTime } from "@/lib/film";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
@@ -83,13 +84,38 @@ function applyLook(look: Look) {
   G.beams = look.beams > 0.05 && G.eraT > 0.5 ? 48 : 0;
 }
 
+const FILM_ORIGIN = new THREE.Vector3(), FILM_TMP = new THREE.Vector3();
+
+// ?film=1: steps the film clock (unless ?t= pinned it) and flies the camera. runs before everything else
+const FILM_TARGET = new THREE.Vector3();
+function FilmDirector() {
+  useFrame((state, dt) => {
+    const f = G.film;
+    if (!f) return;
+    if (!f.paused) f.t = Math.min(f.duration, f.t + Math.min(dt, 0.1));
+    const cam = state.camera as THREE.PerspectiveCamera;
+    filmShot(f.t, cam.position, FILM_TARGET);
+    cam.lookAt(FILM_TARGET);
+    if (cam.fov !== 55) { cam.fov = 55; cam.near = 0.5; cam.far = 90000; cam.updateProjectionMatrix(); }
+    U.uTime.value = 40 + f.t; // gems, water and beams move on the film clock too
+  }, -5);
+  return null;
+}
+
 // E: everything from one era sinks while the other rises, as a wave out from where you stand.
 // both eras are built up front and drawn for the first frames so nothing compiles or loads mid-morph
 const MORPH = { dur: 2.4, p: 1, from: G.eraT, to: G.eraT, warm: 0 }; // starts wherever ?era= put us
 function EraDirector() {
   const { scene } = useThree();
   useFrame((_, dt) => {
-    const want = G.era === "1915" ? 1 : 0;
+    if (G.film) {
+      const e = filmEra(G.film.t);
+      set("era", e.era); G.eraT = e.eraT; setSolidEra(e.era);
+      filmShot(MORPH_AT, FILM_ORIGIN, FILM_TMP); // the wave starts where the camera is when it begins
+      ERA.uEraOrigin.value.set(FILM_ORIGIN.x, FILM_ORIGIN.z);
+      MORPH.from = MORPH.to = e.era === "1915" ? 1 : 0; MORPH.p = 1;
+    }
+    const want = G.film ? MORPH.to : G.era === "1915" ? 1 : 0;
     if (want !== MORPH.to) {
       MORPH.from = G.eraT; MORPH.to = want; MORPH.p = 0;
       ERA.uEraOrigin.value.set(G.started ? G.player.x : 0, G.started ? G.player.z : 100);
@@ -101,6 +127,7 @@ function EraDirector() {
       if (MORPH.p >= 0.5) setSolidEra(G.era);
     }
     ERA.uEraT.value = G.eraT;
+    ERA.uEraTo.value = MORPH.to;
     const warm = MORPH.warm++ < 4;
     scene.traverse((o) => {
       const era = o.userData.jcEra as string | undefined;
@@ -116,6 +143,15 @@ function EraDirector() {
 // steps the blend every frame; the environment map is recaptured once a blend settles
 function TimeDirector() {
   useFrame((_, dt) => {
+    if (G.film) {
+      const f = filmTime(G.film.t);
+      set("time", f.time);
+      lerpLook(CUR, LOOKS[f.from], LOOKS[f.time], f.k);
+      Object.assign(FROM, LOOKS[f.from]); BLEND.target = f.time; BLEND.k = f.k;
+      set("envTime", f.settled);
+      applyLook(CUR);
+      return;
+    }
     if (G.time !== BLEND.target) { Object.assign(FROM, CUR); BLEND.target = G.time; BLEND.k = 0; }
     if (BLEND.k < 1) {
       BLEND.k = Math.min(1, BLEND.k + dt / BLEND.dur);
@@ -211,7 +247,7 @@ function Ticker() {
   const frames = useRef(0);
   useFrame((state, dt) => {
     if (process.env.NODE_ENV !== "production") Object.assign(window, { __r3f: state, __U: U });
-    U.uTime.value += Math.min(dt, 0.05);
+    if (!G.film) U.uTime.value += Math.min(dt, 0.05);
     // tests wait for this: set after a couple of real frames so shadows + env are in
     if (++frames.current === 3) document.body.dataset.ready = "1";
   });
@@ -219,7 +255,7 @@ function Ticker() {
 }
 
 export default function Scene() {
-  useState(() => { const t = timeFromUrl(); G.time = t; G.envTime = t; snapLook(t); applyLook(CUR); return t; });
+  useState(() => { snapLook(G.time); applyLook(CUR); return G.time; }); // lib/game.ts already read ?time / ?film
   const envTime = useGame((g) => g.envTime);
   useEffect(() => () => { delete document.body.dataset.ready; }, []);
   return (
@@ -229,6 +265,7 @@ export default function Scene() {
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.SRGBColorSpace, stencil: false }}
       camera={{ fov: 52, near: 0.5, far: 90000, position: [0, 2, 100] }}
     >
+      <FilmDirector />
       <EraDirector />
       <TimeDirector />
       <Rig />

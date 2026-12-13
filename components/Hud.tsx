@@ -90,6 +90,7 @@ export default function Hud() {
   const era = useGame((g) => g.era);
   const time = useGame((g) => g.time);
   const touch = useTouch();
+  const film = useGame((g) => g.film !== null);
 
   useEffect(() => {
     if (!started) return;
@@ -115,6 +116,7 @@ export default function Hud() {
       </div>
     );
   }
+  if (film) return null; // clean frames for recording
   return (
     <>
       <div className={`${styles.corner} ${touch ? styles.cornerTouch : ""}`}>

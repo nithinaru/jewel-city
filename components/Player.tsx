@@ -85,7 +85,7 @@ export default function Player() {
     const ch = character(), cam = state.camera as THREE.PerspectiveCamera;
     const t = Math.min(dt, 0.1);
     ch.root.visible = G.character && started;
-    if (!started) { G.camera.copy(cam.position); return; }
+    if (!started || G.film) { G.camera.copy(cam.position); return; } // film mode flies its own camera
 
     // --- look: drag turns the view
     G.yaw = wrap(G.yaw - input.look.dx * 0.005);

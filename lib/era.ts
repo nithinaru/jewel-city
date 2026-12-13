@@ -5,23 +5,27 @@ import * as THREE from "three";
 export const ERA = {
   uEraT: { value: 1 }, // 1 = fully 1915, 0 = fully 2026 (same as G.eraT)
   uEraOrigin: { value: new THREE.Vector2(0, 100) },
+  uEraTo: { value: 1 }, // where the morph is heading (1 = 1915), so the wave always runs outward from you
 };
 export type MorphEra = "1915" | "2026";
 export const WAVE = 700; // meters the wave needs to reach full delay
 
 // f = how much of this era's thing is up at a world xz (1 = standing, 0 = sunk). same math on the cpu below
 export const ERA_GLSL = /* glsl */ `
-uniform float uEraT; uniform vec2 uEraOrigin;
+uniform float uEraT; uniform vec2 uEraOrigin; uniform float uEraTo;
 float jcEraUp(vec2 xz, float is2026){
   float d = clamp(length(xz - uEraOrigin) / ${WAVE.toFixed(1)}, 0.0, 1.0);
-  float k = smoothstep(0.6 * d, 0.6 * d + 0.4, 1.0 - uEraT);
-  return is2026 > 0.5 ? k : 1.0 - k;
+  float q = uEraTo > 0.5 ? uEraT : 1.0 - uEraT; // progress toward the target era
+  float c = smoothstep(0.6 * d, 0.6 * d + 0.4, q); // has the wave passed this spot yet
+  float up1915 = uEraTo > 0.5 ? c : 1.0 - c;
+  return is2026 > 0.5 ? 1.0 - up1915 : up1915;
 }`;
 export function eraUp(x: number, z: number, era: MorphEra, eraT: number) {
   const d = Math.min(1, Math.hypot(x - ERA.uEraOrigin.value.x, z - ERA.uEraOrigin.value.y) / WAVE);
-  const e0 = 0.6 * d, t = Math.min(1, Math.max(0, (1 - eraT - e0) / 0.4));
-  const k = t * t * (3 - 2 * t);
-  return era === "2026" ? k : 1 - k;
+  const to1915 = ERA.uEraTo.value > 0.5, q = to1915 ? eraT : 1 - eraT;
+  const t = Math.min(1, Math.max(0, (q - 0.6 * d) / 0.4)), c = t * t * (3 - 2 * t);
+  const up1915 = to1915 ? c : 1 - c;
+  return era === "2026" ? 1 - up1915 : up1915;
 }
 
 // squash toward the ground and drop a few meters under it. runs on `transformed`, before projection

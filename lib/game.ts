@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { TimeKey } from "./look";
 import { BORDER, setSolidEra } from "./colliders";
 import { findSpot } from "./spots";
+import { FILM_DURATION, filmEra, filmTime } from "./film";
 
 // one mutable game state. per-frame stuff (player, camera) is mutated in place; things the ui shows go
 // through set() so react re-renders
@@ -28,7 +29,7 @@ export const G = {
   lamps: 0,
   beams: 0,
   gems: 0,
-  film: null as { t: number; duration: number } | null,
+  film: null as { t: number; duration: number; paused: boolean } | null,
 };
 
 // what the server rendered: hydration has to match this before the url's state shows
@@ -64,6 +65,14 @@ if (typeof window !== "undefined") {
   if (era === "2026") { G.era = "2026"; G.eraT = 0; setSolidEra("2026"); }
   const at = spot ? findSpot(spot) : null;
   if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
+  if (q.get("film") === "1") {
+    const t = Math.min(FILM_DURATION, Math.max(0, Number(q.get("t") ?? 0) || 0));
+    G.film = { t, duration: FILM_DURATION, paused: q.has("t") };
+    G.character = false; G.started = true;
+    const e = filmEra(t), tm = filmTime(t);
+    G.era = e.era; G.eraT = e.eraT; setSolidEra(e.era);
+    G.time = tm.time; G.envTime = tm.settled;
+  }
   if (era === "1915" || era === "2026" || at || ["golden", "blue", "night"].includes(time ?? "")) G.started = true;
 }
 
@@ -76,7 +85,7 @@ if (typeof window !== "undefined") {
   get("character", () => G.character); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
   get("border", () => ({ ...BORDER }));
   get("layers", () => ({ palaces: G.eraT, marina: 1 - G.eraT, bridge: 1 - G.eraT, fineArts: 1 }));
-  get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { ...G.film } : null));
+  get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { t: G.film.t, duration: G.film.duration } : null));
   jc.teleport = (x: number, z: number, yaw: number) => hooks.teleport?.(x, z, yaw);
   jc.project = (x: number, y: number, z: number) => hooks.project?.(x, y, z);
   jc.inside = (x: number, z: number) => hooks.inside?.(x, z) ?? false;
