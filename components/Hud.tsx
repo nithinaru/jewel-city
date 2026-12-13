@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { input } from "@/lib/input";
 import { G, set, toggleEra, useGame } from "@/lib/game";
 import { nextTime, TIME_LABEL } from "@/lib/look";
 import { cardFor } from "@/lib/cards";
@@ -17,6 +18,49 @@ function Hint() {
     <div className={`${styles.hint} ${show ? "" : styles.gone}`} aria-hidden={!show}>
       <span className={styles.desk}>WASD walk · Shift run · drag to look · E 1915/2026 · T time of day</span>
       <span className={styles.touch}>Joystick to walk · drag to look</span>
+    </div>
+  );
+}
+
+// phones: a thumb stick bottom left. push past ~92% to run (Player reads input.stick)
+const R = 46; // px of thumb travel
+const touchQuery = () => typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0);
+const useTouch = () => useSyncExternalStore(() => () => {}, touchQuery, () => false);
+
+function Joystick() {
+  const knob = useRef<HTMLDivElement>(null);
+  const active = useRef<number | null>(null);
+  const center = useRef({ x: 0, y: 0 });
+  const move = (x: number, y: number) => {
+    let dx = x - center.current.x, dy = y - center.current.y;
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
+    input.stick.x = dx / R; input.stick.y = -dy / R;
+    if (knob.current) knob.current.style.transform = `translate(${dx}px, ${dy}px)`;
+  };
+  const end = () => {
+    active.current = null; input.stick.x = 0; input.stick.y = 0;
+    if (knob.current) knob.current.style.transform = "";
+  };
+  return (
+    <div
+      className={styles.stick}
+      data-testid="joystick"
+      aria-label="Walk joystick"
+      role="presentation"
+      onPointerDown={(e) => {
+        if (active.current !== null) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        center.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        active.current = e.pointerId;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        move(e.clientX, e.clientY);
+      }}
+      onPointerMove={(e) => { if (e.pointerId === active.current) move(e.clientX, e.clientY); }}
+      onPointerUp={(e) => { if (e.pointerId === active.current) end(); }}
+      onPointerCancel={(e) => { if (e.pointerId === active.current) end(); }}
+    >
+      <div ref={knob} className={styles.knob} />
     </div>
   );
 }
@@ -45,6 +89,7 @@ export default function Hud() {
   const started = useGame((g) => g.started);
   const era = useGame((g) => g.era);
   const time = useGame((g) => g.time);
+  const touch = useTouch();
 
   useEffect(() => {
     if (!started) return;
@@ -72,7 +117,7 @@ export default function Hud() {
   }
   return (
     <>
-      <div className={styles.corner}>
+      <div className={`${styles.corner} ${touch ? styles.cornerTouch : ""}`}>
         <span className={styles.era} data-testid="era-label">{era}</span>
         <span className={styles.dot}>·</span>
         <span data-testid="time-label">{TIME_LABEL[time]}</span>
@@ -87,6 +132,7 @@ export default function Hud() {
           <span>Time</span>
         </button>
       </div>
+      {touch && <Joystick />}
       <Card />
       <Hint />
     </>

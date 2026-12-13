@@ -62,7 +62,7 @@
       "title": "Phone controls",
       "criteria": "On phones: on-screen joystick walks, drag looks; 30+ fps (proxy: phone viewport on the M3 gpu)",
       "test": "tests/f9-mobile.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f10",
