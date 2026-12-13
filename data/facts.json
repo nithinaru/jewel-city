@@ -1,0 +1,1732 @@
+{
+ "about": "Every number or claim the app shows comes from here. \"value\" is what the app uses; \"claims\" lists what each source says, with the exact quote (OCR spelling kept). sources_agree=false marks a disagreement.",
+ "units_note": "feet unless stated; 1 ft = 0.3048 m",
+ "sources": {
+  "james": {
+   "title": "Palaces and Courts of the Exposition",
+   "author": "Juliet Helena Lumb James",
+   "year": 1915,
+   "url": "https://www.gutenberg.org/ebooks/5620",
+   "license": "Public domain (Project Gutenberg)",
+   "pages": "none (ebook)"
+  },
+  "neuhaus": {
+   "title": "The Art of the Exposition",
+   "author": "Eugen Neuhaus",
+   "year": 1915,
+   "url": "https://www.gutenberg.org/ebooks/5771",
+   "license": "Public domain (Project Gutenberg)",
+   "pages": "none (ebook)"
+  },
+  "macomber": {
+   "title": "The Jewel City: Its Planning and Achievement",
+   "author": "Ben Macomber",
+   "year": 1915,
+   "url": "https://archive.org/details/jewelcityitsplan00macorich",
+   "license": "Not in copyright (archive.org)",
+   "pages": "printed page from running headers"
+  },
+  "official_guide": {
+   "title": "Official Guide of the Panama-Pacific International Exposition, 1915",
+   "author": "PPIE Company",
+   "year": 1915,
+   "url": "https://archive.org/details/officialguidepa00pana",
+   "license": "Public domain (archive.org)",
+   "pages": "not detectable in OCR; search the quote"
+  },
+  "blue_book": {
+   "title": "The Blue Book: official souvenir view book of the PPIE",
+   "author": "PPIE Company / Robert A. Reid",
+   "year": 1915,
+   "url": "https://archive.org/details/bluebook00pana",
+   "license": "Public domain (archive.org)",
+   "pages": "not detectable in OCR; search the quote"
+  },
+  "todd2": {
+   "title": "The Story of the Exposition, vol. 2 (official history)",
+   "author": "Frank Morton Todd",
+   "year": 1921,
+   "url": "https://archive.org/details/storyofexpositio02todd",
+   "license": "Public domain (pre-1929 US publication)",
+   "pages": "printed page from running headers"
+  },
+  "hammond": {
+   "title": "Lighting the Panama-Pacific International Exposition (excerpt of Men and Volts, 1941)",
+   "author": "John Winthrop Hammond, via Museum of the City of San Francisco",
+   "year": 1941,
+   "url": "https://sfmuseum.org/hist10/scint.html",
+   "license": "quoted for citation only",
+   "pages": "web page"
+  },
+  "brechin": {
+   "title": "The Architecture Of The Fair: Lighting and Color",
+   "author": "Gray Brechin, via FoundSF",
+   "year": 1994,
+   "url": "https://www.foundsf.org/index.php?title=The_Architecture_Of_The_Fair:_Lighting_and_Color",
+   "license": "CC BY-NC-SA 3.0, quoted for citation",
+   "pages": "web page"
+  },
+  "sfmuseum_map": {
+   "title": "Panama-Pacific International Exposition Map - 1915",
+   "author": "Museum of the City of San Francisco",
+   "year": null,
+   "url": "https://sfmuseum.org/hist/ppiemap.html",
+   "license": "quoted for citation only",
+   "pages": "web page"
+  },
+  "wiki_ggb": {
+   "title": "Golden Gate Bridge (Wikipedia, revision 1389216491)",
+   "author": "Wikipedia contributors",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/w/index.php?title=Golden_Gate_Bridge&oldid=1389216491",
+   "license": "CC BY-SA 4.0",
+   "pages": "web page"
+  },
+  "wiki_pofa": {
+   "title": "Palace of Fine Arts (Wikipedia, revision 1385320213)",
+   "author": "Wikipedia contributors",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/w/index.php?title=Palace_of_Fine_Arts&oldid=1385320213",
+   "license": "CC BY-SA 4.0",
+   "pages": "web page"
+  },
+  "colortypes": {
+   "title": "Colortypes of the Panama-Pacific International Exposition at San Francisco, 1915",
+   "author": "Robert A. Reid (official publication)",
+   "year": 1915,
+   "url": "https://archive.org/details/colortypesofpana00pana",
+   "license": "Not in copyright (archive.org)",
+   "pages": "scan page n00-n35"
+  },
+  "usgs_map": {
+   "title": "Panama-Pacific International Exposition map (USGS topo, photographed)",
+   "author": "US Geological Survey",
+   "year": 1915,
+   "url": "https://commons.wikimedia.org/wiki/File:Panama-Pacific_International_Exposition_map.jpg",
+   "license": "Public domain",
+   "pages": "n/a"
+  },
+  "overture": {
+   "title": "Overture Maps Foundation buildings + transportation (release used by overturemaps-py)",
+   "author": "Overture Maps Foundation",
+   "year": 2026,
+   "url": "https://overturemaps.org",
+   "license": "ODbL / CDLA Permissive 2.0 (per theme); includes OpenStreetMap data",
+   "pages": "n/a"
+  }
+ },
+ "landmarks": {
+  "tower_of_jewels": {
+   "name": "Tower of Jewels",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [
+    33
+   ],
+   "card": {
+    "text": "Hung with Novagems, faceted glass jewels backed with mirrors that swung and flashed in the wind.",
+    "source": "brechin",
+    "photo": "archive/tower-of-jewels.jpg"
+   },
+   "facts": {
+    "height": {
+     "value": 435,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "Tower of Jewels 435 feet high",
+       "value": 435,
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "official_guide",
+       "quote": "The tower is 435 feet in height",
+       "value": 435
+      },
+      {
+       "source": "todd2",
+       "quote": "It was 435 feet high.",
+       "value": 435,
+       "page": "p. 20 or 21"
+      },
+      {
+       "source": "james",
+       "quote": "It is 433 feet high.",
+       "value": 433
+      },
+      {
+       "source": "brechin",
+       "quote": "the 432-foot Tower of Jewels",
+       "value": 432
+      }
+     ],
+     "sources_agree": false,
+     "note": "Sources disagree: 435 (Macomber, Official Guide, Todd), 433 (James), 432 (Brechin). App uses 435 = 132.6 m."
+    },
+    "arch_height": {
+     "value": 110,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "james",
+       "quote": "The arch is 110 feet high and 60 feet broad.",
+       "value": 110
+      },
+      {
+       "source": "macomber",
+       "quote": "Its Arch is 110 feet",
+       "value": 110,
+       "page": "p. 46 or 47"
+      }
+     ],
+     "sources_agree": true
+    },
+    "arch_width": {
+     "value": 60,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "james",
+       "quote": "The arch is 110 feet high and 60 feet broad.",
+       "value": 60
+      }
+     ],
+     "sources_agree": true
+    },
+    "base": {
+     "value": 208.7,
+     "unit": "ft square",
+     "claims": [
+      {
+       "source": "blue_book",
+       "quote": "covering at its base an exact acre of ground",
+       "value": "1 acre"
+      }
+     ],
+     "sources_agree": true,
+     "note": "One acre = 43,560 sq ft, so a square base about 208.7 ft (63.6 m) on a side. Derived, not stated."
+    },
+    "levels": {
+     "value": 7,
+     "unit": "levels",
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "with seven levels of diminishing area",
+       "value": 7
+      }
+     ],
+     "sources_agree": true
+    },
+    "novagems": {
+     "value": 102000,
+     "unit": "jewels",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "with 102,000 \"novagems,\"",
+       "value": 102000,
+       "page": "p. 344 or 345"
+      },
+      {
+       "source": "brechin",
+       "quote": "over 102,000 \"Novagems,\"",
+       "value": 102000
+      },
+      {
+       "source": "blue_book",
+       "quote": "the 125,000 jewels",
+       "value": 125000
+      },
+      {
+       "source": "hammond",
+       "quote": "an order for no less than 130,000 jewels!",
+       "value": 130000,
+       "note": "number ordered from Austria, for the whole fair"
+      },
+      {
+       "source": "official_guide",
+       "quote": "On the tower are 135,1*00 specially cut prisms",
+       "note": "OCR is garbled (\"135,1*00\"); most likely 135,000"
+      },
+      {
+       "source": "macomber",
+       "quote": "fifty thousand of them cut in Austria",
+       "value": 50000,
+       "page": "p. 45 or 46"
+      }
+     ],
+     "sources_agree": false,
+     "note": "Big disagreement: 50,000 to 135,000. App renders ~102,000 (the official history count)."
+    },
+    "novagem_colors": {
+     "value": [
+      "ruby",
+      "emerald",
+      "sapphire",
+      "topaz",
+      "diamond"
+     ],
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "in the colors of the ruby, emerald, sapphire, topaz, dia mond and other precious stones"
+      }
+     ],
+     "sources_agree": true
+    },
+    "novagem_construction": {
+     "value": "faceted glass, mirror-backed, hung on wires to swing",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "prismatic in form, and each backed with a tiny mirror",
+       "page": "p. 45 or 46"
+      },
+      {
+       "source": "brechin",
+       "quote": "backed with mirrors and hung by wires to gyrate and flash with every breeze"
+      }
+     ],
+     "sources_agree": true
+    },
+    "night_searchlights_on_tower": {
+     "value": 54,
+     "unit": "searchlights",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "the 54 searchlights which from roofs and other elevations flooded it with light",
+       "value": 54,
+       "page": "p. 344 or 345"
+      },
+      {
+       "source": "official_guide",
+       "quote": "200 concealed searchlights focus their rays upon the tower",
+       "value": 200
+      }
+     ],
+     "sources_agree": false,
+     "note": "54 (Todd) vs 200 (Official Guide, written before opening)."
+    },
+    "night_colors": {
+     "value": [
+      "white",
+      "green",
+      "orange",
+      "blue",
+      "red",
+      "amethyst"
+     ],
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "sometimes colored, sometimes white",
+       "page": "p. 283 or 284"
+      },
+      {
+       "source": "blue_book",
+       "quote": "showing it green, orange, blue, red, or amethyst"
+      }
+     ],
+     "sources_agree": true
+    },
+    "location": {
+     "value": "main (Scott Street) entrance; about Scott St & Capra Way today",
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "stood at the main, or Scott Street, entrance",
+       "page": "p. 20 or 21"
+      },
+      {
+       "source": "sfmuseum_map",
+       "quote": "The famed Tower of Jewels was located at about the intersection of Scott Street and Capra Way."
+      }
+     ],
+     "sources_agree": true
+    },
+    "meaning": {
+     "value": "symbolizes the Panama Canal",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "This great Tower of Jewels symbolizes the Panama Canal"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "palace_of_fine_arts": {
+   "name": "Palace of Fine Arts",
+   "hero": true,
+   "eras": [
+    "1915",
+    "2026"
+   ],
+   "map_blob_ids": [
+    26
+   ],
+   "card": {
+    "text": "The only building from the 1915 fair still standing on site, though it was fully rebuilt from 1964 to 1974.",
+    "source": "wiki_pofa",
+    "photo": "archive/palace-of-fine-arts.jpg"
+   },
+   "facts": {
+    "architect": {
+     "value": "Bernard R. Maybeck",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "Architect - Bernard R. Maybeck of San Francisco."
+      }
+     ],
+     "sources_agree": true
+    },
+    "gallery_arc_length": {
+     "value": 1100,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "the parallel arcs of its walls being 1,100 feet in length",
+       "value": 1100
+      },
+      {
+       "source": "macomber",
+       "quote": "by the walls of the gallery behind it, 1,100 feet long",
+       "value": 1100,
+       "page": "p. 102 or 103"
+      },
+      {
+       "source": "james",
+       "quote": "a pergola, extending along an arc 1100 feet from end to end",
+       "value": 1100
+      }
+     ],
+     "sources_agree": true
+    },
+    "size": {
+     "value": [
+      1100,
+      186
+     ],
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "Fine  Arts 1100  x  186",
+       "value": [
+        1100,
+        186
+       ],
+       "page": "p. 197 or 198"
+      }
+     ],
+     "sources_agree": true
+    },
+    "rotunda_outside_diameter": {
+     "value": 163.5,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "was 163^^ feet in outside and 90 in inside diameter",
+       "value": 163.5,
+       "page": "p. 317 or 318",
+       "note": "OCR \"163^^\" read as 163 1/2"
+      }
+     ],
+     "sources_agree": true
+    },
+    "rotunda_inside_diameter": {
+     "value": 90,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "was 163^^ feet in outside and 90 in inside diameter",
+       "value": 90,
+       "page": "p. 317 or 318"
+      }
+     ],
+     "sources_agree": true
+    },
+    "rotunda_dome_height": {
+     "value": 160.5,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "its dome i6o>^ feet in exterior height",
+       "value": 160.5,
+       "page": "p. 317 or 318",
+       "note": "OCR \"i6o>^\" read as 160 1/2"
+      }
+     ],
+     "sources_agree": true
+    },
+    "rotunda_shape": {
+     "value": "octagonal, on eight triangular piers",
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "The Rotunda was octagonal",
+       "page": "p. 334 or 335"
+      },
+      {
+       "source": "todd2",
+       "quote": "supported on eight large piers of triangular section",
+       "page": "p. 317 or 318"
+      }
+     ],
+     "sources_agree": true
+    },
+    "peristyle_gap_behind_rotunda": {
+     "value": 209,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "except for a gap of 209 feet behind the rotunda",
+       "value": 209,
+       "page": "p. 317 or 318"
+      }
+     ],
+     "sources_agree": true
+    },
+    "colors": {
+     "value": {
+      "peristyle_columns": "pale green",
+      "column_groups_of_four": "ochre",
+      "gallery_wall": "Pompeian red",
+      "dome": "burnt orange",
+      "dome_border": "turquoise green"
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "brechin",
+       "quote": "The columns of the peristyle were pale green, the groups of four [columns] were ochre."
+      },
+      {
+       "source": "brechin",
+       "quote": "The wall of the gallery was Pompeian red"
+      },
+      {
+       "source": "james",
+       "quote": "The dome of the Rotunda is burnt orange, with the guilloche below it worked out in turquoise green."
+      }
+     ],
+     "sources_agree": true
+    },
+    "night_lighting": {
+     "value": 18,
+     "unit": "searchlights",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "Eighteen searchlights on the palace roofs east of the Lagoon were used to illuminate the Fine Arts Palace.",
+       "value": 18,
+       "page": "p. 346 or 347"
+      }
+     ],
+     "sources_agree": true
+    },
+    "survives": {
+     "value": true,
+     "unit": null,
+     "claims": [
+      {
+       "source": "sfmuseum_map",
+       "quote": "Only the Palace of Fine Arts remains as a reminder of the 1915 Exposition"
+      },
+      {
+       "source": "wiki_pofa",
+       "quote": "It is the only structure from the exposition that survives on site, though it was completely rebuilt from 1964 to 1974."
+      }
+     ],
+     "sources_agree": true
+    },
+    "height_2026_overture": {
+     "value": 48.0,
+     "unit": "m",
+     "claims": [],
+     "sources_agree": true,
+     "note": "Overture Maps building height for the rotunda (feature \"Palace of Fine Arts\"), see marina_2026.geojson."
+    }
+   }
+  },
+  "palace_of_horticulture": {
+   "name": "Palace of Horticulture",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [
+    49
+   ],
+   "card": {
+    "text": "Its great glass dome was 152 feet across; at night searchlights inside turned it into a giant fire opal.",
+    "source": "official_guide",
+    "photo": "archive/palace-of-horticulture.jpg"
+   },
+   "facts": {
+    "dome_diameter": {
+     "value": 152,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "152 feet in diametei",
+       "value": 152
+      },
+      {
+       "source": "macomber",
+       "quote": "185  feet  high,  152  feet  in  diameter",
+       "value": 152,
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "james",
+       "quote": "The dome is 152 feet in diameter.",
+       "value": 152
+      },
+      {
+       "source": "blue_book",
+       "quote": "180 feet in height and 152 feet in diameter",
+       "value": 152
+      }
+     ],
+     "sources_agree": true
+    },
+    "dome_height": {
+     "value": 185,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "Dome  of  Palace  of  Horticulture  185  feet  high",
+       "value": 185,
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "official_guide",
+       "quote": "dome of glass is 186 feet in height",
+       "value": 186
+      },
+      {
+       "source": "blue_book",
+       "quote": "The great glass dome, 180 feet in height",
+       "value": 180
+      },
+      {
+       "source": "todd2",
+       "quote": "surmount- ing the dome at a height of 185 feet",
+       "value": 185,
+       "page": "p. 309 or 310",
+       "note": "height of the top of the flower basket"
+      }
+     ],
+     "sources_agree": false,
+     "note": "180 (Blue Book), 185 (Macomber, Todd), 186 (Official Guide). App uses 185 = 56.4 m."
+    },
+    "size": {
+     "value": [
+      672,
+      329
+     ],
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "Horticulture    672x329",
+       "value": [
+        672,
+        329
+       ],
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "todd2",
+       "quote": "stretching away westerly 662 feet, 302 feet across",
+       "value": [
+        662,
+        302
+       ],
+       "page": "p. 309 or 310"
+      }
+     ],
+     "sources_agree": false,
+     "note": "672 x 329 (Macomber table) vs 662 x 302 (Todd)."
+    },
+    "style": {
+     "value": "resembles the Mosque of Ahmed I",
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "Architecturally the palace resem bles the Mosque of Ahmed I in Constantinople."
+      }
+     ],
+     "sources_agree": true
+    },
+    "colors": {
+     "value": {
+      "walls": "smoked-ivory travertine",
+      "trim": "lattice green",
+      "dome": "green glass"
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "The combination of the smoked-ivory color of the travertine and the lattice green of the decorations"
+      },
+      {
+       "source": "brechin",
+       "quote": "The enormous green glass dome of the Palace of Horticulture became radiant after dark"
+      }
+     ],
+     "sources_agree": true
+    },
+    "night_lighting": {
+     "value": "searchlights under the dome through revolving colored screens; fire opal effect",
+     "unit": null,
+     "claims": [
+      {
+       "source": "brechin",
+       "quote": "simulating an immense fire opal"
+      },
+      {
+       "source": "todd2",
+       "quote": "projected upward against the under side of the glass dome through revolving lenses and colored screens",
+       "page": "p. 344 or 345"
+      }
+     ],
+     "sources_agree": true
+    },
+    "location": {
+     "value": "west end of the South Gardens",
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "The Palace of Horticulture, at the west end of the South Gar dens"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "festival_hall": {
+   "name": "Festival Hall",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [
+    40
+   ],
+   "card": {
+    "text": "Closed off the east end of the South Gardens; the lantern on its green dome stood 221 feet above the ground.",
+    "source": "todd2",
+    "photo": "archive/festival-hall.jpg"
+   },
+   "facts": {
+    "height_to_lantern_top": {
+     "value": 221,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "the lantern surmounting whose green dome was 221 feet above the ground",
+       "value": 221,
+       "page": "p. 309 or 310"
+      }
+     ],
+     "sources_agree": true
+    },
+    "dome_diameter": {
+     "value": 140,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "It had a pyramidal dome 140 feet in diameter",
+       "value": 140,
+       "page": "p. 23 or 24"
+      }
+     ],
+     "sources_agree": true
+    },
+    "lantern_height": {
+     "value": 65,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "to support the lantern, which was 65 feet high",
+       "value": 65,
+       "page": "p. 23 or 24"
+      }
+     ],
+     "sources_agree": true
+    },
+    "seats": {
+     "value": 4000,
+     "unit": "seats",
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "Festival  Hall  seats  4000",
+       "value": 4000,
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "todd2",
+       "quote": "a seating capacity of 3,782",
+       "value": 3782,
+       "page": "p. 2 or 3"
+      }
+     ],
+     "sources_agree": false,
+     "note": "4,000 (Macomber) vs 3,782 after alterations (Todd)."
+    },
+    "organ_chamber": {
+     "value": [
+      44.5,
+      20,
+      50
+     ],
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "occupied a specially constructed chamber 44 feet 6",
+       "page": "p. 59 or 60"
+      }
+     ],
+     "sources_agree": true
+    },
+    "colors": {
+     "value": {
+      "dome": "green"
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "whose green dome was 221 feet above the ground",
+       "page": "p. 309 or 310"
+      }
+     ],
+     "sources_agree": true
+    },
+    "location": {
+     "value": "east end of the South Gardens",
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "The east end of the South Gardens was defined and closed off by Festival Hall",
+       "page": "p. 309 or 310"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "court_of_the_universe": {
+   "name": "Court of the Universe",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "Its triumphal arches stood 157 feet high, and its fountains glowed a stellar white at night.",
+    "source": "todd2",
+    "photo": "archive/court-of-the-universe.jpg"
+   },
+   "facts": {
+    "arch_height": {
+     "value": 157,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "These arches were huge rectangular boxes, of post and truss construction, 60 feet wide by 127 feet long, standing 157 feet high.",
+       "value": 157,
+       "page": "p. 24 or 25"
+      }
+     ],
+     "sources_agree": true
+    },
+    "arch_footprint": {
+     "value": [
+      60,
+      127
+     ],
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "60 feet wide by 127 feet long",
+       "value": [
+        60,
+        127
+       ],
+       "page": "p. 24 or 25"
+      }
+     ],
+     "sources_agree": true
+    },
+    "arch_vault": {
+     "value": [
+      52,
+      92
+     ],
+     "unit": "ft (wide, high)",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "barrel vaults 52 feet wide and 92 feet high",
+       "value": [
+        52,
+        92
+       ],
+       "page": "p. 24 or 25"
+      }
+     ],
+     "sources_agree": true
+    },
+    "colonnade_columns": {
+     "value": {
+      "diameter_ft": 5,
+      "height_ft": 48,
+      "pairs_per_quadrant": 14
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "five feet in diameter and 48 feet in height, stood 14 pair to a quadrant",
+       "page": "p. 300 or 301"
+      }
+     ],
+     "sources_agree": true
+    },
+    "glass_columns": {
+     "value": 35,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "blue_book",
+       "quote": "glass columns 35 feet in height and 3 feet or more in diameter",
+       "value": 35
+      },
+      {
+       "source": "todd2",
+       "quote": "85 feet above these fountains, on these shafts of glass",
+       "value": 85,
+       "page": "p. 301 or 302",
+       "note": "height of the Rising Sun / Descending Night figures above the fountains"
+      }
+     ],
+     "sources_agree": false,
+     "note": "35 ft is the lamp column (Blue Book); Todd says the figures stood 85 ft above the fountains. Different things measured."
+    },
+    "shape": {
+     "value": "vast sunken oval garden, open north to the Forecourt of Stars",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "Within its vast oval is room for every theme.",
+       "page": "p. 61 or 62"
+      },
+      {
+       "source": "todd2",
+       "quote": "The sunken gardens of the Court of the Universe",
+       "page": "p. 340 or 341"
+      },
+      {
+       "source": "todd2",
+       "quote": "at the north it projected itself to the Column of Progress and the Esplanade by a long, broad passage, the Forecourt of Stars",
+       "page": "p. 300 or 301"
+      }
+     ],
+     "sources_agree": true
+    },
+    "night_lighting": {
+     "value": "stellar white fountains; glass columns glow white",
+     "unit": null,
+     "claims": [
+      {
+       "source": "brechin",
+       "quote": "the fountains in the Court of the Universe were a stellar white"
+      },
+      {
+       "source": "brechin",
+       "quote": "mounted on sixty-foot columns of dense glass that glowed soft white at night"
+      }
+     ],
+     "sources_agree": true
+    },
+    "size_note": {
+     "value": null,
+     "unit": null,
+     "claims": [],
+     "sources_agree": true,
+     "note": "No overall dimension found in today's sources; footprint comes from the gap between palaces on the georeferenced map."
+    },
+    "dome_color": {
+     "value": "burnt orange",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "The domes of the Fine Arts Palace, and the Court of the Universe, are burnt orange"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "palaces": {
+   "name": "Main exhibit palaces",
+   "hero": false,
+   "eras": [
+    "1915"
+   ],
+   "facts": {
+    "common_heights": {
+     "value": {
+      "cornice_ft": 70,
+      "gables_ft": 113,
+      "domes_ft": 160
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "seventy feet to cornices, 113 feet to gables, and 160 feet to the top of central domes"
+      },
+      {
+       "source": "james",
+       "quote": "The high walls, averaging seventy feet to the cornice"
+      }
+     ],
+     "sources_agree": true
+    },
+    "sizes_ft": {
+     "value": {
+      "Mines and Metallurgy": [
+       451,
+       579
+      ],
+      "Transportation": [
+       579,
+       614
+      ],
+      "Agriculture": [
+       579,
+       639
+      ],
+      "Food Products": [
+       424,
+       579
+      ],
+      "Varied Industries": [
+       414,
+       541
+      ],
+      "Manufactures": [
+       475,
+       552
+      ],
+      "Liberal Arts": [
+       475,
+       585
+      ],
+      "Education": [
+       394,
+       526
+      ],
+      "Machinery": [
+       972,
+       372
+      ]
+     },
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "macomber",
+       "quote": "Mines  and  Metallurgy 451  x  579",
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "macomber",
+       "quote": "Education    394  x  526",
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "macomber",
+       "quote": "Machinery    972  x  372",
+       "page": "p. 197 or 198"
+      },
+      {
+       "source": "official_guide",
+       "quote": "Its floor spac- measures 475 feet by 585 feet",
+       "note": "Liberal Arts, matches Macomber"
+      },
+      {
+       "source": "official_guide",
+       "quote": "The floor space measures 475 feet by 552 feet",
+       "note": "Manufactures, matches Macomber"
+      },
+      {
+       "source": "official_guide",
+       "quote": "It covers a space 414 feet by 541 feet",
+       "note": "Varied Industries, matches Macomber"
+      }
+     ],
+     "sources_agree": true
+    },
+    "machinery_naves": {
+     "value": {
+      "length_ft": 972,
+      "height_ft": 110,
+      "transverse_ft": 372
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "It has three main naves 972 feet in length and 110 feet in height"
+      }
+     ],
+     "sources_agree": true
+    },
+    "layout": {
+     "value": "see map_blob_ids in ppie_footprints.geojson",
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "The Palace of Education, the southwest unit of the main group"
+      },
+      {
+       "source": "official_guide",
+       "quote": "The Palace of Liberal Arts is west of the Palace of Manufacture.- being separated from it by the Tower of Jewels."
+      },
+      {
+       "source": "official_guide",
+       "quote": "The Palace of Varied Industries, at the southeast corner of the Main Group"
+      },
+      {
+       "source": "official_guide",
+       "quote": "lies east of the main group of exhibit palaces"
+      },
+      {
+       "source": "james",
+       "quote": "The aisle between the Educational Palace and the Palace of Food Products"
+      },
+      {
+       "source": "james",
+       "quote": "The Aisle of the Setting Sun is between the Court of the Universe and the Court of the Four Seasons."
+      },
+      {
+       "source": "james",
+       "quote": "The Aisle of the Rising Sun is between the Court of the Universe and the Court of the Ages."
+      }
+     ],
+     "sources_agree": true
+    },
+    "court_of_ages": {
+     "value": {
+      "size_ft": 340,
+      "walls_ft": 75,
+      "tower_ft": 200
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "\"The Court of the Ages\" is 340 feet square. The surrounding walls are 75 feet high. The Tower is 200 feet high.",
+       "value": 200
+      },
+      {
+       "source": "todd2",
+       "quote": "It stood 219 feet high",
+       "value": 219,
+       "page": "p. 19 or 20",
+       "note": "Todd gives 219 ft for the Court of Ages tower"
+      }
+     ],
+     "sources_agree": false,
+     "note": "Court of Ages tower (Mullgardt's Tower of Ages, Court of Abundance): 200 ft (James) vs 219 ft (Todd)."
+    },
+    "court_of_flowers_towers": {
+     "value": {
+      "height_ft": 204,
+      "base_ft": 38
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "Two towers, their surfaces diapered in pink and blue, rising 204 feet from bases 38 feet square",
+       "page": "p. 288 or 289"
+      }
+     ],
+     "sources_agree": true
+    },
+    "column_of_progress": {
+     "value": 185,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "which you may recall, was just the height of the Column of Progress on the Esplanade",
+       "value": 185,
+       "page": "p. 309 or 310"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "scintillator": {
+   "name": "The Scintillator (48 searchlights)",
+   "hero": false,
+   "eras": [
+    "1915"
+   ],
+   "facts": {
+    "count": {
+     "value": 48,
+     "unit": "searchlights",
+     "claims": [
+      {
+       "source": "hammond",
+       "quote": "forty-eight big searchlights were placed in position",
+       "value": 48
+      },
+      {
+       "source": "brechin",
+       "quote": "a battery of forty-eight searchlights off the Marina manned by a company of marines",
+       "value": 48
+      },
+      {
+       "source": "todd2",
+       "quote": "Thus manipulated in concert, the 48 searchlights",
+       "value": 48,
+       "page": "p. 348 or 349"
+      },
+      {
+       "source": "blue_book",
+       "quote": "A battery of forty- eight searchlights located on the marine front of the Exposition",
+       "value": 48
+      }
+     ],
+     "sources_agree": true
+    },
+    "lens_diameter": {
+     "value": 36,
+     "unit": "in",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "two banks of 48 searchlights 36 inches",
+       "value": 36,
+       "page": "p. 348 or 349"
+      }
+     ],
+     "sources_agree": true
+    },
+    "location": {
+     "value": "Moro Castle, a small mole off the northwest corner of the Yacht Harbor",
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "a small mole projecting eastward from the northwest corner of the Yacht Harbor",
+       "page": "p. 348 or 349"
+      },
+      {
+       "source": "official_guide",
+       "quote": "scintillator lo cated at the miniature Morro Castle on the yacht harbor"
+      }
+     ],
+     "sources_agree": true
+    },
+    "candlepower": {
+     "value": 2600000000,
+     "unit": "candles",
+     "claims": [
+      {
+       "source": "hammond",
+       "quote": "their total capacity equaling 2,600,000,000 candles",
+       "value": 2600000000
+      },
+      {
+       "source": "official_guide",
+       "quote": "3,600.000,000 candle power scintillator",
+       "value": 3600000000
+      }
+     ],
+     "sources_agree": false,
+     "note": "2.6 billion (Hammond) vs 3.6 billion (Official Guide)."
+    },
+    "effect": {
+     "value": "beams weaving auroras in the fog, or lighting steam from a parked locomotive",
+     "unit": null,
+     "claims": [
+      {
+       "source": "brechin",
+       "quote": "weaving artificial auroras in the fog or, on clear nights, animating clouds of steam lofted by a stationary locomotive"
+      },
+      {
+       "source": "todd2",
+       "quote": "projected colored bands in a vast, luminous apparition across the night sky so far into the southwest that the rays seemed to converge",
+       "page": "p. 348 or 349"
+      }
+     ],
+     "sources_agree": true
+    },
+    "schedule": {
+     "value": "drill three times a week; general illumination nightly from 7:30",
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "The general illumination was a nightly event, beginning at 7:30",
+       "page": "p. 348 or 349"
+      }
+     ],
+     "sources_agree": true
+    },
+    "crew": {
+     "value": 55,
+     "unit": "Marines",
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "About 55 men were detailed for this purpose",
+       "value": 55,
+       "page": "p. 388 or 389"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "golden_gate_bridge": {
+   "name": "Golden Gate Bridge",
+   "hero": false,
+   "eras": [
+    "2026"
+   ],
+   "facts": {
+    "opened": {
+     "value": "1937-05-27",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_ggb",
+       "quote": "The bridge opened to the public on May 27, 1937"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  }
+ },
+ "site": {
+  "main_gate": {
+   "value": "Scott Street",
+   "unit": null,
+   "claims": [
+    {
+     "source": "official_guide",
+     "quote": "The South Gardens give the main distributing area for visitors who enter by the main gates at Scott Street."
+    }
+   ],
+   "sources_agree": true
+  },
+  "south_gardens_size": {
+   "value": [
+    900,
+    500
+   ],
+   "unit": "ft",
+   "claims": [
+    {
+     "source": "official_guide",
+     "quote": "They are approximately 900 feet in length by 500 in width.",
+     "value": [
+      900,
+      500
+     ]
+    },
+    {
+     "source": "todd2",
+     "quote": "Here was a broad expanse about 500 feet by 1300",
+     "value": [
+      1300,
+      500
+     ],
+     "page": "p. 307 or 308"
+    }
+   ],
+   "sources_agree": false,
+   "note": "900 x 500 (Official Guide) vs 1300 x 500 (Todd)."
+  },
+  "south_garden_pools": {
+   "value": [
+    300,
+    85
+   ],
+   "unit": "ft",
+   "claims": [
+    {
+     "source": "todd2",
+     "quote": "two oblong pools 300 feet in length by about 85 feet across",
+     "value": [
+      300,
+      85
+     ],
+     "page": "p. 307 or 308"
+    }
+   ],
+   "sources_agree": true
+  },
+  "old_to_new_streets": {
+   "value": {
+    "Esplanade": "Marina Boulevard",
+    "Administration Avenue": "Baker Street",
+    "Avenue of Progress": "Fillmore Street (extension)",
+    "entrance gates": "Lombard Street"
+   },
+   "unit": null,
+   "claims": [
+    {
+     "source": "sfmuseum_map",
+     "quote": "the Esplanade became Marina Boulevard"
+    },
+    {
+     "source": "sfmuseum_map",
+     "quote": "Administration Avenue, in front of the Palace of Fire Arts, is Baker Street"
+    },
+    {
+     "source": "sfmuseum_map",
+     "quote": "The Avenue of Progress became an extension of Fillmore Street"
+    }
+   ],
+   "sources_agree": true
+  },
+  "site_history": {
+   "value": "swamp filled hydraulically; liquefied in 1989",
+   "unit": null,
+   "claims": [
+    {
+     "source": "sfmuseum_map",
+     "quote": "This was swampland until hydraulic pumping filled in the area"
+    }
+   ],
+   "sources_agree": true
+  }
+ },
+ "palette_1915": {
+  "travertine": {
+   "value": "smoked ivory; pinkish, grey and cream",
+   "unit": null,
+   "claims": [
+    {
+     "source": "james",
+     "quote": "are made of artificial travertine, of a smoked-ivory tone"
+    },
+    {
+     "source": "james",
+     "quote": "The travertine is pinkish, grey and cream."
+    }
+   ],
+   "sources_agree": true
+  },
+  "walls": {
+   "value": "pastel pink",
+   "unit": null,
+   "claims": [
+    {
+     "source": "james",
+     "quote": "All walls are pastel pink or a sunset shade"
+    }
+   ],
+   "sources_agree": true
+  },
+  "ceilings_and_shells": {
+   "value": "ultramarine blue",
+   "unit": null,
+   "claims": [
+    {
+     "source": "james",
+     "quote": "All ceilings and shells are ultramarine blue, with two exceptions."
+    }
+   ],
+   "sources_agree": true
+  },
+  "capitals": {
+   "value": "burnt orange on ultramarine or Indian red ground",
+   "unit": null,
+   "claims": [
+    {
+     "source": "james",
+     "quote": "The capitals when colored are burnt orange, with either an ultramarine-blue or an Indian-red ground."
+    }
+   ],
+   "sources_agree": true
+  },
+  "lamp_standards": {
+   "value": "green, ochre, or eucalyptus blue",
+   "unit": null,
+   "claims": [
+    {
+     "source": "james",
+     "quote": "Lighting standards are green, ochre, or eucalyptus blue."
+    }
+   ],
+   "sources_agree": true
+  },
+  "path_sand": {
+   "value": "cinnamon brown (roasted Monterey sand)",
+   "unit": null,
+   "claims": [
+    {
+     "source": "brechin",
+     "quote": "even had the sugary Monterey sand on the footpaths roasted to a rich cinnamon brown"
+    }
+   ],
+   "sources_agree": true
+  },
+  "accent_orange": {
+   "value": "brilliant orange in small amounts",
+   "unit": null,
+   "claims": [
+    {
+     "source": "neuhaus",
+     "quote": "Next to the red there is a brilliant orange, used in relatively small quantities here and there in the mouldings"
+    }
+   ],
+   "sources_agree": true
+  },
+  "night_courts": {
+   "value": {
+    "Court of the Four Seasons": "glowing green pools",
+    "Court of the Universe": "stellar white",
+    "Court of the Ages": "infernal red"
+   },
+   "unit": null,
+   "claims": [
+    {
+     "source": "brechin",
+     "quote": "underwater lights in the Court of the Seasons created glowing green pools"
+    },
+    {
+     "source": "brechin",
+     "quote": "the fountains in the Court of the Universe were a stellar white"
+    },
+    {
+     "source": "brechin",
+     "quote": "while the Court of the Ages featured infernal red"
+    }
+   ],
+   "sources_agree": true
+  },
+  "lighting_method": {
+   "value": "floodlighting from hidden sources, not bulb outlines",
+   "unit": null,
+   "claims": [
+    {
+     "source": "brechin",
+     "quote": "the first exposition to make general use of indirect lighting"
+    },
+    {
+     "source": "hammond",
+     "quote": "to run strings of incandescent lamps along the edges of buildings so that they would be outlined by dots of light, was crude and archaic"
+    }
+   ],
+   "sources_agree": true
+  }
+ },
+ "colortypes_samples": {
+  "travertine_tower_of_jewels": {
+   "hex": "#d3c5a2",
+   "plate": "n03",
+   "region_px": [
+    1110,
+    530,
+    1208,
+    592
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "red_tile_roof": {
+   "hex": "#b44a28",
+   "plate": "n03",
+   "region_px": [
+    808,
+    639,
+    906,
+    651
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "sky_day": {
+   "hex": "#c2d8db",
+   "plate": "n03",
+   "region_px": [
+    308,
+    148,
+    616,
+    246
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "pofa_dome_burnt_orange": {
+   "hex": "#e3c868",
+   "plate": "n04",
+   "region_px": [
+    586,
+    185,
+    869,
+    246
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "pofa_columns_ochre_red": {
+   "hex": "#ac6a2f",
+   "plate": "n04",
+   "region_px": [
+    520,
+    420,
+    534,
+    560
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "pofa_entablature_travertine": {
+   "hex": "#9e8f6b",
+   "plate": "n04",
+   "region_px": [
+    512,
+    345,
+    956,
+    376
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "horticulture_dome_glass_green": {
+   "hex": "#d3e190",
+   "plate": "n06",
+   "region_px": [
+    555,
+    193,
+    801,
+    316
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "horticulture_wall_travertine": {
+   "hex": "#cabc99",
+   "plate": "n06",
+   "region_px": [
+    308,
+    513,
+    493,
+    550
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "festival_hall_dome_green": {
+   "hex": "#acc074",
+   "plate": "n08",
+   "region_px": [
+    734,
+    340,
+    906,
+    402
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "festival_hall_tower_pink": {
+   "hex": "#ae6448",
+   "plate": "n08",
+   "region_px": [
+    210,
+    624,
+    234,
+    686
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "festival_hall_wall_travertine": {
+   "hex": "#bca97b",
+   "plate": "n08",
+   "region_px": [
+    327,
+    562,
+    401,
+    599
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  },
+  "lagoon_water": {
+   "hex": "#6e6a51",
+   "plate": "n04",
+   "region_px": [
+    660,
+    690,
+    906,
+    789
+   ],
+   "source": "colortypes",
+   "note": "median color of a region on a hand-tinted 1915 plate; a guide for the look, not a measurement"
+  }
+ },
+ "disagreements": [
+  "landmarks.tower_of_jewels.facts.height: Sources disagree: 435 (Macomber, Official Guide, Todd), 433 (James), 432 (Brechin). App uses 435 = 132.6 m.",
+  "landmarks.tower_of_jewels.facts.novagems: Big disagreement: 50,000 to 135,000. App renders ~102,000 (the official history count).",
+  "landmarks.tower_of_jewels.facts.night_searchlights_on_tower: 54 (Todd) vs 200 (Official Guide, written before opening).",
+  "landmarks.palace_of_horticulture.facts.dome_height: 180 (Blue Book), 185 (Macomber, Todd), 186 (Official Guide). App uses 185 = 56.4 m.",
+  "landmarks.palace_of_horticulture.facts.size: 672 x 329 (Macomber table) vs 662 x 302 (Todd).",
+  "landmarks.festival_hall.facts.seats: 4,000 (Macomber) vs 3,782 after alterations (Todd).",
+  "landmarks.court_of_the_universe.facts.glass_columns: 35 ft is the lamp column (Blue Book); Todd says the figures stood 85 ft above the fountains. Different things measured.",
+  "landmarks.palaces.facts.court_of_ages: Court of Ages tower (Mullgardt's Tower of Ages, Court of Abundance): 200 ft (James) vs 219 ft (Todd).",
+  "landmarks.scintillator.facts.candlepower: 2.6 billion (Hammond) vs 3.6 billion (Official Guide).",
+  "site.south_gardens_size: 900 x 500 (Official Guide) vs 1300 x 500 (Todd)."
+ ]
+}

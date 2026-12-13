@@ -1,0 +1,196 @@
+{
+ "points": [
+  {
+   "name": "Lyon St&Greenwich St",
+   "px": [
+    1190.0,
+    1026.1
+   ],
+   "latlon": [
+    37.797526,
+    -122.447177
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Divisadero St&Greenwich St",
+   "px": [
+    1402.3,
+    1010.6
+   ],
+   "latlon": [
+    37.798122,
+    -122.442488
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Fillmore St&Greenwich St",
+   "px": [
+    1736.2,
+    973.0
+   ],
+   "latlon": [
+    37.798961,
+    -122.435886
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Laguna St&Greenwich St",
+   "px": [
+    1982.2,
+    954.5
+   ],
+   "latlon": [
+    37.799588,
+    -122.430952
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Van Ness Ave&Greenwich St",
+   "px": [
+    2324.8,
+    926.4
+   ],
+   "latlon": [
+    37.800399,
+    -122.424574
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Scott St&Lombard St",
+   "px": [
+    1477.1,
+    939.8
+   ],
+   "latlon": [
+    37.799268,
+    -122.441009
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Laguna St&Chestnut St",
+   "px": [
+    1967.4,
+    845.3
+   ],
+   "latlon": [
+    37.801447,
+    -122.431327
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Van Ness Ave&Francisco St",
+   "px": [
+    2306.0,
+    782.6
+   ],
+   "latlon": [
+    37.803278,
+    -122.425157
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Baker St&Union St",
+   "px": [
+    1278.5,
+    1109.8
+   ],
+   "latlon": [
+    37.795835,
+    -122.445422
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Steiner St&Union St",
+   "px": [
+    1664.6,
+    1075.7
+   ],
+   "latlon": [
+    37.796886,
+    -122.437152
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Gough St&Union St",
+   "px": [
+    2167.8,
+    1054.1
+   ],
+   "latlon": [
+    37.79814,
+    -122.427288
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "Fillmore St&Lombard St",
+   "px": [
+    1730.3,
+    917.2
+   ],
+   "latlon": [
+    37.799896,
+    -122.436075
+   ],
+   "how": "street grid fit, then local snap to the intersection"
+  },
+  {
+   "name": "PoFA rotunda",
+   "px": [
+    1108,
+    728
+   ],
+   "latlon": [
+    37.80292,
+    -122.4484
+   ],
+   "how": "by eye: rotunda sits between the curved gallery and the lagoon"
+  },
+  {
+   "name": "Fort Mason Pier 1",
+   "px": [
+    1931,
+    435
+   ],
+   "latlon": [
+    37.807927,
+    -122.432412
+   ],
+   "how": "by eye: pier centerline midpoint"
+  },
+  {
+   "name": "Fort Mason Pier 2",
+   "px": [
+    1980,
+    422
+   ],
+   "latlon": [
+    37.808264,
+    -122.431346
+   ],
+   "how": "by eye: pier shed midpoint"
+  },
+  {
+   "name": "Fort Mason Pier 3",
+   "px": [
+    2030,
+    422
+   ],
+   "latlon": [
+    37.808198,
+    -122.43023
+   ],
+   "how": "by eye: pier centerline midpoint"
+  }
+ ]
+}

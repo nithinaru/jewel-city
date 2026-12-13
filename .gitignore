@@ -6,3 +6,4 @@ playwright-report/
 .env*
 .vercel
 data/raw/
+__pycache__/
