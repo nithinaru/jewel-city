@@ -7,3 +7,4 @@ playwright-report/
 .vercel
 data/raw/
 __pycache__/
+.DS_Store
