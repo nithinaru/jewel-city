@@ -47,6 +47,8 @@ const frag = /* glsl */ `
       vec3 cloudCol = mix(uHorizon * 1.08, uGlow * 1.3, pow(mu, 3.0)) + uZenith * 0.15;
       col = mix(col, cloudCol, c * 0.62);
     }
+    // low glow where the fair's light hits the haze (night) / warm dust (day)
+    col += uGlow * exp(-max(h, 0.0) * 14.0) * 0.35;
     // haze band at the horizon blends into the fog color
     col = mix(col, uFog, smoothstep(0.16, 0.0, abs(h)) * 0.7);
     if (h < 0.0) col = mix(uFog, uFog * 0.6, clamp(-h * 4.0, 0.0, 1.0));

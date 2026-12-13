@@ -13,8 +13,9 @@ import Tower from "./world/Tower";
 import Novagems, { gemUniforms } from "./world/Novagems";
 import Palaces from "./world/Palaces";
 import Gardens, { lampGlobe } from "./world/Gardens";
-import Beams, { beamUniforms } from "./world/Beams";
+import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
+import { waterSky } from "./world/Water";
 
 // the hero spot: street level in the south gardens, looking up at the tower of jewels
 export const HERO = {
@@ -51,7 +52,9 @@ function applyLook(look: Look) {
   gemUniforms.uNight.value = look.flood;
   gemUniforms.uSkyGain.value = look.skyGain;
   U.uFlood.value = look.flood;
+  waterSky.value.set(look.skyHorizon).multiplyScalar(look.skyGain * 0.5);
   beamUniforms.uBeams.value = look.beams;
+  sourceGlow.opacity = look.beams * 0.55;
   lampGlobe.emissiveIntensity = look.lamps * 3.2;
 }
 
@@ -103,7 +106,7 @@ function Post({ time }: { time: TimeKey }) {
   useFrame(() => fog.sync(camera));
   return (
     <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
-      <N8AO aoRadius={3.2} distanceFalloff={0.8} intensity={2.4} quality="high" halfRes={false} color="#1a1410" />
+      <N8AO aoRadius={4.5} distanceFalloff={0.8} intensity={time === "night" ? 3.6 : 2.6} quality="high" halfRes={false} color="#1a1410" />
       <primitive object={fog} />
       <Bloom luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={time === "night" ? 1.25 : 0.5} mipmapBlur radius={0.75} />
       <ToneMapping mode={tm === "agx" ? ToneMappingMode.AGX : ToneMappingMode.ACES_FILMIC} />

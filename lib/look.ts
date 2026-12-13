@@ -41,7 +41,7 @@ export const LOOKS: Record<TimeKey, Look> = {
   },
   night: {
     sunAzimuth: 270, sunElevation: -30, sunColor: "#000000", sunIntensity: 0,
-    skyZenith: "#0c0a24", skyHorizon: "#30285a", skyGlow: "#2a2448", skyGain: 1.0,
+    skyZenith: "#0e1026", skyHorizon: "#4a3566", skyGlow: "#6a4a7a", skyGain: 1.0,
     ambient: "#3a4870", ambientIntensity: 0.12,
     fogColor: "#241f44", fogDensity: 0.0016, fogFalloff: 0.008,
     exposure: 0.85, flood: 1, beams: 1, lamps: 1,

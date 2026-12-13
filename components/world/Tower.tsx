@@ -47,8 +47,8 @@ export function buildTower() {
     b.box(M.stone, sx * (archW / 2 + pierW / 2), 1.6, 0, pierW, H - 1.6, W - 2 * t);
   }
   b.box(M.stone, 0, archH, 0, archW, H - archH, W - 2 * t);
-  b.vault(M.blue, 0, archH - archW / 2, 0, archW / 2 - 0.05, W - 2 * t);
-  for (const sx of [1, -1]) b.box(M.recess, sx * (archW / 2 - 0.05), 1.6, 0, 0.1, archH - archW / 2 - 1.6, W - 2 * t);
+  b.vault(M.core, 0, archH - archW / 2, 0, archW / 2 - 0.05, W - 2 * t);
+  for (const sx of [1, -1]) b.box(M.core, sx * (archW / 2 - 0.05), 1.6, 0, 0.1, archH - archW / 2 - 1.6, W - 2 * t);
   // coupled columns either side of the big arch, both faces
   for (const sz of [1, -1]) for (const sx of [1, -1]) for (const off of [1.6, 4.1]) {
     const x = sx * (archW / 2 + off + 0.6), z = sz * (W / 2 + 0.9);

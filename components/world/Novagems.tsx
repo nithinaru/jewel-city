@@ -75,12 +75,12 @@ const frag = /* glsl */ `
     vec3 sky = mix(uSkyHorizon, uSkyZenith, clamp(R.y * 1.4, 0.0, 1.0));
     float fres = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
     // light through the glass, bounced off the mirror back: tinted body color
-    float through = 0.35 + 0.65 * max(dot(N, uSunDir), 0.0);
+    float through = 0.8 + 0.2 * max(dot(N, uSunDir), 0.0); // the silvered back evens it out: no frosty speckle
     vec3 ivory = mix(vec3(1.0, 0.93, 0.8), vTint, 0.18); // cut glass over a silvered back: warm, pale
     vec3 body = ivory * (sky * uSkyGain * 0.6 + uSunColor * uSunI * 0.62 * through);
     // the glint: mirror-backed facets throw sun straight back
-    float g = pow(max(dot(R, uSunDir), 0.0), 260.0);
-    vec3 col = body + sky * fres * 0.6 + uSunColor * uSunI * g * 140.0 * sqrt(vDim) * mix(vec3(1.0), vTint, 0.55);
+    float g = pow(max(dot(R, uSunDir), 0.0), 120.0);
+    vec3 col = body + sky * fres * 0.6 + uSunColor * uSunI * g * 90.0 * sqrt(vDim) * mix(vec3(1.0), vTint, 0.55);
     // night: floodlit glow + glints from searchlights around the tower
     vec3 nightCol = mix(vec3(1.0, 0.93, 0.8), vTint, 0.45) * uFloodColor * uFlood * 1.15; // lit glass + mirror backing: brighter than the stone it hangs on
     for (int i = 0; i < 6; i++) {

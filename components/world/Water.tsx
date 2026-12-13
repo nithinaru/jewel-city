@@ -15,6 +15,7 @@ const shader = {
     uTime: U.uTime,
     uDeep: { value: new THREE.Color("#0e1a17") },
     uFlood: U.uFlood,
+    uSky: { value: new THREE.Color("#f5d5a2") },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix;
@@ -25,7 +26,7 @@ const shader = {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`,
   fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse; uniform vec3 uDeep; uniform float uTime;
+    uniform sampler2D tDiffuse; uniform vec3 uDeep; uniform float uTime; uniform vec3 uSky;
     varying vec4 vUv; varying vec3 vWPos;
     ${NOISE_GLSL}
     void main(){
@@ -38,10 +39,14 @@ const shader = {
       w += (vec2(jcNoise(vec3(p * 1.7, uTime * 0.6)), jcNoise(vec3(p * 1.7 + 3.3, uTime * 0.55))) - 0.5) * 0.4;
       vec4 uv = vUv; uv.xy += w * uv.w * 0.0058;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
-      vec3 col = mix(uDeep, refl * 0.88, clamp(fres + 0.25, 0.0, 1.0));
+      // not a perfect mirror: reflection loses some light and picks up a sky sheen where the ripple tilts it
+      float sheen = smoothstep(0.08, 0.3, length(w)) * 0.18;
+      vec3 col = mix(uDeep, refl * 0.72 + uSky * sheen, clamp(fres + 0.15, 0.0, 1.0));
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
+
+export const waterSky = shader.uniforms.uSky;
 
 export function makePool(geo: THREE.BufferGeometry) {
   const r = new Reflector(geo, { textureWidth: 1024, textureHeight: 1024, clipBias: 0.003, shader, multisample: 0 });

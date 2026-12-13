@@ -1,7 +1,7 @@
 # Progress
 
 ## Status
-Session 0 (repo + data) done. Session 1 (look) in the critic loop: one still hero frame, golden + night. No features yet; SPEC.md / features.json are still the template on purpose (session 2).
+Session 0 (repo + data) done. Session 1 (look) done and waiting for Nithin's approval: one still hero frame, golden + night, both 8/10 from the reviewer. No features yet; SPEC.md / features.json are still the template on purpose (session 2).
 
 ## Done
 - Private repo `nithinaru/jewel-city`, pushed.
@@ -22,10 +22,13 @@ Scores are mine unless marked reviewer. Each line: score, then the fix for the w
 - v7 golden 6.5 / night 5: night walls flat bright. Found env captured the golden sky at night (uniforms set after capture). Moved look uniforms into render.
 - v9-v13 golden 7 / night 6-6.5: hidden-flood falloff with scallops, gems brighter than the stone (were darker = black specks), Scintillator re-aimed into an upright fan, roof beams dimmed.
 - r1 (reviewer) golden 6.5 / night 6: sky too saturated CG, gem tiers navy holes, palms stamped, water too mirror, beams thin teal, crown black, pink too hot.
-- v14 / r2 golden ~7.5 / night ~7 (mine): ivory cores + gems, tower gold, cloud layer + haze, palm variance, wider warm beams, violet night, lamp point lights.
+- r2 (reviewer) golden 7 / night 6.5: beams evenly spaced hard stripes, tower flat at night, gems frosty. Rebuilt beams with an analytic soft profile (distance from view ray to beam axis), per-beam width/strength, steeper tower falloff.
+- r3 (reviewer) golden 7.5 / night 7: water a clean mirror, arch interior violet, no night horizon glow. Water sheen + less mirror, warm arch, violet haze band, Scintillator source glow, splayed tower-top beams.
+- r4 (reviewer) golden 8 / night 7.5: beams still one uniform family. Seven hero cones, the other 41 barely there; stronger AO.
+- r5 (reviewer) golden 8 / night 8. Saved `shots/look-{golden,night}-{desktop,mobile}.png`. Nits left (not blocking): faint criss-cross lines over the tower on mobile night, right half of the night sky emptier, lower tower still fairly even cream, gems a little frosty from far away, palms dark at night.
 
 ## Next
-- Keep looping until golden and night both hit 8+ (reviewer agrees), then save `shots/look-{golden,night}-{desktop,mobile}.png` and stop for Nithin's approval.
+- Waiting on Nithin: "look approved" (or notes).
 - Session 2 after "look approved": fill SPEC.md + features.json from the brief's 12 criteria, lock, build one at a time.
 
 ## Notes / weird stuff

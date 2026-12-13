@@ -75,7 +75,7 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
           // searchlights on the roofs around it, so it stays bright all the way up.
           float tower = step(1.2, ${flood.toFixed(3)});
           float hp = exp(-max(vWPos.y, 0.0) / 16.0) * 0.85 + 0.15;
-          float ht = mix(1.25, 0.6, smoothstep(0.0, 95.0, vWPos.y)); // warm and bright at the base, cooler up top
+          float ht = 0.55 + 0.75 * exp(-max(vWPos.y, 0.0) / 38.0); // warm and bright at the base, falling off up the shaft
           float h = mix(hp, ht, tower);
           float sc = 0.5 + 0.5 * cos(6.2832 * (vWPos.x + vWPos.z) / 13.0);
           float scallop = mix(1.0, 0.45 + 0.75 * sc * sc, exp(-max(vWPos.y, 0.0) / 9.0) * (1.0 - tower));
@@ -130,7 +130,7 @@ export const MAT = {
   statue: () => finish({ color: "#b8873f", roughness: 0.55, metalness: 0.2, grain: 0.1, grainScale: 2, flood: 1.2 }),
   lamp: () => finish({ color: PAL.lampGreen, roughness: 0.5, metalness: 0.3, grain: 0.05 }),
   cypress: () => finish({ color: PAL.cypress, roughness: 0.95, grain: 0.25, grainScale: 1.8, contact: 0.1 }),
-  foliage: () => finish({ color: PAL.palm, roughness: 0.9, grain: 0.22, grainScale: 2.2, contact: 0.1, side: THREE.DoubleSide, flood: 0.55 }),
+  foliage: () => finish({ color: PAL.palm, roughness: 0.9, grain: 0.22, grainScale: 2.2, contact: 0.1, side: THREE.DoubleSide, flood: 1.0 }),
   trunk: () => finish({ color: PAL.trunk, roughness: 0.95, grain: 0.18, grainScale: 3, courses: 0.35, flood: 0.5 }),
   hill: () => finish({ color: "#6d6a52", roughness: 1, grain: 0.18, grainScale: 0.004, contact: 0 }),
 };

@@ -79,6 +79,24 @@ export function scintillatorDirs(t: number) {
   return dirs;
 }
 
+// the glow of 48 arc lamps in the haze at the source, seen over the palace roofs
+function glowTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, "rgba(255,240,225,1)"); r.addColorStop(0.25, "rgba(220,200,255,0.45)"); r.addColorStop(1, "rgba(120,100,180,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+export const sourceGlow = new THREE.SpriteMaterial({ blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false });
+function glowSprite() {
+  if (!sourceGlow.map) sourceGlow.map = glowTexture(); // canvas needs the browser, so made on first use
+  return new THREE.Sprite(sourceGlow);
+}
+
+const HERO_BEAMS = [2, 7, 13, 19, 27, 34, 41];
+
 export default function Beams() {
   const mesh = useMemo(() => {
     const geos: THREE.BufferGeometry[] = [];
@@ -91,8 +109,11 @@ export default function Beams() {
     scintillatorDirs(0).forEach((d, i) => {
       const off = new THREE.Vector3((i % 24) * 0.9 - 10, 0, i < 24 ? 0 : 2.2);
       const j = new THREE.Vector3(rnd() - 0.5, 0, rnd() - 0.5).multiplyScalar(0.09);
-      const p = 0.12 + Math.pow(rnd(), 2.4) * 1.5;
-      geos.push(beam(o.clone().add(off), d.clone().add(j).normalize(), 2600, 0.6, 22 + rnd() * 34, cols[i % cols.length], 0.07 * p));
+      // a handful of hero cones carry the fan; the rest are lamps barely catching the haze (like the plates)
+      const hero = HERO_BEAMS.includes(i);
+      const p = hero ? 0.9 + rnd() * 0.45 : 0.05 + rnd() * 0.12;
+      const r = hero ? 70 + rnd() * 45 : 24 + rnd() * 18;
+      geos.push(beam(o.clone().add(off), d.clone().add(j).normalize(), 2600, hero ? 1.2 : 0.6, r, cols[i % cols.length], 0.06 * p));
     });
     // searchlights on the palace roofs aimed at the tower (todd: 54 of them); a few show as shafts in the haze
     const tgt = new THREE.Vector3(0, 70, 0);
@@ -100,13 +121,13 @@ export default function Beams() {
       const a = (i / 14) * Math.PI * 2 + 0.3, r = 120 + (i % 3) * 40;
       const src = new THREE.Vector3(Math.cos(a) * r, 26 + (i % 2) * 6, Math.sin(a) * r * 0.8 - 40);
       const d = tgt.clone().sub(src);
-      geos.push(beam(src, d.clone().normalize(), d.length(), 0.4, 5, new THREE.Color("#fff1dc"), 0.012));
+      geos.push(beam(src, d.clone().normalize(), d.length(), 0.4, 5, new THREE.Color("#fff1dc"), 0.005));
     }
     // beams off the top of the tower (todd: "mile-long beams from searchlights on top of the Tower of Jewels")
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + 0.6;
-      const d = new THREE.Vector3(Math.cos(a) * 0.45, 1.0, Math.sin(a) * 0.45).normalize();
-      geos.push(beam(new THREE.Vector3(0, TOWER.top - 9, 0), d, 1600, 0.4, 30, new THREE.Color("#fff6ea"), 0.03));
+      const d = new THREE.Vector3(Math.cos(a) * 0.9, 1.0, Math.sin(a) * 0.9).normalize(); // splayed out so they don't cross like wires
+      geos.push(beam(new THREE.Vector3(0, TOWER.top - 9, 0), d, 1600, 0.4, 40, new THREE.Color("#fff6ea"), 0.018));
     }
     const merged = new THREE.BufferGeometry();
     const names = ["position", "aOrigin", "aAxis", "aColor", "aPower", "aCone"];
@@ -125,7 +146,10 @@ export default function Beams() {
     });
     const m = new THREE.Mesh(merged, mat);
     m.frustumCulled = false; m.renderOrder = 5;
-    return m;
+    const glow = glowSprite();
+    glow.position.set(sx, 18, sz); glow.scale.setScalar(240); glow.renderOrder = 4;
+    const grp = new THREE.Group(); grp.add(m, glow);
+    return grp;
   }, []);
   return <primitive object={mesh} />;
 }
