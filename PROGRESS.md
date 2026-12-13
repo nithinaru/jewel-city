@@ -77,3 +77,5 @@ Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the 
   - The morph wave now always runs outward from you, both directions (it used to run far→near on the way back to 1915).
   - Camera path near the ground was raycast-checked against palms + lamps (shifted 3 m west to clear one).
 - f11 done: 1440p walking was 48.8 fps; the ao pass now runs at half res when the canvas is over ~2.6 MP (no visible difference at that density) → 60 fps (vsync). Total download 0.8 MB (everything is procedural; the biggest data is marina.json in the js bundle).
+- f12 done: "Sources" link top right → `/sources`: every facts.json source (title, author, year, license, link) plus what each one is used for (read from the claims), the 5 archive plates with captions from CREDITS.md, and the Overture/OSM attribution.
+- Status: 11 of 12 pass. f4 is blocked only by its haze check (see above), waiting on Nithin.

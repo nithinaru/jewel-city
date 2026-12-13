@@ -105,3 +105,12 @@
 @media (max-width: 640px) {
   .card { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 }
+
+.sources {
+  position: fixed; right: 20px; top: calc(16px + env(safe-area-inset-top)); z-index: 5;
+  font: 300 11.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(250, 244, 234, 0.7); text-decoration: none; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  padding: 6px 2px; transition: color 160ms ease;
+}
+.sources:hover { color: rgba(250, 244, 234, 0.95); }
+.sources:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 3px; border-radius: 4px; }

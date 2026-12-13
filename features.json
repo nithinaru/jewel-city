@@ -83,7 +83,7 @@
       "title": "Sources page",
       "criteria": "A small corner link opens a sources page listing every source and image credit from facts.json",
       "test": "tests/f12-sources.spec.ts",
-      "passes": false
+      "passes": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { input } from "@/lib/input";
 import { G, set, toggleEra, useGame } from "@/lib/game";
@@ -124,6 +125,7 @@ export default function Hud() {
         <span className={styles.dot}>·</span>
         <span data-testid="time-label">{TIME_LABEL[time]}</span>
       </div>
+      <Link href="/sources" className={styles.sources}>Sources</Link>
       <div className={styles.buttons}>
         <button className={styles.btn} onClick={toggleEra} aria-label={`Change era to ${era === "1915" ? "2026" : "1915"} (E)`} title="1915 / 2026 (E)">
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 7h10.5l-2.6-2.6M16 13H5.5l2.6 2.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
