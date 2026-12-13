@@ -7,14 +7,14 @@ export default defineConfig({
   retries: 0,
   outputDir: "test-results",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:3100",
     video: "on",
     screenshot: "on",
     launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
   },
   webServer: {
     command: "npm run dev",
-    url: "http://localhost:3000",
+    url: "http://localhost:3100",
     reuseExistingServer: true,
     timeout: 120_000,
   },

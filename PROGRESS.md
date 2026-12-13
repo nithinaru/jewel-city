@@ -1,10 +1,38 @@
 # Progress
 
 ## Status
-Not started.
+Session 0 (repo + data) done. Session 1 (look) in the critic loop: one still hero frame, golden + night. No features yet; SPEC.md / features.json are still the template on purpose (session 2).
 
 ## Done
+- Private repo `nithinaru/jewel-city`, pushed.
+- Data step: `data/facts.json` (134 quotes, every one checked against the source text, 10 disagreements logged), `data/ppie_footprints.geojson` (georeferenced 1915 map, 16 control points, rms 19 m), `data/marina_2026.geojson` (3,915 buildings), `public/archive/` (5 PD colortype plates + credits). Details in `data/README.md`.
+- refs/ with 6 public-domain refs + `refs/README.md`.
+- Look step scene: Tower of Jewels (sourced sizes), 102,000 instanced Novagems (count from facts.json, each its own swing phase, flat-faceted glints), south row of palaces, Horticulture, Festival Hall, Court of the Universe arches, South Gardens (canvas-painted ground: lawn / cinnamon sand / asphalt / paving), two reflecting pools (three's Reflector, HDR, fresnel + faint ripple), palms / cypresses / lamps / masts, distant hills, sky dome with thin cloud, height fog effect, 48-light Scintillator fan + roof searchlights + tower-top beams, hidden-flood night lighting, N8AO, bloom (high threshold), ACES, grade, vignette, SMAA.
+- `?time=golden|night` picks the look. Camera stands on the west pool terrace so the tower reflects in the water.
+- `scripts/shoot.mjs` takes the fixed desktop + mobile shots for the critic loop.
+
+## Critic loop (look step)
+Scores are mine unless marked reviewer. Each line: score, then the fix for the worst thing.
+- v1 3/10: flat grey, no ground in frame. Rebalanced sun vs ambient, pulled camera back.
+- v2 4/10: still no sun. Debugged: light fine, sun too weak vs ambient. Moved camera to the pool terrace.
+- v3 4/10: overexposed, pool not reflecting. Added exposure before tone mapping, sky gain, fixed reflector plane.
+- v4 5.5/10: tried AgX vs ACES side by side, ACES warmer and richer, switched. Sky was on the far plane so the reflector's clip plane cut it.
+- v5 4/10 (regression): env capture's 1 km range missed the sky (black shadows), drei reflector multiplied to black. Raised env range, wrote own water shader on three's Reflector.
+- v6 6/10: reflection works. Gems confetti + rainbow, ripple zigzag. Gems mostly clear glass, ripple down, 3-stop sky.
+- v7 golden 6.5 / night 5: night walls flat bright. Found env captured the golden sky at night (uniforms set after capture). Moved look uniforms into render.
+- v9-v13 golden 7 / night 6-6.5: hidden-flood falloff with scallops, gems brighter than the stone (were darker = black specks), Scintillator re-aimed into an upright fan, roof beams dimmed.
+- r1 (reviewer) golden 6.5 / night 6: sky too saturated CG, gem tiers navy holes, palms stamped, water too mirror, beams thin teal, crown black, pink too hot.
+- v14 / r2 golden ~7.5 / night ~7 (mine): ivory cores + gems, tower gold, cloud layer + haze, palm variance, wider warm beams, violet night, lamp point lights.
 
 ## Next
+- Keep looping until golden and night both hit 8+ (reviewer agrees), then save `shots/look-{golden,night}-{desktop,mobile}.png` and stop for Nithin's approval.
+- Session 2 after "look approved": fill SPEC.md + features.json from the brief's 12 criteria, lock, build one at a time.
 
 ## Notes / weird stuff
+- Port 3000 is taken by another local project (hello-glass), so this app runs on 3100 (`package.json`, `init.sh`, `playwright.config.ts`).
+- Overpass API was down (502) during data, so 2026 buildings come from Overture Maps (includes OSM, credited).
+- 1915 map ink spreads ~30% on building outlines; sized footprints from Macomber's book dimensions on the traced centers instead (see data/README.md).
+- Novagem color shares (64% clear) are an art call; facts.json only lists which colors existed. Not shown on screen as a claim.
+- Gems need >= 102,000 anchor spots or `gemPoints` throws, so the count can't silently duplicate.
+- Dev-only `window.__r3f` / `window.__U` hooks exist for probing the scene in the critic loop.
+- `next.config.ts` turns off the dev badge so it doesn't show in screenshots.

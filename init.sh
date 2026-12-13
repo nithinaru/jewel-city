@@ -4,8 +4,8 @@ set -e
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm install
 npx playwright install chromium >/dev/null 2>&1 || true
-if ! curl -s -o /dev/null http://localhost:3000; then
+if ! curl -s -o /dev/null http://localhost:3100; then
   (npm run dev > .dev.log 2>&1 &)
-  for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3000 && break; sleep 1; done
+  for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3100 && break; sleep 1; done
 fi
-echo "app running at http://localhost:3000 (logs: .dev.log)"
+echo "app running at http://localhost:3100 (logs: .dev.log)"

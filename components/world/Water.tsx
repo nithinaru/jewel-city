@@ -1,0 +1,59 @@
+"use client";
+import { useMemo } from "react";
+import * as THREE from "three";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+import { NOISE_GLSL, U } from "@/lib/materials";
+
+// still pool water: planar mirror with fresnel, a faint wind ripple and a deep green-black body.
+// hdr reflection (Reflector renders into a half float target), so lit stone stays bright in it.
+const shader = {
+  name: "PoolWater",
+  uniforms: {
+    color: { value: new THREE.Color("#ffffff") },
+    tDiffuse: { value: null },
+    textureMatrix: { value: new THREE.Matrix4() },
+    uTime: U.uTime,
+    uDeep: { value: new THREE.Color("#0e1a17") },
+    uFlood: U.uFlood,
+  },
+  vertexShader: /* glsl */ `
+    uniform mat4 textureMatrix;
+    varying vec4 vUv; varying vec3 vWPos;
+    void main(){
+      vUv = textureMatrix * vec4(position, 1.0);
+      vWPos = (modelMatrix * vec4(position, 1.0)).xyz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse; uniform vec3 uDeep; uniform float uTime;
+    varying vec4 vUv; varying vec3 vWPos;
+    ${NOISE_GLSL}
+    void main(){
+      vec3 V = normalize(cameraPosition - vWPos);
+      float cosT = max(V.y, 0.0);
+      float fres = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
+      // two drifting noise layers nudge the lookup: barely-there wind on the surface
+      vec2 p = vWPos.xz;
+      vec2 w = vec2(jcNoise(vec3(p * 0.35, uTime * 0.25)), jcNoise(vec3(p * 0.35 + 7.1, uTime * 0.22))) - 0.5;
+      w += (vec2(jcNoise(vec3(p * 1.7, uTime * 0.6)), jcNoise(vec3(p * 1.7 + 3.3, uTime * 0.55))) - 0.5) * 0.4;
+      vec4 uv = vUv; uv.xy += w * uv.w * 0.0058;
+      vec3 refl = texture2DProj(tDiffuse, uv).rgb;
+      vec3 col = mix(uDeep, refl * 0.88, clamp(fres + 0.25, 0.0, 1.0));
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+
+export function makePool(geo: THREE.BufferGeometry) {
+  const r = new Reflector(geo, { textureWidth: 1024, textureHeight: 1024, clipBias: 0.003, shader, multisample: 0 });
+  return r;
+}
+
+export default function Water({ geometry }: { geometry: THREE.BufferGeometry }) {
+  const mesh = useMemo(() => {
+    const m = makePool(geometry);
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.05;
+    return m;
+  }, [geometry]);
+  return <primitive object={mesh} />;
+}
