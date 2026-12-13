@@ -68,3 +68,5 @@ Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the 
   - `components/world/Bridge.tsx`: Golden Gate at its real spot (tower bases in world.json), 227 m towers, 1,280 m span, deck lights at night. Reads as a hazy silhouette over the headlands from Marina Green.
   - Palace of Fine Arts split out of Palaces (`FineArts`), never morphs. Tower halo, beam haze and garden lamps fade with the tower.
   - Gotcha: `half` is a reserved word in GLSL. Cost me a test run.
+- f7 done: `?era=`, `?time=`, `?spot=<landmark>` are read in `lib/game.ts` at load and skip the title. Spots (`lib/spots.ts`) walk round each landmark from a nice side until there's open ground in whichever era is solid. Marina colliders moved into `lib/colliders.ts` so spots can check them before anything renders.
+  - Gotcha: url state made the server html (title screen) differ from the client (hud) → React hydration error #418. `useGame` now hands React the server defaults during hydration.

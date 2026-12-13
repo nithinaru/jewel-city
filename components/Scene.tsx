@@ -85,7 +85,7 @@ function applyLook(look: Look) {
 
 // E: everything from one era sinks while the other rises, as a wave out from where you stand.
 // both eras are built up front and drawn for the first frames so nothing compiles or loads mid-morph
-const MORPH = { dur: 2.4, p: 1, from: 1, to: 1, warm: 0 };
+const MORPH = { dur: 2.4, p: 1, from: G.eraT, to: G.eraT, warm: 0 }; // starts wherever ?era= put us
 function EraDirector() {
   const { scene } = useThree();
   useFrame((_, dt) => {

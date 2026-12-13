@@ -48,7 +48,7 @@
       "title": "Shareable URL state",
       "criteria": "?era=1915|2026, ?time=golden|blue|night and ?spot=<landmark> load that state directly",
       "test": "tests/f7-urls.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f8",

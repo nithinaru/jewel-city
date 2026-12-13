@@ -1,4 +1,5 @@
 import world from "./world.json";
+import marina from "./marina.json";
 
 // 2d footprints you can't walk (or put the camera) through. polygons + circles in scene meters, each with a
 // height (low copings block walking but not the camera) and the era it exists in
@@ -71,6 +72,13 @@ for (const p of world.palaces) rect(p.x, p.z, p.w + 1.6, p.d + 1.6, 21); // hort
 
 // the bay: water past the marina shore (Context's water plane starts at z = -440). low, so the camera passes
 rect(0, -440 - 2000, 8000, 4000 - 4, 0.4, "both");
+
+// --- 2026: every marina building footprint (same data Marina.tsx extrudes), solid only in 2026
+for (const [h, ...xy] of marina.b as number[][]) {
+  const pts: [number, number][] = [];
+  for (let i = 0; i < xy.length; i += 2) pts.push([xy[i], xy[i + 1]]);
+  poly(pts, h, "2026");
+}
 
 // the soft edge of the world: haze starts at r0, you can never get past r1 (see SPEC "Test hooks")
 export const BORDER = { x: -60, z: -80, r0: 690, r1: 830 };

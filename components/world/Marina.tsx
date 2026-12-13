@@ -2,7 +2,6 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import marina from "@/lib/marina.json";
-import { addColliders } from "@/lib/colliders";
 import { patchMorph } from "@/lib/era";
 import { NOISE_GLSL, U } from "@/lib/materials";
 
@@ -12,18 +11,12 @@ const WALLS = ["#ece3cf", "#efece6", "#e8d8aa", "#e9c6a6", "#cfd5d4", "#e5c9c0",
 const ROOFS = ["#8e8a84", "#7d7a75", "#9a948a", "#6f6c69"];
 
 type B = { h: number; pts: [number, number][] };
+// colliders for these live in lib/colliders.ts
 const buildings: B[] = (marina.b as number[][]).map(([h, ...xy]) => {
   const pts: [number, number][] = [];
   for (let i = 0; i < xy.length; i += 2) pts.push([xy[i], xy[i + 1]]);
   return { h, pts };
 });
-
-let registered = false;
-function registerColliders() {
-  if (registered) return;
-  registered = true;
-  addColliders(buildings.map((b) => ({ pts: b.pts, h: b.h, era: "2026" as const })));
-}
 
 function build() {
   const pos: number[] = [], nor: number[] = [], col: number[] = [], hgt: number[] = [];
@@ -107,7 +100,6 @@ function material() {
 
 export default function Marina() {
   const mesh = useMemo(() => {
-    registerColliders();
     const m = new THREE.Mesh(build(), material());
     m.castShadow = true; m.receiveShadow = true;
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });

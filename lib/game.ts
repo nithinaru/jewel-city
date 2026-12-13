@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 import * as THREE from "three";
 import type { TimeKey } from "./look";
-import { BORDER } from "./colliders";
+import { BORDER, setSolidEra } from "./colliders";
+import { findSpot } from "./spots";
 
 // one mutable game state. per-frame stuff (player, camera) is mutated in place; things the ui shows go
 // through set() so react re-renders
@@ -30,6 +31,9 @@ export const G = {
   film: null as { t: number; duration: number } | null,
 };
 
+// what the server rendered: hydration has to match this before the url's state shows
+const SERVER = { ...G };
+
 type UiKey = "started" | "era" | "time" | "card" | "envTime";
 const subs = new Set<() => void>();
 export function set<K extends UiKey>(k: K, v: (typeof G)[K]) {
@@ -39,7 +43,7 @@ export function set<K extends UiKey>(k: K, v: (typeof G)[K]) {
 }
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useGame<T>(pick: (g: typeof G) => T): T {
-  return useSyncExternalStore(subscribe, () => pick(G), () => pick(G));
+  return useSyncExternalStore(subscribe, () => pick(G), () => pick(SERVER));
 }
 
 // E: flip the era. the morph itself is stepped by Scene's EraDirector
@@ -52,6 +56,17 @@ type Hooks = {
   inside?: (x: number, z: number) => boolean;
 };
 export const hooks: Hooks = {};
+// shareable links: ?era=, ?time= (read by Scene) and ?spot= load straight into that state, no title screen
+if (typeof window !== "undefined") {
+  const q = new URLSearchParams(window.location.search);
+  const era = q.get("era"), spot = q.get("spot"), time = q.get("time");
+  if (time === "blue" || time === "night") { G.time = time; G.envTime = time; }
+  if (era === "2026") { G.era = "2026"; G.eraT = 0; setSolidEra("2026"); }
+  const at = spot ? findSpot(spot) : null;
+  if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
+  if (era === "1915" || era === "2026" || at || ["golden", "blue", "night"].includes(time ?? "")) G.started = true;
+}
+
 if (typeof window !== "undefined") {
   const v3 = (v: THREE.Vector3) => ({ x: v.x, y: v.y, z: v.z });
   const jc = {} as Record<string, unknown>;
