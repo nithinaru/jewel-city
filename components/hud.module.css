@@ -26,3 +26,34 @@
 .play:active { transform: translateY(0) scale(0.98); }
 .play:focus { outline: none; }
 .play:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 4px; }
+
+/* in-game: a corner label + two small buttons, nothing else */
+.corner {
+  position: fixed; left: 22px; bottom: 20px; z-index: 5; pointer-events: none;
+  font: 300 13px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.08em; color: rgba(250, 244, 234, 0.86);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  display: flex; gap: 8px; align-items: baseline;
+}
+.era { font: 400 15px/1 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: 0.02em; }
+.dot { opacity: 0.5; }
+.buttons { position: fixed; right: 18px; bottom: 16px; z-index: 5; display: flex; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px 7px 10px;
+  font: 400 12px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(250, 244, 234, 0.92); background: rgba(20, 15, 10, 0.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(250, 244, 234, 0.22); border-radius: 999px; cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+.btn:hover { background: rgba(20, 15, 10, 0.42); border-color: rgba(250, 244, 234, 0.4); }
+.btn:active { transform: scale(0.97); }
+.btn:focus { outline: none; }
+.btn:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 3px; }
+.hint {
+  position: fixed; left: 50%; top: 22px; transform: translateX(-50%); z-index: 5; pointer-events: none;
+  font: 300 12.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.06em; color: rgba(250, 244, 234, 0.8);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5); white-space: nowrap;
+  transition: opacity 900ms ease;
+}
+.gone { opacity: 0; }
+.touch { display: none; }
+@media (pointer: coarse) { .touch { display: inline; } .desk { display: none; } }

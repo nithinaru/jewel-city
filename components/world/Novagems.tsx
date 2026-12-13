@@ -1,10 +1,11 @@
 "use client";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import facts from "@/data/facts.json";
 import { gemPoints } from "./Tower";
 import { U } from "@/lib/materials";
+import { G } from "@/lib/game";
 
 // novagems: faceted glass "jewels" backed with mirrors, hung on wires so they swing and flash
 // (facts.json > tower_of_jewels.novagem_construction). count + colors come from facts.json too.
@@ -95,6 +96,9 @@ const frag = /* glsl */ `
   }
 `;
 
+// the count the test hook reports: set once the instanced mesh exists
+function reportGems(n: number) { G.gems = n; }
+
 export default function Novagems() {
   const { size, viewport } = useThree();
   const mesh = useMemo(() => {
@@ -126,6 +130,7 @@ export default function Novagems() {
     m.frustumCulled = false;
     return m;
   }, []);
+  useEffect(() => reportGems(mesh.count), [mesh]);
   useFrame(() => { gemUniforms.uPx.value = size.height * viewport.dpr * 0.5; });
   return <primitive object={mesh} />;
 }

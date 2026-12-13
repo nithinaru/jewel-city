@@ -1,5 +1,6 @@
 import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
 import * as THREE from "three";
+import world from "@/lib/world.json";
 
 // exposure lives here too since it's the first hdr pass.
 // exponential height fog off the bay, rebuilt from the depth buffer. sun-colored where you look toward the sun.
@@ -8,14 +9,33 @@ const fogFrag = /* glsl */ `
   uniform vec3 uFogColor; uniform vec3 uSunColor; uniform vec3 uSunDir;
   uniform float uDensity; uniform float uFalloff; uniform float uBase; uniform float uExposure;
   uniform vec4 uBorder; uniform vec3 uHaze;
+  uniform float uGlow; uniform float uBeams; uniform vec3 uScint;
+  // light scattered in the fog around a bright source: a gaussian blob integrated along the view ray
+  // (closest approach + erf over the visible segment), so it sits in the air, in front of what's behind it
+  float erfa(float x){ float x2 = x * x; float a = 0.147; return sign(x) * sqrt(1.0 - exp(-x2 * (1.2732 + a * x2) / (1.0 + a * x2))); }
+  float scatter(vec3 o, vec3 rd, float L, vec3 P, float sig){
+    vec3 op = P - o; float t0 = dot(op, rd); float d2 = max(dot(op, op) - t0 * t0, 0.0);
+    float k = 0.70710678 / sig;
+    float seg = 0.5 * (erfa((L - t0) * k) - erfa(-t0 * k));
+    return exp(-d2 / (2.0 * sig * sig)) * seg;
+  }
+  vec3 glows(vec3 o, vec3 rd, float L){
+    // the floodlit tower of jewels: a soft halo hugging the shaft, strongest up the crown
+    vec3 g = vec3(1.0, 0.93, 0.82) * (scatter(o, rd, L, vec3(0.0, 55.0, 0.0), 26.0) * 0.16 + scatter(o, rd, L, vec3(0.0, 100.0, 0.0), 20.0) * 0.2) * uGlow;
+    // the scintillator's 48 arc lights in the bay fog: a broad violet haze where the beams start
+    g += vec3(0.62, 0.42, 1.0) * (scatter(o, rd, L, uScint + vec3(0.0, 25.0, 0.0), 110.0) * 0.3 + scatter(o, rd, L, uScint + vec3(0.0, 10.0, 0.0), 55.0) * 0.45) * uBeams;
+    return g;
+  }
   void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor){
-    if (depth >= 0.9999995) { outputColor = vec4(inputColor.rgb * uExposure, inputColor.a); return; }
     vec4 ndc = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
     vec4 vp = uProjInv * ndc; vp /= vp.w;
     vec3 wp = (uCamWorld * vp).xyz;
     vec3 ray = wp - uCamPos;
     float dist = length(ray);
     vec3 rd = ray / max(dist, 1e-4);
+    if (depth >= 0.9999995) { // sky: only the glows, out to a few km
+      outputColor = vec4((inputColor.rgb + glows(uCamPos, rd, 6000.0)) * uExposure, inputColor.a); return;
+    }
     // integral of density * exp(-falloff * (y - base)) along the ray
     float h0 = uCamPos.y - uBase;
     float k = uFalloff * rd.y * dist;
@@ -23,7 +43,7 @@ const fogFrag = /* glsl */ `
     float f = 1.0 - exp(-integ);
     float mu = max(dot(rd, uSunDir), 0.0);
     vec3 fc = uFogColor + uSunColor * (pow(mu, 8.0) * 0.45 + pow(mu, 40.0) * 0.5);
-    vec3 col = mix(inputColor.rgb, fc, clamp(f, 0.0, 0.97));
+    vec3 col = mix(inputColor.rgb, fc, clamp(f, 0.0, 0.97)) + glows(uCamPos, rd, dist);
     // soft world edge: past r0 everything melts into haze, except tall, far silhouettes rising above it
     float rad = length(wp.xz - uBorder.xy);
     float edge = smoothstep(uBorder.z - 90.0, uBorder.w - 30.0, rad) * smoothstep(4.0, 34.0, dist); // the walker stays crisp
@@ -50,6 +70,9 @@ export class HeightFogEffect extends Effect {
         ["uExposure", new THREE.Uniform(1)],
         ["uBorder", new THREE.Uniform(new THREE.Vector4(0, 0, 1e5, 1e5))],
         ["uHaze", new THREE.Uniform(new THREE.Color())],
+        ["uGlow", new THREE.Uniform(0)],
+        ["uBeams", new THREE.Uniform(0)],
+        ["uScint", new THREE.Uniform(new THREE.Vector3(world.scintillator.pos[0], 0, world.scintillator.pos[1]))],
       ]),
     });
   }

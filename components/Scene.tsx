@@ -5,7 +5,7 @@ import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { LOOKS, sunDirection, timeFromUrl, type Look, type TimeKey } from "@/lib/look";
+import { LOOKS, lerpLook, sunDirection, timeFromUrl, type Look, type TimeKey } from "@/lib/look";
 import { U } from "@/lib/materials";
 import Sky, { skyUniforms } from "./fx/Sky";
 import { GradeEffect, HeightFogEffect } from "./fx/effects";
@@ -17,7 +17,7 @@ import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
 import { waterSky } from "./world/Water";
 import Player from "./Player";
-import { G, useGame } from "@/lib/game";
+import { G, set, useGame } from "@/lib/game";
 import { BORDER } from "@/lib/colliders";
 
 // the hero spot: street level in the south gardens, looking up at the tower of jewels
@@ -44,13 +44,20 @@ function Rig() {
   return null;
 }
 
-// shared shader uniforms for a look. runs during render so the environment capture sees the right sky
+// the look on screen right now: blends toward LOOKS[G.time] over a couple of seconds when T is pressed
+const CUR: Look = { ...LOOKS.golden };
+const FROM: Look = { ...LOOKS.golden };
+const BLEND = { target: "golden" as TimeKey, k: 1, dur: 2.2 };
+export function snapLook(t: TimeKey) { Object.assign(CUR, LOOKS[t]); Object.assign(FROM, LOOKS[t]); BLEND.target = t; BLEND.k = 1; }
+
+// shared shader uniforms for a look
+const nightness = (l: Look) => l.flood; // 0 by day, 1 at night
 function applyLook(look: Look) {
   const dir = sunDirection(look);
   skyUniforms.uSunDir.value.copy(dir);
   skyUniforms.uZenith.value.set(look.skyZenith); skyUniforms.uHorizon.value.set(look.skyHorizon);
   skyUniforms.uGlow.value.set(look.skyGlow); skyUniforms.uFog.value.set(look.fogColor);
-  skyUniforms.uSunI.value = look.sunElevation > -1 ? 1 : 0;
+  skyUniforms.uSunI.value = THREE.MathUtils.smoothstep(look.sunElevation, -3, 1);
   skyUniforms.uGain.value = look.skyGain;
   gemUniforms.uSunDir.value.copy(dir); gemUniforms.uSunColor.value.set(look.sunColor);
   gemUniforms.uSunI.value = look.sunIntensity / 5;
@@ -63,62 +70,97 @@ function applyLook(look: Look) {
   sourceGlow.opacity = look.beams * 0.85;
   lampGlobe.emissiveIntensity = look.lamps * 3.2;
   windowGlow.emissiveIntensity = look.flood * 1.7;
+  G.sun.elevation = look.sunElevation; G.sun.intensity = look.sunIntensity;
+  G.lamps = look.lamps;
+  G.beams = look.beams > 0.05 && G.era === "1915" ? 48 : 0;
 }
 
-function Lighting({ time }: { time: TimeKey }) {
-  const look = LOOKS[time];
+// steps the blend every frame; the environment map is recaptured once a blend settles
+function TimeDirector() {
+  useFrame((_, dt) => {
+    if (G.time !== BLEND.target) { Object.assign(FROM, CUR); BLEND.target = G.time; BLEND.k = 0; }
+    if (BLEND.k < 1) {
+      BLEND.k = Math.min(1, BLEND.k + dt / BLEND.dur);
+      const e = BLEND.k * BLEND.k * (3 - 2 * BLEND.k);
+      lerpLook(CUR, FROM, LOOKS[BLEND.target], e);
+      if (BLEND.k === 1) set("envTime", BLEND.target);
+    }
+    applyLook(CUR);
+  }, -2);
+  return null;
+}
+
+function Lighting() {
   const sun = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
+  const lamps = useRef<(THREE.PointLight | null)[]>([]);
   const { scene } = useThree();
-  const dir = useMemo(() => sunDirection(look), [look]);
+  const center = useMemo(() => new THREE.Vector3(-10, 0, 30), []);
+  const dir = useMemo(() => new THREE.Vector3(), []);
   useEffect(() => {
     const l = sun.current!;
-    const center = new THREE.Vector3(-10, 0, 30);
-    l.position.copy(center).addScaledVector(dir, 900);
     l.target.position.copy(center); scene.add(l.target);
     const c = l.shadow.camera as THREE.OrthographicCamera;
     c.left = -230; c.right = 230; c.top = 230; c.bottom = -230; c.near = 100; c.far = 2200;
     c.updateProjectionMatrix();
     l.shadow.bias = -0.0003; l.shadow.normalBias = 0.5; l.shadow.radius = 4;
-  }, [dir, look, scene]);
+  }, [center, scene]);
+  useFrame(() => {
+    const l = sun.current!, h = hemi.current!;
+    // below the horizon the sun light just fades; keep its direction above ground so shadows don't flip
+    sunDirection({ ...CUR, sunElevation: Math.max(CUR.sunElevation, 2) }, dir);
+    l.position.copy(center).addScaledVector(dir, 900);
+    l.color.set(CUR.sunColor); l.intensity = CUR.sunIntensity;
+    l.castShadow = CUR.sunIntensity > 0.05;
+    h.color.set(CUR.ambient); h.groundColor.set(nightness(CUR) > 0.5 ? "#5a4130" : "#6b5a3e"); h.intensity = CUR.ambientIntensity;
+    for (const p of lamps.current) if (p) p.intensity = CUR.lamps * 260;
+  }, -1);
   return (
     <>
-      <directionalLight ref={sun} color={look.sunColor} intensity={look.sunIntensity} castShadow shadow-mapSize={[4096, 4096]} />
+      <directionalLight ref={sun} castShadow shadow-mapSize={[4096, 4096]} />
       {/* lamp standards on the pool terraces: real warm pools of light on the paving at night */}
       {LAMP_LIGHTS.map(([x, z], i) => (
-        <pointLight key={i} position={[x, 6.2, z]} color="#ffc27a" intensity={look.lamps * 260} distance={34} decay={2} />
+        <pointLight key={i} ref={(r) => { lamps.current[i] = r; }} position={[x, 6.2, z]} color="#ffc27a" intensity={0} distance={34} decay={2} />
       ))}
-      <hemisphereLight ref={hemi} args={[look.ambient, time === "night" ? "#5a4130" : "#6b5a3e", look.ambientIntensity]} />
+      <hemisphereLight ref={hemi} />
     </>
   );
 }
 
-function Post({ time }: { time: TimeKey }) {
-  const look = LOOKS[time];
+const cShadowDay = new THREE.Color("#2b4f7a"), cShadowNight = new THREE.Color("#3a2a6a");
+const cHighDay = new THREE.Color("#ffb070"), cHighNight = new THREE.Color("#ffbf80");
+function Post() {
   const fog = useMemo(() => new HeightFogEffect(), []);
   const tm = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tm") : null;
   const grade = useMemo(() => new GradeEffect(), []);
+  const bloom = useRef<{ intensity: number } | null>(null);
+  const ao = useRef<{ configuration: { intensity: number } } | null>(null);
   const { camera } = useThree();
-  useEffect(() => {
-    fog.uniforms.get("uFogColor")!.value.set(look.fogColor);
-    fog.uniforms.get("uSunColor")!.value.set(look.sunElevation > -2 ? look.skyGlow : "#000000");
-    fog.uniforms.get("uSunDir")!.value.copy(sunDirection(look));
-    fog.uniforms.get("uDensity")!.value = look.fogDensity;
-    fog.uniforms.get("uFalloff")!.value = look.fogFalloff;
-    fog.uniforms.get("uExposure")!.value = look.exposure;
-    fog.uniforms.get("uBorder")!.value.set(BORDER.x, BORDER.z, BORDER.r0, BORDER.r1);
+  const horizon = useMemo(() => new THREE.Color(), []);
+  useEffect(() => { fog.uniforms.get("uBorder")!.value.set(BORDER.x, BORDER.z, BORDER.r0, BORDER.r1); }, [fog]);
+  useFrame(() => {
+    const n = nightness(CUR);
+    fog.uniforms.get("uFogColor")!.value.set(CUR.fogColor);
+    fog.uniforms.get("uSunColor")!.value.set(CUR.skyGlow).multiplyScalar(THREE.MathUtils.smoothstep(CUR.sunElevation, -4, 0));
+    sunDirection(CUR, fog.uniforms.get("uSunDir")!.value);
+    fog.uniforms.get("uDensity")!.value = CUR.fogDensity;
+    fog.uniforms.get("uFalloff")!.value = CUR.fogFalloff;
+    fog.uniforms.get("uExposure")!.value = CUR.exposure;
     // the haze matches the horizon so the edge reads as distance, not a wall
-    fog.uniforms.get("uHaze")!.value.set(look.fogColor).lerp(new THREE.Color(look.skyHorizon), 0.75).multiplyScalar(look.skyGain * 0.92);
-    const night = time === "night";
-    grade.uniforms.get("uShadow")!.value.set(night ? "#3a2a6a" : "#2b4f7a");
-    grade.uniforms.get("uHigh")!.value.set(night ? "#ffbf80" : "#ffb070");
-  }, [fog, grade, look, time]);
-  useFrame(() => fog.sync(camera));
+    fog.uniforms.get("uHaze")!.value.set(CUR.fogColor).lerp(horizon.set(CUR.skyHorizon), 0.75).multiplyScalar(CUR.skyGain * 0.92);
+    fog.uniforms.get("uGlow")!.value = n;
+    fog.uniforms.get("uBeams")!.value = CUR.beams * (G.era === "1915" ? 1 : 0);
+    grade.uniforms.get("uShadow")!.value.copy(cShadowDay).lerp(cShadowNight, n);
+    grade.uniforms.get("uHigh")!.value.copy(cHighDay).lerp(cHighNight, n);
+    if (bloom.current) bloom.current.intensity = 0.5 + 0.3 * n;
+    if (ao.current) ao.current.configuration.intensity = 2.6 + n;
+    fog.sync(camera);
+  });
   return (
     <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
-      <N8AO aoRadius={4.5} distanceFalloff={0.8} intensity={time === "night" ? 3.6 : 2.6} quality="high" halfRes={false} color="#1a1410" />
+      <N8AO ref={ao as never} aoRadius={4.5} distanceFalloff={0.8} intensity={2.6} quality="high" halfRes={false} color="#1a1410" />
       <primitive object={fog} />
-      <Bloom luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={time === "night" ? 1.25 : 0.5} mipmapBlur radius={0.75} />
+      <Bloom ref={bloom as never} luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={0.5} mipmapBlur radius={0.75} />
       <ToneMapping mode={tm === "agx" ? ToneMappingMode.AGX : ToneMappingMode.ACES_FILMIC} />
       <primitive object={grade} />
       <Vignette offset={0.3} darkness={0.42} />
@@ -139,23 +181,22 @@ function Ticker() {
 }
 
 export default function Scene() {
-  const [time] = useState<TimeKey>(() => (G.time = timeFromUrl()));
+  useState(() => { const t = timeFromUrl(); G.time = t; G.envTime = t; snapLook(t); applyLook(CUR); return t; });
+  const envTime = useGame((g) => g.envTime);
   useEffect(() => () => { delete document.body.dataset.ready; }, []);
-  const look = LOOKS[time];
-  applyLook(look);
   return (
     <Canvas
       shadows="soft"
       dpr={[1, 2]}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.SRGBColorSpace, stencil: false }}
       camera={{ fov: 52, near: 0.5, far: 90000, position: [0, 2, 100] }}
-      onCreated={({ gl }) => { gl.toneMappingExposure = look.exposure; }}
     >
+      <TimeDirector />
       <Rig />
       <Player />
       <Ticker />
-      <Lighting time={time} />
-      <Environment key={time} resolution={128} frames={1} near={1} far={100000} environmentIntensity={time === "night" ? 0.3 : 1.0}>
+      <Lighting />
+      <Environment key={envTime} resolution={128} frames={1} near={1} far={100000} environmentIntensity={envTime === "night" ? 0.3 : envTime === "blue" ? 0.6 : 1.0}>
         <Sky />
       </Environment>
       <Sky />
@@ -165,7 +206,7 @@ export default function Scene() {
       <Tower />
       <Novagems />
       <Beams />
-      <Post time={time} />
+      <Post />
     </Canvas>
   );
 }

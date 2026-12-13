@@ -32,7 +32,7 @@ const frag = /* glsl */ `
     float h = d.y;
     float up = clamp(h, 0.0, 1.0);
     // three stops: warm haze at the horizon, pale clear blue in the middle, deep blue overhead (no purple mud)
-    vec3 mid = mix(vec3(dot(uZenith, vec3(0.33))), uZenith, 0.55) * 1.35 + vec3(0.02, 0.05, 0.08);
+    vec3 mid = mix(vec3(dot(uZenith, vec3(0.33))), uZenith, 0.55) * 1.35 + vec3(0.02, 0.05, 0.08) * uSunI; // no blue lift at night
     vec3 col = up < 0.38 ? mix(uHorizon, mid, smoothstep(0.0, 0.38, up)) : mix(mid, uZenith, smoothstep(0.38, 0.95, up));
     float mu = max(dot(d, uSunDir), 0.0);
     // forward scattering glow, wider near the horizon

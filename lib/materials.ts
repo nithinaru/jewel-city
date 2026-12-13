@@ -75,14 +75,14 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
           // searchlights on the roofs around it, so it stays bright all the way up.
           float tower = step(1.2, ${flood.toFixed(3)});
           float hp = exp(-max(vWPos.y, 0.0) / 16.0) * 0.85 + 0.15;
-          float ht = mix(0.72, 1.0, smoothstep(5.0, 125.0, vWPos.y)); // roof searchlights converge high: brighter toward the top
+          float ht = mix(0.62, 0.85, smoothstep(5.0, 125.0, vWPos.y)); // roof searchlights converge high: brighter toward the top
           float h = mix(hp, ht, tower);
           float sc = 0.5 + 0.5 * cos(6.2832 * (vWPos.x + vWPos.z) / 13.0);
           float scallop = mix(1.0, 0.45 + 0.75 * sc * sc, exp(-max(vWPos.y, 0.0) / 9.0) * (1.0 - tower));
           float facing = 1.0 - 0.8 * up;
-          vec3 towerCol = mix(vec3(1.0, 0.68, 0.42), vec3(1.0, 0.97, 0.93), smoothstep(5.0, 110.0, vWPos.y)); // warm base, white top
+          vec3 towerCol = mix(vec3(1.0, 0.9, 0.8), vec3(1.0, 0.99, 0.97), smoothstep(5.0, 110.0, vWPos.y)); // a touch warmer at the base, white up top
           vec3 fc = mix(uFloodColor, towerCol, tower);
-          totalEmissiveRadiance += fc * uFlood * ${flood.toFixed(3)} * h * scallop * facing * diffuseColor.rgb;
+          totalEmissiveRadiance += fc * uFlood * ${flood.toFixed(3)} * h * scallop * facing * mix(diffuseColor.rgb, vec3(0.95), 0.5 * tower); // the floodlit tower reads white, not cream
           totalEmissiveRadiance += uRecessColor * uFlood * ${recess.toFixed(3)} * diffuseColor.rgb;
         }`);
   };

@@ -41,9 +41,9 @@ export const LOOKS: Record<TimeKey, Look> = {
   },
   night: {
     sunAzimuth: 270, sunElevation: -30, sunColor: "#000000", sunIntensity: 0,
-    skyZenith: "#0e1026", skyHorizon: "#4a3566", skyGlow: "#6a4a7a", skyGain: 1.0,
+    skyZenith: "#050509", skyHorizon: "#2c1f40", skyGlow: "#4a3366", skyGain: 1.0,
     ambient: "#3a4870", ambientIntensity: 0.12,
-    fogColor: "#241f44", fogDensity: 0.0016, fogFalloff: 0.008,
+    fogColor: "#1d1630", fogDensity: 0.0016, fogFalloff: 0.008,
     exposure: 0.85, flood: 1, beams: 1, lamps: 1,
   },
 };
@@ -65,4 +65,22 @@ export function timeFromUrl(): TimeKey {
   if (typeof window === "undefined") return "golden";
   const t = new URLSearchParams(window.location.search).get("time");
   return t === "night" || t === "blue" ? t : "golden";
+}
+
+export const TIME_ORDER: TimeKey[] = ["golden", "blue", "night"];
+export const TIME_LABEL: Record<TimeKey, string> = { golden: "Golden hour", blue: "Blue hour", night: "Night" };
+export const nextTime = (t: TimeKey) => TIME_ORDER[(TIME_ORDER.indexOf(t) + 1) % TIME_ORDER.length];
+
+// blend two looks (numbers lerp, colors lerp in linear space). writes into out
+const ca = new THREE.Color(), cb = new THREE.Color();
+export function lerpLook(out: Look, a: Look, b: Look, k: number) {
+  for (const key of Object.keys(a) as (keyof Look)[]) {
+    const va = a[key], vb = b[key];
+    if (typeof va === "number" && typeof vb === "number") {
+      // sun azimuth: go the short way round
+      if (key === "sunAzimuth") { const d = ((vb - va + 540) % 360) - 180; (out[key] as number) = va + d * k; }
+      else (out[key] as number) = va + (vb - va) * k;
+    } else (out[key] as string) = "#" + ca.set(va as string).lerp(cb.set(vb as string), k).getHexString();
+  }
+  return out;
 }

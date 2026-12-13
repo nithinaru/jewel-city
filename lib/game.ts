@@ -15,6 +15,7 @@ export const G = {
   era: "1915" as Era,
   eraT: 1, // 1 = fully 1915, 0 = fully 2026
   time: "golden" as TimeKey,
+  envTime: "golden" as TimeKey, // which look the environment map was captured in
   card: null as string | null,
   player: new THREE.Vector3(START.x, 0, START.z),
   yaw: START.yaw,
@@ -29,7 +30,7 @@ export const G = {
   film: null as { t: number; duration: number } | null,
 };
 
-type UiKey = "started" | "era" | "time" | "card";
+type UiKey = "started" | "era" | "time" | "card" | "envTime";
 const subs = new Set<() => void>();
 export function set<K extends UiKey>(k: K, v: (typeof G)[K]) {
   if (G[k] === v) return;
