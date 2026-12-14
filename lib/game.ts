@@ -13,7 +13,7 @@ export type Era = "1915" | "2026";
 export const START = { x: -30, z: 138.6, yaw: -0.214 };
 // ?era=2026 with no spot: marina blvd by the green, houses on the left, the golden gate ahead (from inside the
 // district real house heights hide the bridge, so the green is where you actually see it)
-export const START_2026 = { x: -200, z: -373, yaw: 1.3 };
+export const START_2026 = { x: -120, z: -368, yaw: 1.42 };
 
 export const G = {
   started: false,
