@@ -26,6 +26,7 @@ const S = {
   prev: new THREE.Vector3(), // last glide tick's position (rendered position lerps prev → G.player)
   acc: 0,
   boost: 0, // seconds of take-off rocket left
+  calm: 0, // seconds after take-off before auto-level is allowed to touch your pitch
   heading: G.yaw, // where the walker faces (the camera can look elsewhere)
   target: new THREE.Vector3(), // smoothed camera target
   camDist: CAM.dist,
@@ -39,7 +40,7 @@ const S = {
   land: 0, // landing dip, decays
 };
 // how the glide flies on top of the elytra math: keyboard steering, bank, auto-level, chase camera
-export const FLY = { turn: 1.25, pitchRate: 0.85, level: -0.12, levelAfter: 1.1, bank: 0.42, maxBank: 0.75 };
+export const FLY = { turn: 1.25, pitchRate: 0.85, level: -0.12, levelAfter: 2, bank: 0.42, maxBank: 0.75 };
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const tmp = new THREE.Vector3(), render = new THREE.Vector3();
@@ -71,7 +72,7 @@ export function takeOff() {
   const p = G.pitch;
   const lx = -Math.sin(G.yaw) * Math.cos(p), lz = -Math.cos(G.yaw) * Math.cos(p);
   S.gv.set(S.vel.x * TICK / GLIDE_SCALE + lx * 0.3, G.mode === "walk" ? 1.1 : Math.max(0.4, S.vy * TICK / GLIDE_SCALE), S.vel.y * TICK / GLIDE_SCALE + lz * 0.3);
-  S.boost = G.mode === "walk" ? 1.5 : 0.6;
+  S.boost = G.mode === "walk" ? 1.5 : 0.6; S.calm = 3;
   S.prev.copy(G.player); S.acc = 0;
   set("mode", "glide");
 }
@@ -216,7 +217,8 @@ export default function Player() {
       const now = state.clock.elapsedTime;
       G.yaw = wrap(G.yaw - side * FLY.turn * t);
       G.pitch = THREE.MathUtils.clamp(G.pitch - fwd * FLY.pitchRate * t, -1.4, 1.2);
-      if (fwd === 0 && now - S.lastLook > FLY.levelAfter && S.boost <= 0) G.pitch += (FLY.level - G.pitch) * (1 - Math.exp(-t * 0.9));
+      S.calm = Math.max(0, S.calm - t);
+      if (fwd === 0 && now - S.lastLook > FLY.levelAfter && S.boost <= 0 && S.calm <= 0) G.pitch += (FLY.level - G.pitch) * (1 - Math.exp(-t * 0.9));
       // fixed 20 Hz ticks, rendered between the last two
       S.acc += t;
       while (S.acc >= TICK) {
@@ -329,7 +331,12 @@ export default function Player() {
     if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * (1 - Math.exp(-t * 4)); cam.updateProjectionMatrix(); }
     const want = tmp.set(render.x, render.y + CAM.height - S.land * 0.45, render.z);
     if (S.snap) { S.target.copy(want); S.camDist = CAM.dist; S.snap = false; }
-    else S.target.lerp(want, 1 - Math.exp(-t * (flying ? 7 : 12))); // flying: the camera trails a beat behind
+    else {
+      // flying: the camera trails a beat behind sideways, but keeps your height, or a fast climb leaves it
+      // below you and the view tips down as it catches up
+      const ty = S.target.y; S.target.lerp(want, 1 - Math.exp(-t * (flying ? 7 : 12)));
+      if (flying) S.target.y = ty + (want.y - ty) * (1 - Math.exp(-t * 30));
+    }
     const maxD = flying ? CAM.flyDist + Math.min(6, G.speed * 0.1) : CAM.dist; // and drops back as you speed up
     const bx = Math.sin(G.yaw) * Math.cos(G.pitch), by = Math.sin(G.pitch), bz = Math.cos(G.yaw) * Math.cos(G.pitch);
     // camera sits behind and a little above; pitching up lowers it toward the ground. pulled in close
