@@ -22,6 +22,7 @@ import Halls from "./world/Halls";
 import Gallery from "./world/Gallery";
 import Conservatory from "./world/Conservatory";
 import Sculpture from "./world/Sculpture";
+import StreetSigns from "./world/StreetSigns";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
@@ -391,6 +392,7 @@ export default function Scene() {
       <Gallery />
       <Conservatory />
       <Sculpture />
+      <StreetSigns />
       <Life />
       <Marina />
       <Bridge />

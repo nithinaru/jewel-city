@@ -17,3 +17,10 @@ export const V3_SPOTS: Record<string, Shape> = {
   column_of_progress: { kind: "circle", x: SPOT3.column.x, z: SPOT3.column.z, r: 14 },
   liberty_bell: { kind: "rect", x: SPOT3.pennsylvania.x, z: SPOT3.pennsylvania.z + 6, hw: 30, hd: 22 },
 };
+
+// 2026 points of interest (positions from the wikipedia coordinates, run through scripts/street-names.mjs' projection)
+export const POI_2026: Record<string, Shape> = {
+  marina_district: { kind: "circle", x: 430, z: 10, r: 30 },
+  marina_green: { kind: "rect", x: 200, z: -435, hw: 110, hd: 22 },
+  marina_boulevard: { kind: "rect", x: -200, z: -370, hw: 70, hd: 14 }, // the houses facing the green, west of the yacht harbor
+};

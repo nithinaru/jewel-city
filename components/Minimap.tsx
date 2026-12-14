@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { G, hooks, useGame, type Era } from "@/lib/game";
 import { landmarksFor } from "@/lib/cards";
-import { findSpot } from "@/lib/spots";
+import { findSpot, spotNear } from "@/lib/spots";
 import { grid, onGridsBuilt, SHORE } from "@/lib/solid";
 import { unlockPointer } from "@/lib/input";
 import { paintLayout, LAYOUT_RECT } from "./world/Gardens";
@@ -93,8 +93,15 @@ function arrow(g: CanvasRenderingContext2D, x: number, y: number, a: number, s: 
 }
 
 export function travelTo(id: string) {
-  const at = findSpot(id);
+  let at = findSpot(id);
+  if (!at) { const m = landmarksFor(G.era).find((l) => l.id === id); if (m) at = spotNear(m.x, m.z, G.yaw); }
   if (at) hooks.teleport?.(at.x, at.z, at.yaw);
+}
+// click anywhere on the full map: go to the nearest clear ground there
+export function travelToPoint(x: number, z: number) {
+  const at = spotNear(x, z, G.yaw);
+  if (at) hooks.teleport?.(at.x, at.z, at.yaw);
+  return !!at;
 }
 
 // the hud's [M] Map button opens it from outside
@@ -205,7 +212,8 @@ function FullMap({ era, marks, onClose }: { era: Era; marks: ReturnType<typeof l
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); };
   }, [era]);
   return (
-    <div className={styles.full} role="dialog" aria-label="Map" onClick={onClose}>
+    <div className={styles.full} role="dialog" aria-label="Map" data-testid="full-map"
+      onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); travelToPoint((e.clientX - r.left - box.ox) / box.s, (e.clientY - r.top - box.oz) / box.s); onClose(); }}>
       <canvas ref={ref} className={styles.fullCanvas} />
       {box.w > 0 && marks.map((m) => (
         <button key={m.id} className={styles.pin} style={{ left: box.ox + m.x * box.s, top: box.oz + m.z * box.s }}
@@ -214,7 +222,7 @@ function FullMap({ era, marks, onClose }: { era: Era; marks: ReturnType<typeof l
           <span className={styles.pinName}>{m.name}</span>
         </button>
       ))}
-      <div className={styles.fullTitle}>{era === "1915" ? "Panama-Pacific International Exposition, 1915" : "Marina District, 2026"}<span>Click a landmark to go there · M or Esc to close</span></div>
+      <div className={styles.fullTitle}>{era === "1915" ? "Panama-Pacific International Exposition, 1915" : "Marina District, 2026"}<span>Click anywhere to go there · M or Esc to close</span></div>
     </div>
   );
 }

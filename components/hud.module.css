@@ -36,7 +36,7 @@
 }
 .era { font: 400 15px/1 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: 0.02em; }
 .dot { opacity: 0.5; }
-.buttons { position: fixed; right: 18px; bottom: 16px; z-index: 5; display: flex; gap: 8px; }
+.buttons { position: fixed; right: 18px; bottom: 16px; z-index: 5; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px 7px 10px;
   font: 400 12px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
@@ -65,6 +65,7 @@
 }
 .btnKey { padding: 2px 4px 1px; min-width: 14px; opacity: 0.85; }
 .gone { opacity: 0; }
+.hintAfter:not(.gone) { transition-delay: 260ms; } /* [H] over a card: the card slides out first, then help comes in */
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .desk, .hint .desk { display: none; } }
 @media (max-width: 640px) { .hint { bottom: auto; top: calc(66px + env(safe-area-inset-top)); white-space: normal; text-align: center; width: calc(100vw - 156px); line-height: 1.4; left: 138px; transform: none; text-align: left; } }
@@ -80,7 +81,7 @@
   animation: cardIn 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   transition: opacity 260ms ease, transform 260ms ease;
 }
-.cardOut { opacity: 0; transform: translateY(8px); }
+.cardOut { animation: none; opacity: 0; transform: translateY(8px); } /* the in-animation holds opacity 1, so drop it or the card never fades */
 @keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .cardImg { display: block; width: 100%; height: auto; aspect-ratio: 480 / 306; object-fit: cover; filter: saturate(0.92); }
 .cardBody { padding: 13px 16px 14px; }

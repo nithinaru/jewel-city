@@ -45,3 +45,13 @@ export function findSpot(raw: string) {
   }
   return { x: cx + Math.cos(a0) * R, z: cz + Math.sin(a0) * R, yaw: a0 };
 }
+
+// the nearest clear, walkable patch to any point (map clicks, pins without a framed spot). keeps your heading
+export function spotNear(x: number, z: number, yaw: number) {
+  for (let r = 0; r < 60; r += 2) for (let k = 0; k < Math.max(1, r * 2); k++) {
+    const a = (k / Math.max(1, r * 2)) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    if (Math.hypot(px - BORDER.x, pz - BORDER.z) > BORDER.r0) continue;
+    if (distance(px, pz, 0, 4) >= 1.5) return { x: px, z: pz, yaw };
+  }
+  return null;
+}

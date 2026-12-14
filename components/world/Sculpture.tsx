@@ -387,17 +387,17 @@ function build() {
   }
   const group = new THREE.Group(), solid = new THREE.Group();
   const pmat = peopleMaterial(false);
-  group.add(instanced(man(true, "#f3efe4"), pmat, seated, { tile: 200, far: 220 }));
-  group.add(instanced(man(false, "#e3cf8c"), pmat, standing, { tile: 200, far: 260 }));
-  group.add(instanced(woman(false, "#f2ede2"), pmat, women, { tile: 200, far: 260 }));
-  group.add(instanced(child(), pmat, kids, { tile: 200, far: 200 }));
+  group.add(instanced(man(true, "#f3efe4"), pmat, seated, { tile: 200, far: 160 }));
+  group.add(instanced(man(false, "#e3cf8c"), pmat, standing, { tile: 200, far: 180 }));
+  group.add(instanced(woman(false, "#f2ede2"), pmat, women, { tile: 200, far: 180 }));
+  group.add(instanced(child(), pmat, kids, { tile: 200, far: 150 }));
   const guideGeo = merge([man(false, "#2b3550"), vc(seg([0.24, 1.3, 0.05], [0.32, 2.15, 0.12], 0.04, 0.035), "#2b3550"), vc(seg([0.32, 2.1, 0.12], [0.32, 2.55, 0.12], 0.012, 0.012, 4), "#3a2a1a"), vc(boxAt([0.5, 2.45, 0.12], 0.36, 0.22, 0.01), "#c23a2e")]);
-  group.add(instanced(guideGeo, pmat, guides, { tile: 300, far: 260 }));
+  group.add(instanced(guideGeo, pmat, guides, { tile: 300, far: 180 }));
   const tripod = [seg([0, 0, 0.85], [0, 1.15, 0.6], 0.015, 0.012, 4), seg([0.2, 0, 0.45], [0, 1.15, 0.6], 0.015, 0.012, 4), seg([-0.2, 0, 0.45], [0, 1.15, 0.6], 0.015, 0.012, 4)].map((g) => vc(g, "#6b4a2a"));
   tripod.push(vc(boxAt([0, 1.3, 0.6], 0.26, 0.26, 0.36), "#1c1814"), vc(boxAt([0, 1.35, 0.42], 0.42, 0.36, 0.04), "#111111")); // camera + focusing cloth
-  group.add(instanced(merge([man(false, "#3a332c"), ...tripod]), pmat, shooters, { tile: 300, far: 220 }));
+  group.add(instanced(merge([man(false, "#3a332c"), ...tripod]), pmat, shooters, { tile: 300, far: 160 }));
   for (const m of b.meshes({ cast: true, receive: true })) { m.userData.noSolid = true; group.add(m); }
-  for (const m of sb.meshes({ cast: true, receive: true })) solid.add(m);
+  for (const m of sb.meshes({ cast: false, receive: true })) solid.add(m); // buildings + bases: no shadow pass, it's the walk-fps budget
   group.add(solid);
   tagEra(group, "1915");
   return (built = { group, solid });

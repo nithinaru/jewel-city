@@ -174,6 +174,22 @@
    "year": 1915,
    "url": "https://commons.wikimedia.org/wiki/File:Perry_Column_of_Progress_panel_sculpturemuralso00panarich_0039.jpg",
    "license": "Public domain (Wikimedia Commons)"
+  },
+  "wiki_marina_district": {
+   "title": "Marina District, San Francisco",
+   "author": "Wikipedia",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/wiki/Marina_District,_San_Francisco",
+   "license": "CC BY-SA 4.0",
+   "pages": "none (web)"
+  },
+  "wiki_marina_green": {
+   "title": "Marina Green",
+   "author": "Wikipedia",
+   "year": 2026,
+   "url": "https://en.wikipedia.org/wiki/Marina_Green",
+   "license": "CC BY-SA 4.0",
+   "pages": "none (web)"
   }
  },
  "landmarks": {
@@ -2083,6 +2099,103 @@
       {
        "source": "todd2",
        "quote": "SOUSA's BAND IN THE COURT OF ABUNDANCE"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "marina_district": {
+   "name": "Marina District",
+   "eras": [
+    "2026"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "The neighborhood sits on the site of the 1915 Panama–Pacific International Exposition. Aside from the Palace of Fine Arts, all other buildings were demolished to make the current neighborhood.",
+    "source": "wiki_marina_district",
+    "photo": null
+   },
+   "facts": {
+    "summary": {
+     "value": "The Marina District is a neighborhood located in San Francisco, California. The neighborhood sits on the site of the 1915 Panama–Pacific International Exposition, staged after the 1906 San Francisco earthquake to celebrate the reemergence of the city.",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_marina_district",
+       "quote": "The Marina District is a neighborhood located in San Francisco, California. The neighborhood sits on the site of the 1915 Panama–Pacific International Exposition, staged after the 1906 San Francisco earthquake to celebrate the reemergence of the city."
+      }
+     ],
+     "sources_agree": true
+    },
+    "only_survivor": {
+     "value": "the Palace of Fine Arts is the only fair building left",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_marina_district",
+       "quote": "Aside from the Palace of Fine Arts, all other buildings were demolished to make the current neighborhood."
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "marina_green": {
+   "name": "Marina Green",
+   "eras": [
+    "2026"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "A 74-acre expanse of grass between Fort Mason and the Presidio, with views of the Golden Gate Bridge, Angel Island and Alcatraz.",
+    "source": "wiki_marina_green",
+    "photo": null
+   },
+   "facts": {
+    "summary": {
+     "value": "The Marina Green in San Francisco, California, is a 74-acre (300,000 m2) expanse of grass between Fort Mason and the Presidio.",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_marina_green",
+       "quote": "The Marina Green in San Francisco, California, is a 74-acre (300,000 m2) expanse of grass between Fort Mason and the Presidio."
+      }
+     ],
+     "sources_agree": true
+    },
+    "views": {
+     "value": "Golden Gate Bridge, Angel Island, Alcatraz",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_marina_green",
+       "quote": "this location provides good views of the Golden Gate Bridge, Angel Island, Alcatraz Island, and parts of Marin County"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "marina_boulevard": {
+   "name": "Marina Boulevard",
+   "eras": [
+    "2026"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "Houses built mostly in the 1920s and 1930s line Marina Boulevard, the southern boundary of the Marina Green.",
+    "source": "wiki_marina_green",
+    "photo": null
+   },
+   "facts": {
+    "houses": {
+     "value": "1920s-30s houses along the boulevard",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_marina_green",
+       "quote": "Houses built mostly in the 1920s and 1930s line Marina Boulevard, the southern boundary of the Marina Green."
       }
      ],
      "sources_agree": true

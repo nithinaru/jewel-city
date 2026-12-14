@@ -1,6 +1,6 @@
 import facts from "@/data/facts.json";
 import world from "./world.json";
-import { V3_SPOTS } from "./spots3";
+import { POI_2026, V3_SPOTS } from "./spots3";
 
 // which hero landmark you're standing near: within 25 m of its footprint shows the card, 32 m hides it
 const SHOW = 25, HIDE = 32;
@@ -13,6 +13,7 @@ const SHAPES: Record<string, Shape> = {
   festival_hall: { kind: "rect", x: world.festivalHall.pos[0], z: world.festivalHall.pos[1], hw: 46, hd: 40 },
   court_of_the_universe: { kind: "circle", x: world.court.x, z: world.court.z, r: world.court.r + (60 * FT) / 2 },
   ...V3_SPOTS,
+  ...POI_2026,
 };
 
 function dist(s: Shape, x: number, z: number) {
@@ -35,6 +36,7 @@ function dist(s: Shape, x: number, z: number) {
 type L = { name: string; eras: string[]; card?: { text: string; photo: string | null; source?: string; then_now?: string } };
 const SRC = facts.sources as unknown as Record<string, { title: string; author: string }>;
 const LM = facts.landmarks as unknown as Record<string, L>;
+export const cardEras = (id: string) => LM[id]?.eras ?? [];
 export const CARD_IDS = Object.keys(SHAPES).filter((id) => LM[id]?.card);
 export const cardFor = (id: string) => {
   const c = LM[id].card!, s = c.source ? SRC[c.source] : undefined;

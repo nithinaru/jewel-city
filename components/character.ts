@@ -93,8 +93,20 @@ async function gltfWalker(): Promise<Walker> {
   for (const a of Object.values(acts)) { a.play(); a.setEffectiveWeight(0); }
   acts.idle.setEffectiveWeight(1);
   const w = { idle: 1, walk: 0, run: 0 };
-  let glide = 0;
-  const q = new THREE.Quaternion(), e = new THREE.Euler();
+  let glide = 0, air = 0, land = 0, lastPose: Pose = "idle", time = 0, lastY = 0, vy = 0;
+  const q = new THREE.Quaternion(), e = new THREE.Euler(), wp = new THREE.Vector3();
+  const L = {
+    lUp: findBone(model, /LeftUpLeg$/), rUp: findBone(model, /RightUpLeg$/), lLeg: findBone(model, /LeftLeg$/), rLeg: findBone(model, /RightLeg$/),
+    lFoot: findBone(model, /LeftFoot$/), rFoot: findBone(model, /RightFoot$/), lFore: findBone(model, /LeftForeArm$/), rFore: findBone(model, /RightForeArm$/),
+    neck: findBone(model, /Neck$/), chest: findBone(model, /Spine2$/),
+  };
+  // bend a bone on top of whatever the clip set (local axes, radians, scaled by weight)
+  const bend = (b: THREE.Object3D | null, x: number, y: number, z: number, k: number) => { if (!b || k < 0.002) return; q.setFromEuler(e.set(x * k, y * k, z * k)); b.quaternion.multiply(q); };
+  const legs = (hip: number, knee: number, foot: number, k: number, splay = 0) => {
+    bend(L.lUp, hip, 0, splay, k); bend(L.rUp, hip, 0, -splay, k);
+    bend(L.lLeg, knee, 0, 0, k); bend(L.rLeg, knee, 0, 0, k);
+    bend(L.lFoot, foot, 0, 0, k); bend(L.rFoot, foot, 0, 0, k);
+  };
   return {
     root, hand,
     update(pose: Pose, speed: number, dt: number, pitch: number) {
@@ -108,17 +120,43 @@ async function gltfWalker(): Promise<Walker> {
       acts.walk.timeScale = THREE.MathUtils.clamp(speed / 1.6, 0.6, 2.4);
       acts.run.timeScale = THREE.MathUtils.clamp(speed / 6.5, 0.8, 1.6);
       mixer.update(dt);
-      // the glide pose on top of the animation: arms out like wings, body laid forward with the dive
+      time += dt;
+      root.getWorldPosition(wp);
+      if (dt > 0) vy += ((wp.y - lastY) / dt - vy) * Math.min(1, dt * 12);
+      lastY = wp.y;
+      // touching down from a jump or a glide: a quick knee-bend that soaks up the landing
+      const grounded = pose !== "air" && pose !== "glide";
+      if (grounded && (lastPose === "air" || lastPose === "glide")) land = 1;
+      lastPose = pose;
+      land = Math.max(0, land - dt / 0.32);
+      air += ((pose === "air" ? 1 : 0) - air) * (1 - Math.exp(-dt * 14));
       glide += ((pose === "glide" ? 1 : 0) - glide) * (1 - Math.exp(-dt * 6));
+      // in the air: knees drawn up on the way up, legs reaching for the ground on the way down, arms out for balance
+      if (air > 0.01) {
+        const tuck = THREE.MathUtils.clamp(0.55 + vy * 0.09, 0.2, 1);
+        legs(-1.0 * tuck, 1.7 * tuck, -0.45 * tuck, air, 0.06);
+        bend(lArm, 0, 0, 0.45, air); bend(rArm, 0, 0, -0.45, air);
+        bend(L.lFore, 0, 0, 0.5, air); bend(L.rFore, 0, 0, -0.5, air);
+        bend(spine, 0.18 * tuck, 0, 0, air);
+      }
+      const squash = Math.sin(Math.min(1, land) * Math.PI) * (land > 0 ? 1 : 0);
+      if (squash > 0.01) { legs(-0.75, 1.35, -0.6, squash); bend(spine, 0.25, 0, 0, squash); }
+      // gliding: laid out flat like a wingsuit flyer. arms spread and swept back like wings, chest up, head up
+      // to see where you're going, legs together trailing with soft knees, toes pointed. a little flutter in
+      // the wind so it never looks frozen
       if (glide > 0.01) {
+        const flut = Math.sin(time * 9) * 0.03 + Math.sin(time * 3.1) * 0.04;
         for (const [b, s] of [[lArm, 1], [rArm, -1]] as const) {
           if (!b) continue;
-          q.setFromEuler(e.set(0, 0, s * 1.1)); b.quaternion.slerp(q, glide);
+          q.setFromEuler(e.set(0, 0, s * (0.95 + flut))); b.quaternion.slerp(q, glide); // swept back like a delta wing
         }
-        if (spine) spine.rotation.x += 0.15 * glide;
+        bend(L.lFore, 0, 0.15, 0.12, glide); bend(L.rFore, 0, -0.15, -0.12, glide);
+        legs(0.12, 0.35 + Math.sin(time * 2.3) * 0.06, 0.75, glide, -0.04);
+        bend(spine, -0.22, 0, 0, glide); bend(L.chest, -0.12, 0, 0, glide);
+        bend(L.neck, -0.55, 0, 0, glide); bend(head, -0.35, 0, 0, glide);
       }
-      model.rotation.x = glide * (Math.PI / 2 - 0.35 + pitch * 0.7);
-      model.position.y = glide * 0.9;
+      model.rotation.x = glide * (Math.PI / 2 - 0.15 - THREE.MathUtils.clamp(pitch, -0.8, 0.8) * 0.45); // nose up on a climb, down in a dive
+      model.position.y = glide * 1.0 - squash * 0.16 * (1 - glide);
     },
   };
 }

@@ -5,7 +5,7 @@ import { input, lockPointer, onInputChange, setSensitivity } from "@/lib/input";
 import { stopGlide, takeOff } from "./Player";
 import { G, set, toggleEra, useGame } from "@/lib/game";
 import { nextTime, TIME_LABEL } from "@/lib/look";
-import { cardFor } from "@/lib/cards";
+import { cardEras, cardFor } from "@/lib/cards";
 import credits from "@/lib/credits.json";
 import styles from "./hud.module.css";
 import Minimap, { openMap } from "./Minimap";
@@ -17,15 +17,20 @@ const cycleTime = () => set("time", nextTime(G.time));
 
 // controls card: shows on first spawn, fades after a few seconds. [H] brings it back (or hides it)
 const HINT_MS = 7000;
+// help and the landmark card share the bottom-left corner, so only one shows. [H] hides the card and brings the
+// help in (the card comes back when you close it); the spawn hint just steps aside when a card arrives
+const help = { open: true, byUser: false, subs: new Set<() => void>() };
+const setHelp = (open: boolean, byUser = false) => { if (open === help.open && byUser === help.byUser) return; help.open = open; help.byUser = open && byUser; help.subs.forEach((f) => f()); };
+const useHelp = () => useSyncExternalStore((cb) => { help.subs.add(cb); return () => { help.subs.delete(cb); }; }, () => (help.open ? (help.byUser ? 2 : 1) : 0), () => 1);
 function Hint() {
-  const [show, setShow] = useState(true);
+  const state = useHelp(), show = state > 0;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const arm = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setShow(false), HINT_MS); };
+    const arm = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setHelp(false), HINT_MS); };
     arm();
     const key = (e: KeyboardEvent) => {
       if (e.code !== "KeyH" || e.repeat || e.target instanceof HTMLInputElement) return;
-      setShow((v) => { if (!v) arm(); return !v; });
+      if (help.open) setHelp(false); else { setHelp(true, true); arm(); }
     };
     window.addEventListener("keydown", key);
     return () => { window.removeEventListener("keydown", key); if (timer.current) clearTimeout(timer.current); };
@@ -36,7 +41,7 @@ function Hint() {
     ["M", "map + fast travel"], ["P", "fps"], ["H", "this help"],
   ];
   return (
-    <div className={`${styles.hint} ${show ? "" : styles.gone}`} aria-hidden={!show} data-testid="hint" data-show={show ? "1" : "0"}>
+    <div className={`${styles.hint} ${show ? "" : styles.gone} ${state === 2 ? styles.hintAfter : ""}`} aria-hidden={!show} data-testid="hint" data-show={show ? "1" : "0"}>
       <div className={styles.desk}>
         <div className={styles.hintGrid}>
           {rows.map(([k, v]) => (<div key={k} className={styles.hintRow}><kbd className={styles.kbd}>{k}</kbd><span>{v}</span></div>))}
@@ -93,9 +98,14 @@ function Joystick() {
 
 // the landmark card: archival plate, name, one sourced line. keeps the last card mounted while it slides out
 function Card() {
-  const id = useGame((g) => g.card);
+  const near = useGame((g) => g.card), era = useGame((g) => g.era), helpState = useHelp();
+  // a card only for what exists in the era you're in (only the palace of fine arts is in both), and not while you've got help open
+  const id = near && cardEras(near).includes(era) && helpState !== 2 ? near : null;
+  useEffect(() => { if (id && help.open && !help.byUser) setHelp(false); }, [id]);
   const [shown, setShown] = useState<string | null>(id);
   if (id && id !== shown) setShown(id);
+  // unmount after the fade even if transitionend never arrives (tab hidden, reduced motion)
+  useEffect(() => { if (id || !shown) return; const t = setTimeout(() => setShown(null), 450); return () => clearTimeout(t); }, [id, shown]);
   if (!shown) return null;
   const c = cardFor(shown), cr = c.photo ? CREDITS[c.photo] : undefined;
   return (
