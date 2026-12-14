@@ -4,6 +4,22 @@
 
 **Live: https://jewel-city.vercel.app**
 
+## From the record
+
+Every building was matched against what survives on paper. On the left, a 1915 color plate. On the right, the rebuild, framed from the same spot and angle the 1915 camera stood.
+
+![Tower of Jewels: 1915 color plate vs the rebuild, same view](docs/img/record-tower.jpg)
+
+![Palace of Horticulture: 1915 color plate vs the rebuild](docs/img/record-horticulture.jpg)
+
+![Tower of Jewels at night: 1915 plate vs the rebuild](docs/img/record-night.jpg)
+
+![Palace of Fine Arts across the lagoon: 1915 plate vs the rebuild](docs/img/record-pofa.jpg)
+
+Where the plates and the books disagree, the books win. The plates were tinted by hand after the photo was taken, so the Fine Arts dome here is the burnt orange the written sources describe, not the plate's gold.
+
+## The lost city
+
 ![The Palace of Fine Arts in 1915 and in 2026, from the same spot](docs/img/then-now-pofa.jpg)
 
 In 1915 San Francisco built a city of palaces on the mud flats by the Golden Gate. It had a 435-foot tower hung with 102,000 cut-glass jewels, a glass dome 152 feet across, and 48 searchlights that painted the fog every night. Almost 19 million people walked through it.
@@ -11,22 +27,6 @@ In 1915 San Francisco built a city of palaces on the mud flats by the Golden Gat
 Then it was torn down. The palaces were wood and plaster, built to last one year. Houses went up where they stood, and the Marina District grew over all of it. One building survived.
 
 What's left is paper: maps, guidebooks, color plates, an official history in five volumes. Jewel City puts the fair back on its own ground from those records. You can walk it, fly over it, and press **E** to watch it sink into today's Marina while the houses rise in its place.
-
-## Why I built it
-
-[Nithin: 2-3 sentences on why. What made you want to stand in this place?]
-
-## From the record
-
-Every building was matched against what survives on paper. On the left, what 1915 left behind. On the right, the rebuild.
-
-![Tower of Jewels: 1915 color plate vs the rebuild](docs/img/record-tower.jpg)
-
-![Palace of Horticulture: 1915 color plate vs the rebuild](docs/img/record-horticulture.jpg)
-
-![The searchlights at night: 1915 plate vs the rebuild](docs/img/record-night.jpg)
-
-![Palace of Fine Arts across the lagoon: 1915 plate vs the rebuild](docs/img/record-pofa.jpg)
 
 ## How it came back
 

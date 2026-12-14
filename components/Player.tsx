@@ -174,6 +174,7 @@ export default function Player() {
     if (!started) { G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0; return; }
     if (view && view[6] !== 1) { // dev: a fixed camera for screenshots + the critic pass
       cam.position.set(view[0], view[1], view[2]); cam.lookAt(view[3], view[4], view[5]);
+      if (view[7] && cam.fov !== view[7]) { cam.fov = view[7]; cam.updateProjectionMatrix(); } // match an old photo's lens
       walker.root.visible = false; G.camera.copy(cam.position); return;
     }
 
