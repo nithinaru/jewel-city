@@ -5,7 +5,8 @@ import { registerSolid } from "@/lib/solid";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { drum, keystone, lantern, pilasterColumn, ribbedDome, urn } from "@/lib/kit";
-import { MAT } from "@/lib/materials";
+import { MAT, U } from "@/lib/materials";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { cypress, leafMaterial } from "@/lib/trees";
 
 const PORTAL_CYPRESS = cypress(14, 1.25);
@@ -75,7 +76,8 @@ function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, 
     b.box(M.trim, px, CORNICE + 11.1, pz, sideX ? pw + 1.5 : 5, 1.0, sideX ? 5 : pw + 1.5);
     const back = new THREE.Vector3(-dir.x * 3.0, 0, -dir.z * 3.0);
     b.add(M.blue, new THREE.SphereGeometry(6.5, 20, 10, 0, Math.PI, 0, Math.PI / 2), cx + back.x, 1.2 + 19 - 6.5, cz + back.z, ry + Math.PI, 0, 0, [-1, 1, 1]);
-    if (!open) b.box(M.recess, cx + back.x * 1.6, 1.2, cz + back.z * 1.6, sideX ? 13 : 0.4, 12.5, sideX ? 0.4 : 13);
+    const pa = -len / 2 + step * (mid + 0.5); // the portal arch sits on the middle bay, not always the facade center
+    if (!open) GLIMPSES.push({ x: cx + Math.cos(ry) * pa - dir.x * 0.64, z: cz - Math.sin(ry) * pa - dir.z * 0.64, rx: Math.cos(ry), rz: -Math.sin(ry), ix: -dir.x, iz: -dir.z });
     // a pair of cypresses in front of the portal ("like sentinels in front of the arches")
     for (const s of [-1, 1]) {
       const off = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(s * 9.5);
@@ -86,6 +88,80 @@ function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, 
 
 function mats() {
   return { domeGreen: MAT.domeGreen(), domeRed: MAT.domeRed(), win: windowGlow, stone: MAT.travertine(), trim: MAT.travertinePlain(), pink: MAT.pink(), recess: MAT.recess(), blue: MAT.shadowBlue(), roof: MAT.roof(), dome: MAT.domeGold(), burnt: MAT.burnt(), cypress: MAT.cypress(), glass: MAT.glass(), copper: MAT.copper(), turq: MAT.turquoise() };
+}
+
+// the halls you can't walk into still show through their portals: one flat panel per portal that draws a room
+// behind it (interior mapping: the floor, booths down both walls, lit windows, skylights, the crowd), so the
+// fair reads as open and busy. lit warmer than outside by day, glowing at night
+const GLIMPSES: { x: number; z: number; rx: number; rz: number; ix: number; iz: number }[] = [];
+function glimpseMesh() {
+  const W = 13, H = 12.5, parts: THREE.BufferGeometry[] = [];
+  for (const g of GLIMPSES) {
+    const sh = new THREE.Shape().moveTo(-W / 2, 0).lineTo(W / 2, 0).lineTo(W / 2, H).absarc(0, H, W / 2, 0, Math.PI, false).lineTo(-W / 2, 0);
+    const geo = new THREE.ShapeGeometry(sh, 16).translate(0, 1.2, 0);
+    geo.rotateY(Math.atan2(-g.ix, -g.iz)).translate(g.x, 0, g.z);
+    const n = geo.attributes.position.count, R = new Float32Array(n * 3), I = new Float32Array(n * 3), O = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) { R.set([g.rx, 0, g.rz], k * 3); I.set([g.ix, 0, g.iz], k * 3); O.set([g.x, 1.2, g.z], k * 3); }
+    geo.setAttribute("aR", new THREE.BufferAttribute(R, 3)); geo.setAttribute("aI", new THREE.BufferAttribute(I, 3)); geo.setAttribute("aO", new THREE.BufferAttribute(O, 3));
+    parts.push(geo);
+  }
+  const m = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uFlood = U.uFlood;
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec3 aR; attribute vec3 aI; attribute vec3 aO; varying vec3 vWP; varying vec3 vR; varying vec3 vI; varying vec3 vO;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vR = aR; vI = aI; vO = aO;");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", `#include <common>
+        varying vec3 vWP; varying vec3 vR; varying vec3 vI; varying vec3 vO; uniform float uFlood;
+        float jcH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        vec3 jcRoom(){
+          vec3 d = normalize(vWP - cameraPosition), o = vWP - vO;
+          float px = dot(o, vR), py = o.y, dx = dot(d, vR), dy = d.y, dz = max(dot(d, vI), 1e-3);
+          const float W = 6.5, H = 19.0, D = 30.0;
+          float tb = D / dz, ts = (sign(dx) * W - px) / (abs(dx) < 1e-4 ? 1e-4 : dx), tf = dy < 0.0 ? -py / dy : (H - py) / max(dy, 1e-4);
+          float t = min(tb, min(ts, tf));
+          vec3 h = vec3(px + dx * t, py + dy * t, dz * t);
+          vec3 col;
+          if (t == tf && dy < 0.0) { // floor boards, worn paths
+            col = mix(vec3(0.46, 0.35, 0.24), vec3(0.33, 0.24, 0.16), step(0.9, fract(h.x * 1.3)));
+          } else if (t == tf) { // ceiling: trusses and skylights
+            col = mix(vec3(0.62, 0.56, 0.46), vec3(1.5, 1.42, 1.25), step(0.68, fract(h.z / 7.0)) * step(abs(h.x), 4.5));
+          } else {
+            // walls (side or back): exhibitors' booths along the bottom, lit arched windows above
+            float u = t == ts ? h.z : h.x + 40.0;
+            float bay = fract(u / 5.5), id = floor(u / 5.5);
+            vec3 awn = mix(vec3(0.72, 0.3, 0.22), mix(vec3(0.22, 0.38, 0.52), vec3(0.24, 0.42, 0.3), step(0.5, jcH(vec2(id, 3.0)))), step(0.4, jcH(vec2(id, 1.0))));
+            col = vec3(0.86, 0.79, 0.65);
+            float booth = step(h.y, 3.0) * step(0.08, bay) * step(bay, 0.92);
+            col = mix(col, mix(vec3(0.5, 0.42, 0.33), vec3(0.95, 0.88, 0.7), step(1.2, h.y) * step(h.y, 2.4)), booth);
+            col = mix(col, awn, step(2.6, h.y) * step(h.y, 3.4) * step(0.05, bay) * step(bay, 0.95));
+            col = mix(col, vec3(1.35, 1.12, 0.8), step(5.5, h.y) * step(h.y, 9.5) * step(0.35, bay) * step(bay, 0.65));
+          }
+          col *= 0.55 + 0.45 * smoothstep(D * 1.2, 0.0, t * dz);
+          // the crowd: two rows of people at different depths, so they slide past each other as you move
+          for (int k = 0; k < 3; k++) {
+            float zc = D * (0.22 + 0.24 * float(k)), tc = zc / dz;
+            if (tc > t) continue;
+            vec2 q = vec2(px + dx * tc, py + dy * tc);
+            float w = 0.62, cell = floor(q.x / w + float(k) * 0.37), r = jcH(vec2(cell, float(k) + 0.5));
+            float hg = 1.5 + r * 0.32, cx = (cell + 0.5 - float(k) * 0.37) * w;
+            float body = step(abs(q.x - cx), 0.17 + 0.05 * step(0.5, r) * smoothstep(0.9, 0.0, q.y)) * step(q.y, hg - 0.22);
+            float head = step(length(vec2(q.x - cx, q.y - hg + 0.1)), 0.11);
+            float hat = step(abs(q.x - cx), 0.2 + 0.08 * r) * step(abs(q.y - hg + 0.02), 0.025);
+            if (step(0.3, r) * max(max(body, head), hat) > 0.5) {
+              vec3 suit = mix(vec3(0.13, 0.11, 0.1), vec3(0.88, 0.85, 0.78), step(0.55, jcH(vec2(cell, 9.0 + float(k)))));
+              col = mix(suit * (0.7 + 0.1 * float(k)), vec3(0.8, 0.62, 0.48), head * (1.0 - hat));
+              break;
+            }
+          }
+          // daylight inside is dimmer than out; at night the halls are the bright thing
+          return col * mix(0.62, 0.9, uFlood) * vec3(1.0, 0.93, 0.82);
+        }`)
+      .replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( jcRoom(), opacity );");
+  };
+  m.customProgramCacheKey = () => "jcGlimpse";
+  return new THREE.Mesh(mergeGeometries(parts)!, m);
 }
 
 // the palaces you can walk into (the hall inside is built in Halls.tsx)
@@ -258,6 +334,7 @@ let palacesGroup: THREE.Group | null = null;
 export const getPalaces = () => {
   if (palacesGroup) return palacesGroup;
   const g = buildPalaces().group();
+  g.add(glimpseMesh());
   // glass lets the sun through: no hard shadow from the domes and skylights (the conservatory is sunlit)
   const glass = MAT.glass();
   g.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material === glass) o.castShadow = false; });
