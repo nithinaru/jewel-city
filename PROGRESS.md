@@ -1,5 +1,36 @@
 # Progress
 
+## v3 (2026-12-14): the fair running
+Order from Nithin's inbox: B ambient life, A.1 interiors, A.2 sculpture, A.4-A.6 people/events/cards, A.3 the Zone last.
+
+- **B, ambient life** (`Life.tsx`): trees and palms sway, clouds, gulls, pigeons that scatter, Fountain of Energy jets, ferry smoke, dust motes, moths, puddles.
+- **A.1, interiors you can walk into**:
+  - Palace of Transportation (`Halls.tsx`), `?spot=ford-line`: a working Ford line with Model Ts gaining parts as they go and driving out the shipping door, the 4-4-0 next to a Mallet, an electric, a Pullman, two aeroplanes hung up, ~400 workers and visitors.
+  - Fine Arts galleries (`Gallery.tsx`), `?spot=fine-arts-galleries`: the one-man rooms (Sargent, Whistler, Hassam, Chase, Duveneck, Melchers, Mathews, Monet) with 15 public-domain canvases in one atlas. Doors are shut in 2026.
+  - Horticulture dome (`Conservatory.tsx`), `?spot=horticulture-dome`: palms, tree ferns, beds round a pool, visitors. This also fixed Horticulture being drawn as a standard palace box with its dome buried inside.
+  - Every other palace portal shows a lit, busy hall through one shader panel per portal (booths, skylights, crowd at three depths). It glows at night.
+- **A.2, sculpture** (`Sculpture.tsx`): Nations of the East (horse, camel, elephant with howdah, camel, horse) and of the West (prairie schooner, oxen, Spirit of Enterprise), the Column of Progress (Konti frieze, Adventurous Bowman), End of the Trail, Pioneer Mother, El Dorado.
+- **A.4/A.5, people and events**: Sousa's bandstand in the Court of Abundance with band and audience, the Liberty Bell in the Pennsylvania building with a line, Art Smith looping over the bay (smoke by day, fire trail at night) with the crowd on the esplanade, guides with parties, photographers aiming at the tower.
+- **A.6, cards**: Ford line, Liberty Bell, Column of Progress, Fountain of Energy, each with a cited fact. The Zone card sits at the Zone gate.
+
+Honest notes:
+- The Ford line runs faster than real life. Macomber says "one every ten minutes", the Blue Book says "one each hour"; both are logged in facts.json as a disagreement.
+- Gallery numbers and artists are from the guides, but the room layout inside the curve is ours.
+- The Column of Progress height (~49 m) is my estimate; the sources only give its distance from the tower.
+- Liberty Bell placement is approximate (with the state buildings, west of the Fine Arts).
+- Court of Abundance, El Dorado and Court of Palms spots are placed by the guides' descriptions on our palace grid, not surveyed.
+- Fps tests couldn't run for a few hours overnight. The Mac screen was locked, which throttles the GPU to ~4 fps. Unlocked numbers after A.4: 57.5-60.2 fps in every perf view (table below).
+
+| view (prod, 1512x945 @2x) | fps | calls | tris |
+|---|---|---|---|
+| spawn 1915 | 59.2 | 694 | 2509k |
+| avenue walk 1915 | 58.8 | 1092 | 3694k |
+| fly 1915 | 58.6 | 444 | 2136k |
+| night 1915 | 60.1 | 692 | 2509k |
+| ford hall 1915 | 57.5 | 244 | 838k |
+| 2026 street | 60.2 | 196 | 623k |
+| fly 2026 | 60.1 | 244 | 965k |
+
 ## v2 (2026-12-13): where it stands
 Live: https://jewel-city.vercel.app (every push to master deploys).
 
