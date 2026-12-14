@@ -279,34 +279,37 @@ function getBay() {
 }
 
 const tmp = new THREE.Color(), day = new THREE.Color("#f6efe4"), dusk = new THREE.Color("#9aa4bd"), night = new THREE.Color("#3a3f58");
+function tick(camera: THREE.Camera) {
+  const { boats: list, banks } = getBay();
+  const t = U.uTime.value;
+  for (const b of list) {
+    // straight course, wrapped inside the box; bob + roll with the swell
+    const span = BOX.x1 - BOX.x0;
+    let x = b.x + Math.cos(b.dir) * b.speed * t, z = b.z + Math.sin(b.dir) * b.speed * t * 0.35;
+    x = BOX.x0 + ((((x - BOX.x0) % span) + span) % span);
+    const zs = BOX.z1 - BOX.z0; z = BOX.z0 + ((((z - BOX.z0) % zs) + zs) % zs);
+    const show = openWater(x, z) && eraUp(x, z, b.era, G.eraT) > 0.5;
+    b.mesh.visible = show;
+    if (!show) continue;
+    b.mesh.position.set(x, -0.5 + Math.sin(t * 0.9 + b.seed) * 0.25, z);
+    b.mesh.rotation.set(Math.sin(t * 0.7 + b.seed) * 0.03, -b.dir + Math.PI / 2, b.heel + Math.sin(t * 0.6 + b.seed * 2) * 0.05, "YXZ");
+  }
+  // fog faces you (turning about its vertical axis), drifts east, and breathes in and out
+  const night01 = U.uFlood.value;
+  tmp.copy(day).lerp(dusk, Math.min(1, night01 * 1.4)).lerp(night, Math.max(0, night01 - 0.5) * 1.6);
+  fogColor.value.copy(tmp);
+  for (const f of banks) {
+    const cyc = ((t * f.drift) / 1400 + f.phase) % 1;
+    const m = f.mesh;
+    m.position.x = f.x + cyc * 1400 - 700;
+    m.position.z = f.z;
+    m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
+    (m.material as THREE.ShaderMaterial).uniforms.uAlpha.value = 0.85 * Math.sin(cyc * Math.PI);
+  }
+}
+
 export default function Bay() {
-  const { group, boats: list, banks } = useMemo(() => getBay(), []);
-  useFrame(({ camera }) => {
-    const t = U.uTime.value;
-    for (const b of list) {
-      // straight course, wrapped inside the box; bob + roll with the swell
-      const span = BOX.x1 - BOX.x0;
-      let x = b.x + Math.cos(b.dir) * b.speed * t, z = b.z + Math.sin(b.dir) * b.speed * t * 0.35;
-      x = BOX.x0 + ((((x - BOX.x0) % span) + span) % span);
-      const zs = BOX.z1 - BOX.z0; z = BOX.z0 + ((((z - BOX.z0) % zs) + zs) % zs);
-      const show = openWater(x, z) && eraUp(x, z, b.era, G.eraT) > 0.5;
-      b.mesh.visible = show;
-      if (!show) continue;
-      b.mesh.position.set(x, -0.5 + Math.sin(t * 0.9 + b.seed) * 0.25, z);
-      b.mesh.rotation.set(Math.sin(t * 0.7 + b.seed) * 0.03, -b.dir + Math.PI / 2, b.heel + Math.sin(t * 0.6 + b.seed * 2) * 0.05, "YXZ");
-    }
-    // fog faces you (turning about its vertical axis), drifts east, and breathes in and out
-    const night01 = U.uFlood.value;
-    tmp.copy(day).lerp(dusk, Math.min(1, night01 * 1.4)).lerp(night, Math.max(0, night01 - 0.5) * 1.6);
-    fogColor.value.copy(tmp);
-    for (const f of banks) {
-      const cyc = ((t * f.drift) / 1400 + f.phase) % 1;
-      const m = f.mesh;
-      m.position.x = f.x + cyc * 1400 - 700;
-      m.position.z = f.z;
-      m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
-      (m.material as THREE.ShaderMaterial).uniforms.uAlpha.value = 0.85 * Math.sin(cyc * Math.PI);
-    }
-  });
+  const group = useMemo(() => getBay().group, []);
+  useFrame(({ camera }) => tick(camera));
   return <primitive object={group} />;
 }
