@@ -32,7 +32,14 @@ const S = {
   snap: true,
   lastSpace: -10,
   rescue: null as null | { fx: number; fz: number; tx: number; tz: number; t: number },
+  roll: 0, // bank angle (walker + a bit of camera), from how fast you're turning
+  yawRate: 0,
+  lastYaw: G.yaw,
+  lastLook: -10, // when the mouse / touch last moved the view
+  land: 0, // landing dip, decays
 };
+// how the glide flies on top of the elytra math: keyboard steering, bank, auto-level, chase camera
+export const FLY = { turn: 1.25, pitchRate: 0.85, level: -0.12, levelAfter: 1.1, bank: 0.42, maxBank: 0.75 };
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const tmp = new THREE.Vector3(), render = new THREE.Vector3();
@@ -173,6 +180,7 @@ export default function Player() {
     // --- look: mouse (pointer lock) or touch drag
     const flying = G.mode === "glide";
     const sens = 0.0022 * input.sens;
+    if (input.look.dx || input.look.dy) S.lastLook = state.clock.elapsedTime;
     G.yaw = wrap(G.yaw - input.look.dx * sens);
     G.pitch = THREE.MathUtils.clamp(G.pitch - input.look.dy * sens, flying ? -1.4 : -0.7, flying ? 1.2 : 0.95);
     input.look.dx = 0; input.look.dy = 0;
@@ -202,6 +210,12 @@ export default function Player() {
 
     let px = G.player.x, pz = G.player.z, py = G.player.y;
     if (G.mode === "glide") {
+      // keyboard flying: A/D turn (banking into it), W dives, S climbs. let go of everything and the glide
+      // eases back to a shallow, speed-keeping angle instead of nosing over or stalling
+      const now = state.clock.elapsedTime;
+      G.yaw = wrap(G.yaw - side * FLY.turn * t);
+      G.pitch = THREE.MathUtils.clamp(G.pitch - fwd * FLY.pitchRate * t, -1.4, 1.2);
+      if (fwd === 0 && now - S.lastLook > FLY.levelAfter && S.boost <= 0) G.pitch += (FLY.level - G.pitch) * (1 - Math.exp(-t * 0.9));
       // fixed 20 Hz ticks, rendered between the last two
       S.acc += t;
       while (S.acc >= TICK) {
@@ -222,6 +236,8 @@ export default function Player() {
         if (ny <= floor + 0.05) {
           if (floor < 0.5 && !solidAt(nx, nz)) { // the ground: land, keep some of the speed as a run-out
             G.player.set(nx, 0, nz);
+            S.land = Math.min(1, Math.abs(S.gv.y) * GLIDE_SCALE / TICK / 10 + 0.35);
+            G.pitch = Math.max(G.pitch, -0.25); // look ahead again, not at your feet
             S.vel.set(S.gv.x, S.gv.z).multiplyScalar((GLIDE_SCALE / TICK) * 0.5);
             S.vy = 0; S.prev.copy(G.player);
             set("mode", "walk");
@@ -277,7 +293,16 @@ export default function Player() {
     // --- walker
     const pose = G.mode === "glide" ? "glide" : G.mode === "air" ? "air" : G.speed > 6.5 ? "run" : G.speed > 0.3 ? "walk" : "idle";
     walker.root.position.copy(render);
+    // bank: roll into the turn by how fast the heading is swinging (yaw rate), smoothed
+    const yr = t > 0 ? wrap(G.yaw - S.lastYaw) / t : 0;
+    S.lastYaw = G.yaw;
+    S.yawRate += (yr - S.yawRate) * (1 - Math.exp(-t * 6));
+    const bankTo = G.mode === "glide" ? THREE.MathUtils.clamp(S.yawRate * FLY.bank, -FLY.maxBank, FLY.maxBank) : 0;
+    S.roll += (bankTo - S.roll) * (1 - Math.exp(-t * 5));
+    S.land *= Math.exp(-t * 5);
+    walker.root.rotation.order = "YXZ";
     walker.root.rotation.y = S.heading;
+    walker.root.rotation.z = -S.roll;
     walker.update(pose, G.speed, t, G.pitch);
     placeShadow(lights().blob, render.x, render.y, render.z, walker.root.visible);
     STATS.pose = pose;
@@ -293,12 +318,12 @@ export default function Player() {
     // --- camera: orbit behind, smoothed target, pulled in before it can enter a wall
     // portrait phones: keep at least ~48° across, or you'd see a sliver and lose the tower's top
     const aspect = size.width / size.height, minV = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(24)) / aspect));
-    const fov = Math.min(85, Math.max(CAM.fov + (flying ? Math.min(12, G.speed * 0.25) : 0), minV));
+    const fov = Math.min(88, Math.max(CAM.fov + (flying ? Math.min(18, G.speed * 0.32) : 0), minV));
     if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * (1 - Math.exp(-t * 4)); cam.updateProjectionMatrix(); }
-    const want = tmp.set(render.x, render.y + CAM.height, render.z);
+    const want = tmp.set(render.x, render.y + CAM.height - S.land * 0.45, render.z);
     if (S.snap) { S.target.copy(want); S.camDist = CAM.dist; S.snap = false; }
-    else S.target.lerp(want, 1 - Math.exp(-t * (flying ? 18 : 12)));
-    const maxD = flying ? CAM.flyDist : CAM.dist;
+    else S.target.lerp(want, 1 - Math.exp(-t * (flying ? 7 : 12))); // flying: the camera trails a beat behind
+    const maxD = flying ? CAM.flyDist + Math.min(6, G.speed * 0.1) : CAM.dist; // and drops back as you speed up
     const bx = Math.sin(G.yaw) * Math.cos(G.pitch), by = Math.sin(G.pitch), bz = Math.cos(G.yaw) * Math.cos(G.pitch);
     // camera sits behind and a little above; pitching up lowers it toward the ground. pulled in close
     // (wall behind), it rises to look over the walker's head instead of into their back
@@ -312,6 +337,7 @@ export default function Player() {
     const d = S.camDist;
     cam.position.set(S.target.x + bx * d, Math.max(0.35, camY(d)), S.target.z + bz * d);
     cam.lookAt(S.target.x - bx * 8, S.target.y + 0.2 + Math.tan(G.pitch) * 8 * (flying ? 1 : 0.9), S.target.z - bz * 8);
+    if (Math.abs(S.roll) > 1e-3) cam.rotateZ(-S.roll * 0.3); // the horizon tilts a little with the bank
     // near stays fixed: the post effects read it once at startup, and the log depth buffer keeps far stuff clean
     G.camera.copy(cam.position);
     // camera jammed right up against the walker: hide them rather than fill the screen with a coat

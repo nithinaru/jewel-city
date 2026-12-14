@@ -155,6 +155,40 @@ function TouchActions({ mode }: { mode: string }) {
   );
 }
 
+// wind: thin streaks rushing out from the middle of the screen once you're flying fast. a 2d canvas, only
+// running while you glide
+function SpeedLines({ on }: { on: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!on) return;
+    const c = ref.current!, g = c.getContext("2d")!;
+    let raf = 0, last = performance.now();
+    const lines = Array.from({ length: 70 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), v: 0.6 + Math.random() * 0.8, w: 0.6 + Math.random() * 1.2 }));
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+      if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const k = Math.min(1, Math.max(0, (G.speed - 22) / 30)); // fades in from ~22 m/s
+      if (k > 0.01) {
+        const cx = W / 2, cy = H * 0.46, R = Math.hypot(W, H) * 0.6;
+        for (const l of lines) {
+          l.r += dt * l.v * (0.6 + k * 1.6);
+          if (l.r > 1) { l.r = 0.25 + Math.random() * 0.15; l.a = Math.random() * Math.PI * 2; }
+          const r0 = l.r * R, r1 = r0 + R * (0.05 + 0.12 * k) * l.v;
+          const ca = Math.cos(l.a), sa = Math.sin(l.a);
+          g.strokeStyle = `rgba(255,248,236,${(0.05 + 0.16 * k) * l.r})`; g.lineWidth = l.w;
+          g.beginPath(); g.moveTo(cx + ca * r0, cy + sa * r0); g.lineTo(cx + ca * r1, cy + sa * r1); g.stroke();
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); g.clearRect(0, 0, c.width, c.height); };
+  }, [on]);
+  return <canvas ref={ref} className={styles.speed} aria-hidden="true" />;
+}
+
 // [P]: fps + what the gpu drew last frame + the render scale auto quality picked
 function FpsMeter() {
   const [on, setOn] = useState(false);
@@ -239,6 +273,7 @@ export default function Hud() {
       <Card />
       <Hint />
       <FpsMeter />
+      <SpeedLines on={mode === "glide"} />
     </>
   );
 }
