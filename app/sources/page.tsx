@@ -1,3 +1,4 @@
+import { ASSETS } from "@/lib/assets";
 import Link from "next/link";
 import facts from "@/data/facts.json";
 import credits from "@/lib/credits.json";
@@ -64,6 +65,19 @@ export default function Sources() {
               {/* eslint-disable-next-line @next/next/no-img-element -- small local archive thumbnails */}
               <img src={`/${file}`} alt={c.caption} width={480} height={306} />
               <p>{c.caption}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className={styles.h2}>3D assets and textures</h2>
+        <ul className={styles.list}>
+          {ASSETS.map((a) => (
+            <li key={a.url + a.what} className={styles.item}>
+              <a href={a.url} className={styles.title} target="_blank" rel="noreferrer">{a.title}</a>
+              <p>{a.author} · {a.license}</p>
+              <p>{a.what}</p>
             </li>
           ))}
         </ul>
