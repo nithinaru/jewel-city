@@ -190,3 +190,5 @@
 .cardThen { margin: 6px 0 0; font: italic 400 13px/1.4 "Iowan Old Style", Palatino, Georgia, serif; color: rgba(250, 244, 234, 0.82); border-left: 2px solid rgba(214, 170, 100, 0.7); padding-left: 8px; }
 
 .speed { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; }
+.btnOn { background: rgba(250, 244, 234, 0.22); border-color: rgba(250, 244, 234, 0.55); }
+.btnAlt { margin-left: auto; padding-left: 6px; font-size: 10px; letter-spacing: 0.04em; opacity: 0.55; text-transform: none; }

@@ -141,21 +141,20 @@ async function gltfWalker(): Promise<Walker> {
       }
       const squash = Math.sin(Math.min(1, land) * Math.PI) * (land > 0 ? 1 : 0);
       if (squash > 0.01) { legs(-0.75, 1.35, -0.6, squash); bend(spine, 0.25, 0, 0, squash); }
-      // gliding: laid out flat like a wingsuit flyer. arms spread and swept back like wings, chest up, head up
-      // to see where you're going, legs together trailing with soft knees, toes pointed. a little flutter in
-      // the wind so it never looks frozen
+      // gliding, superman style: face down and head first, right fist punched out past the head, left arm along
+      // the side, chest up and head up to see where you're going, legs straight back together with pointed toes.
+      // a little wind flutter so it never looks frozen
       if (glide > 0.01) {
-        const flut = Math.sin(time * 9) * 0.03 + Math.sin(time * 3.1) * 0.04;
-        for (const [b, s] of [[lArm, 1], [rArm, -1]] as const) {
-          if (!b) continue;
-          q.setFromEuler(e.set(0, 0, s * (0.95 + flut))); b.quaternion.slerp(q, glide); // swept back like a delta wing
-        }
-        bend(L.lFore, 0, 0.15, 0.12, glide); bend(L.rFore, 0, -0.15, -0.12, glide);
-        legs(0.12, 0.35 + Math.sin(time * 2.3) * 0.06, 0.75, glide, -0.04);
-        bend(spine, -0.22, 0, 0, glide); bend(L.chest, -0.12, 0, 0, glide);
-        bend(L.neck, -0.55, 0, 0, glide); bend(head, -0.35, 0, 0, glide);
+        const flut = Math.sin(time * 9) * 0.025 + Math.sin(time * 3.1) * 0.03;
+        if (rArm) { q.setFromEuler(e.set(0, 0, -1.5 - flut)); rArm.quaternion.slerp(q, glide); } // rest is a t-pose: -z swings the right arm up past the head
+        if (lArm) { q.setFromEuler(e.set(0, 0, -1.3 - flut)); lArm.quaternion.slerp(q, glide); } // and -z drops the left one to the side
+        if (L.rFore) L.rFore.quaternion.slerp(q.identity(), glide);
+        bend(L.lFore, 0, 0.2, 0.25, glide);
+        legs(0.05, 0.12 + Math.sin(time * 2.3) * 0.05, 0.85, glide, 0.02);
+        bend(spine, -0.18, 0, 0, glide); bend(L.chest, -0.1, 0, 0, glide);
+        bend(L.neck, -0.45, 0, 0, glide); bend(head, -0.3, 0, 0, glide);
       }
-      model.rotation.x = glide * (Math.PI / 2 - 0.15 - THREE.MathUtils.clamp(pitch, -0.8, 0.8) * 0.45); // nose up on a climb, down in a dive
+      model.rotation.x = -glide * (Math.PI / 2 - 0.12 - THREE.MathUtils.clamp(pitch, -0.8, 0.8) * 0.45); // tip forward: face down, head first
       model.position.y = glide * 1.0 - squash * 0.16 * (1 - glide);
     },
   };

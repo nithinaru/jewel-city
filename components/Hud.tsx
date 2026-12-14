@@ -36,7 +36,7 @@ function Hint() {
     return () => { window.removeEventListener("keydown", key); if (timer.current) clearTimeout(timer.current); };
   }, []);
   const rows: [string, string][] = [
-    ["WASD", "walk"], ["Shift", "sprint"], ["Space", "jump · twice to glide"], ["F", "fly / land"],
+    ["WASD", "walk"], ["Shift", "sprint"], ["Space", "jump · twice to glide"], ["F / ␣␣", "fly / land"],
     ["A / D", "bank (flying)"], ["W / S", "dive / climb"], ["E", "1915 ⇄ 2026"], ["T", "time of day"],
     ["M", "map + fast travel"], ["P", "fps"], ["H", "this help"],
   ];
@@ -227,6 +227,22 @@ function SpeedLines({ on }: { on: boolean }) {
 
 // a little keycap on each corner button, so nobody has to press esc to find out what it does
 const Key = ({ k }: { k: string }) => <kbd className={styles.btnKey} aria-hidden="true">{k}</kbd>;
+// sprint: hold Shift, or click to lock it on. lights up while either is happening
+function SprintButton() {
+  const [on, setOn] = useState(false);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === "Shift") setHeld(e.type === "keydown"); };
+    window.addEventListener("keydown", f); window.addEventListener("keyup", f);
+    return () => { window.removeEventListener("keydown", f); window.removeEventListener("keyup", f); };
+  }, []);
+  return (
+    <button className={`${styles.btn} ${on || held ? styles.btnOn : ""}`} onPointerDown={noFocus} onClick={() => { input.sprint = !input.sprint; setOn(input.sprint); }}
+      aria-pressed={on} aria-label="Sprint (Shift)" title="Sprint: hold Shift, or click to lock" data-testid="btn-sprint">
+      <Key k="Shift" /><span>Sprint</span>
+    </button>
+  );
+}
 // buttons shouldn't keep focus after a click, or the next Space press would click them again
 const noFocus = (e: React.PointerEvent) => { if (e.pointerType === "mouse") e.preventDefault(); };
 
@@ -304,9 +320,10 @@ export default function Hud() {
         </button>
         {!touch && (
           <button className={styles.btn} onPointerDown={noFocus} onClick={() => (mode === "glide" ? stopGlide() : takeOff())} aria-label={mode === "glide" ? "Stop flying (F)" : "Fly (F)"} title="Fly (F)" data-testid="btn-fly">
-            <Key k="F" /><span>{mode === "glide" ? "Land" : "Fly"}</span>
+            <Key k="F" /><span>{mode === "glide" ? "Land" : "Fly"}</span><span className={styles.btnAlt} aria-hidden="true">or ␣ ␣</span>
           </button>
         )}
+        {!touch && <SprintButton />}
         <button className={styles.btn} onPointerDown={noFocus} onClick={openMap} aria-label="Open map (M)" title="Map (M)" data-testid="btn-map">
           {!touch && <Key k="M" />}<span>Map</span>
         </button>

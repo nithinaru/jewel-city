@@ -172,7 +172,7 @@ export default function Player() {
       return;
     }
     if (!started) { G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0; return; }
-    if (view) { // dev: a fixed camera for screenshots + the critic pass
+    if (view && view[6] !== 1) { // dev: a fixed camera for screenshots + the critic pass
       cam.position.set(view[0], view[1], view[2]); cam.lookAt(view[3], view[4], view[5]);
       walker.root.visible = false; G.camera.copy(cam.position); return;
     }
@@ -201,7 +201,7 @@ export default function Player() {
     let fwd = (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) - (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0);
     let side = (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) - (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0);
     fwd += input.stick.y; side += input.stick.x;
-    const run = k.has("ShiftLeft") || k.has("ShiftRight") || Math.hypot(input.stick.x, input.stick.y) > 0.92;
+    const run = input.sprint || k.has("ShiftLeft") || k.has("ShiftRight") || Math.hypot(input.stick.x, input.stick.y) > 0.92;
     const fx = -Math.sin(G.yaw), fz = -Math.cos(G.yaw);
     let wx = fx * fwd - fz * side, wz = fz * fwd + fx * side;
     const wl = Math.hypot(wx, wz);
@@ -348,6 +348,8 @@ export default function Player() {
     G.camera.copy(cam.position);
     // camera jammed right up against the walker: hide them rather than fill the screen with a coat
     walker.root.visible = G.character && d > 1.15;
+    // dev "peek": jc.view(dx, dy, dz, 0, 0, 0, 1) orbits a camera at that offset from the walker while the game runs
+    if (view && view[6] === 1) { cam.position.set(render.x + view[0], render.y + 1 + view[1], render.z + view[2]); cam.lookAt(render.x, render.y + 1, render.z); walker.root.visible = true; }
   });
 
   return null;

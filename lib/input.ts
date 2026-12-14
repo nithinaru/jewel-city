@@ -1,6 +1,7 @@
 // keyboard, mouse look (pointer lock), touch drag and the phone joystick all land here; the player reads it
 export const input = {
   keys: new Set<string>(),
+  sprint: false, // the Sprint button locks sprint on (Shift still works on its own)
   pressed: new Set<string>(), // edge-triggered (Space, F, ...): the player consumes these
   stick: { x: 0, y: 0 }, // phone joystick, -1..1 (y up = forward)
   look: { dx: 0, dy: 0 }, // accumulated look since the last frame, px
