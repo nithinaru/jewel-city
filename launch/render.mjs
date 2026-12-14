@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
 
 const FPS = 60, HANDLE = 0.3;
 // seconds of each shot the cut uses (poster: what's left after the poster hold, from the dissolve on)
-export const USE = { poster: 1.8, sun: 2.4, palaces: 2.4, pofa: 2.4, crowd: 2.2, ford: 2.4, arch: 2.4, band: 2.2, flight: 3.2, night: 2.4, smith: 2.2, morph: 3.2, end: 3.4 };
+export const USE = { rise: 3.1, poster: 1.8, sun: 2.4, palaces: 2.4, pofa: 2.4, crowd: 2.2, ford: 2.4, arch: 2.4, band: 2.2, flight: 3.2, night: 2.4, smith: 2.2, morph: 3.2, end: 3.4 };
 const ids = process.argv[2] ? process.argv[2].split(",") : Object.keys(USE);
 const base = process.argv[3] ?? "http://localhost:3100";
 mkdirSync("launch/clips", { recursive: true });

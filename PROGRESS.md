@@ -42,7 +42,7 @@ Honest notes:
 | fly 2026 | 60.1 | 244 | 965k |
 
 ## v2 (2026-12-13): where it stands
-Live: https://jewel-city.vercel.app (every push to master deploys).
+Live: https://jewelcity.nithinaruswamy.com (alias https://jewel-city.vercel.app; every push to master deploys).
 
 Shipped in this order (add-on brief): perf → living expo + Palace of Fine Arts → film moment → flying → buttons.
 - **Perf**: see the table below. After the expo + PoFA went in it's still 58.8-60 fps in every view.

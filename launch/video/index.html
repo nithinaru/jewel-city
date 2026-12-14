@@ -9,79 +9,123 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
       #root { width: 100%; height: 100%; position: relative; font-family: var(--font-display); }
-      #ground { position: absolute; inset: 0; background: var(--ground); }
+      video.clip { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
       .scene { position: absolute; inset: 0; overflow: hidden; }
-      .scene video, .scene img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
-      #poster-move { position: absolute; inset: 0; }
-      #line { position: absolute; left: 0; right: 0; top: 836px; text-align: center; z-index: 5; }
-      #line-text { display: inline-block; color: var(--ink); font-size: 54px; font-weight: 400; letter-spacing: 0.01em;
-        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+      .fill { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      .line { position: absolute; left: 96px; bottom: 84px; z-index: 10; max-width: 1500px; }
+      .line::before { content: ''; position: absolute; left: -140px; right: -160px; top: -70px; bottom: -60px; z-index: -1; background: radial-gradient(closest-side, rgba(10,8,6,.55), rgba(10,8,6,0)); }
+      .line.dark::before, .line.tag::before { display: none; }
+            .line.dark span { color: #1d1712; text-shadow: 0 0 18px rgba(255,250,240,.9), 0 0 4px rgba(255,250,240,.9); }
+      .line.pill span { background: #f1e9d4; padding: 6px 22px 10px; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.25); text-shadow: none; }
+      .line span { color: var(--ink); font-size: 48px; line-height: 1.15; text-shadow: 0 2px 16px rgba(0,0,0,.7), 0 0 2px rgba(0,0,0,.5); }
+      .line.small span { font-size: 34px; letter-spacing: .04em; }
+      .line.tag { left: 20px; top: 196px; bottom: auto; }
+      .line.tag span { font-size: 32px; letter-spacing: .06em; }
+      .line b { font-weight: 500; font-variant-numeric: tabular-nums; }
+      #pts { position: absolute; inset: 0; }
+      .pt { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #c0392b; background: rgba(255,255,255,.6); }
+      #page { position: absolute; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+      #page img { display: block; }
+      #hl { position: absolute; background: rgba(255, 196, 0, .42); transform-origin: left center; mix-blend-mode: multiply; }
+      .dim { position: absolute; inset: 0; background: rgba(8, 6, 4, .62); }
+      #tcol { clip-path: inset(935px 830px 145px 830px); }
+      #tedge { position: absolute; left: 810px; width: 300px; height: 2px; top: 0; background: #ffd27a; box-shadow: 0 0 14px #ffb84a; }
+      #boxes .box { position: absolute; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+      #chips { position: absolute; right: 96px; bottom: 84px; display: flex; gap: 14px; }
+      .chip { width: 104px; height: 104px; border-radius: 6px; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+      .panel { position: absolute; top: 246px; width: 930px; height: 597px; object-fit: cover; }
     </style>
   </head>
   <body>
-    <!-- jewel city launch reel. shots are frame-stepped renders from the live site (launch/render.mjs).
-         the 1915 poster pushes in and dissolves into our render from the same angle, then hard cuts. -->
-    <div id="root" data-composition-id="main" data-start="0" data-duration="32.6" data-width="1920" data-height="1080">
-      <div id="ground"></div>
-      <div id="sc-poster-art" class="scene" style="z-index:3">
-        <div id="poster-move" class="clip" data-start="0" data-duration="2.0" data-track-index="1">
-          <img id="poster-img" src="assets/poster-1915-16x9.jpg" alt="The Jewel City, San Francisco 1915 poster" />
+    <!-- jewel city launch reel v3. every 3d shot is a frame-stepped render of the live site (launch/render.mjs);
+         plates are the 1915 colortypes; map + page come from data/ (georef fit, macomber scan). -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38" data-width="1920" data-height="1080">
+      
+      <video id="v-rise" class="clip" src="assets/shots/rise.mp4" data-start="0" data-duration="3.0" data-media-start="0.1" data-track-index="0" muted playsinline></video>
+      <video id="v-ford" class="clip" src="assets/shots/ford.mp4" data-start="20.0" data-duration="1.5" data-media-start="0.5" data-track-index="0" muted playsinline></video>
+      <video id="v-arch" class="clip" src="assets/shots/arch.mp4" data-start="21.5" data-duration="1.3" data-media-start="0.6" data-track-index="0" muted playsinline></video>
+      <video id="v-crowd" class="clip" src="assets/shots/crowd.mp4" data-start="22.8" data-duration="1.3" data-media-start="0.5" data-track-index="0" muted playsinline></video>
+      <video id="v-band" class="clip" src="assets/shots/band.mp4" data-start="24.1" data-duration="1.2" data-media-start="0.6" data-track-index="0" muted playsinline></video>
+      <video id="v-flight" class="clip" src="assets/shots/flight.mp4" data-start="25.3" data-duration="2.3" data-media-start="0.6" data-track-index="0" muted playsinline></video>
+      <video id="v-night" class="clip" src="assets/shots/night.mp4" data-start="27.6" data-duration="1.7" data-media-start="0.5" data-track-index="0" muted playsinline></video>
+      <video id="v-smith" class="clip" src="assets/shots/smith.mp4" data-start="29.3" data-duration="1.7" data-media-start="0.3" data-track-index="0" muted playsinline></video>
+      <video id="v-morph" class="clip" src="assets/shots/morph.mp4" data-start="31.0" data-duration="2.3" data-media-start="0.4" data-track-index="0" muted playsinline></video>
+      <video id="v-end" class="clip" src="assets/shots/end.mp4" data-start="33.3" data-duration="2.3" data-media-start="1.3" data-track-index="0" muted playsinline></video>
+      
+      <div id="h-n07" class="clip scene" data-start="3.0" data-duration="2.6" data-track-index="1"><img id="hi-n07" class="fill" src="assets/plates/n07.jpg" alt="1915 colortype plate n07" /></div>
+      <div id="h-n08" class="clip scene" data-start="5.6" data-duration="1.8" data-track-index="1"><img id="hi-n08" class="fill" src="assets/plates/n08.jpg" alt="1915 colortype plate n08" /></div>
+      <div id="h-n06" class="clip scene" data-start="7.4" data-duration="1.6" data-track-index="1"><img id="hi-n06" class="fill" src="assets/plates/n06.jpg" alt="1915 colortype plate n06" /></div>
+      <div id="h-n09" class="clip scene" data-start="9.0" data-duration="2.0" data-track-index="1"><img id="hi-n09" class="fill" src="assets/plates/n09.jpg" alt="1915 colortype plate n09" /></div>
+      
+      <div id="r-map" class="clip scene" data-start="11" data-duration="2.2" data-track-index="1" style="background:#f3eee2">
+        <img class="fill" src="assets/rebuild/streets.jpg" alt="today's marina streets" />
+        <img id="map1915" class="fill" src="assets/rebuild/map1915.png" alt="1915 USGS exposition map, warped onto today's streets" />
+        <div id="pts"><div class="pt" style="left:536.3px;top:767.0px"></div><div class="pt" style="left:739.3px;top:734.4px"></div><div class="pt" style="left:1025.2px;top:688.5px"></div><div class="pt" style="left:1238.8px;top:654.2px"></div><div class="pt" style="left:1515.0px;top:609.8px"></div><div class="pt" style="left:803.4px;top:671.7px"></div><div class="pt" style="left:1222.6px;top:552.5px"></div><div class="pt" style="left:1489.8px;top:452.3px"></div><div class="pt" style="left:970.4px;top:802.1px"></div><div class="pt" style="left:1397.5px;top:733.4px"></div><div class="pt" style="left:1017.0px;top:637.4px"></div><div class="pt" style="left:483.3px;top:471.9px"></div></div>
+      </div>
+      <div id="r-page" class="clip scene" data-start="13.2" data-duration="1.4" data-track-index="1" style="background:#e9e1cc">
+        <div id="page" style="left:210px;top:-638px;width:1500px">
+          <img src="assets/rebuild/macomber-p.jpg" alt="Macomber, The Jewel City (1915), p. 197" style="width:1500px" />
+          <div id="hl" style="left:71px;top:1192px;width:750px;height:34px"></div>
         </div>
       </div>
-      <div id="sc-poster" class="scene" style="z-index:2">
-        <video id="v-poster" class="clip" src="assets/shots/poster.mp4" data-start="1.2" data-duration="1.8" data-track-index="0" muted playsinline></video>
+      <div id="r-tower" class="clip scene" data-start="14.6" data-duration="1.2" data-track-index="2">
+        <img class="fill" src="assets/rebuild/tower-full.jpg" alt="our tower of jewels render" />
+        <div class="dim"></div>
+        <div id="tcol" class="fill"><img class="fill" src="assets/rebuild/tower-full.jpg" alt="" /></div>
+        <div id="tedge"></div>
       </div>
-      <div id="sc-sun" class="scene" style="z-index:1">
-        <video id="v-sun" class="clip" src="assets/shots/sun.mp4" data-start="3.0" data-duration="2.4" data-track-index="0" muted playsinline></video>
+      <div id="r-color" class="clip scene" data-start="15.8" data-duration="2.0" data-track-index="1">
+        <img class="fill" src="assets/plates/n04.jpg" alt="1915 colortype plate, palace of fine arts" />
+        <div id="boxes"><div class="box" style="left:716px;top:42px;width:474px;height:102px"></div><div class="box" style="left:606px;top:435px;width:23px;height:234px"></div><div class="box" style="left:593px;top:310px;width:743px;height:52px"></div><div class="box" style="left:840px;top:887px;width:412px;height:166px"></div></div>
+        <div id="chips"><div class="chip" style="background:#e3c868"></div><div class="chip" style="background:#ac6a2f"></div><div class="chip" style="background:#9e8f6b"></div><div class="chip" style="background:#6e6a51"></div></div>
       </div>
-      <div id="sc-palaces" class="scene" style="z-index:1">
-        <video id="v-palaces" class="clip" src="assets/shots/palaces.mp4" data-start="5.4" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      <div id="r-pofa" class="clip scene" data-start="17.0" data-duration="0.8" data-track-index="2">
+        <img class="fill" src="assets/rebuild/pofa-render.jpg" alt="our palace of fine arts render" />
       </div>
-      <div id="sc-pofa" class="scene" style="z-index:1">
-        <video id="v-pofa" class="clip" src="assets/shots/pofa.mp4" data-start="7.6" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      <div id="r-ref" class="clip scene" data-start="17.8" data-duration="2.2" data-track-index="1" style="background:#0a0806">
+        <img id="ref-a" class="panel" src="assets/plates/n03.jpg" alt="1915 colortype, tower of jewels" style="left:20px" />
+        <img id="ref-b" class="panel" src="assets/rebuild/tower-day-render.jpg" alt="our render, same view" style="left:970px" />
       </div>
-      <div id="sc-crowd" class="scene" style="z-index:1">
-        <video id="v-crowd" class="clip" src="assets/shots/crowd.mp4" data-start="9.8" data-duration="2.2" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-ford" class="scene" style="z-index:1">
-        <video id="v-ford" class="clip" src="assets/shots/ford.mp4" data-start="12.0" data-duration="2.2" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-arch" class="scene" style="z-index:1">
-        <video id="v-arch" class="clip" src="assets/shots/arch.mp4" data-start="14.2" data-duration="2.2" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-band" class="scene" style="z-index:1">
-        <video id="v-band" class="clip" src="assets/shots/band.mp4" data-start="16.4" data-duration="2.2" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-flight" class="scene" style="z-index:1">
-        <video id="v-flight" class="clip" src="assets/shots/flight.mp4" data-start="18.6" data-duration="3.2" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-night" class="scene" style="z-index:1">
-        <video id="v-night" class="clip" src="assets/shots/night.mp4" data-start="21.8" data-duration="2.2" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-smith" class="scene" style="z-index:1">
-        <video id="v-smith" class="clip" src="assets/shots/smith.mp4" data-start="24.0" data-duration="2.0" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-morph" class="scene" style="z-index:1">
-        <video id="v-morph" class="clip" src="assets/shots/morph.mp4" data-start="26.0" data-duration="3.2" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="sc-end" class="scene" style="z-index:1">
-        <video id="v-end" class="clip" src="assets/shots/end.mp4" data-start="29.2" data-duration="3.4" data-track-index="0" muted playsinline></video>
-      </div>
-      <div id="line" class="clip" data-start="29.9" data-duration="2.7" data-track-index="2">
-        <span id="line-text">The only building from the 1915 fair still standing.</span>
-      </div>
+      <div id="p-art" class="clip scene" data-start="35" data-duration="3" data-track-index="2"><img id="p-img" class="fill" src="assets/poster-1915-16x9.jpg" alt="The Jewel City, San Francisco 1915" /></div>
+      
+      <div id="l-sf" class="clip line small" data-start="1.9" data-duration="1.1" data-track-index="3"><span>San Francisco, 1915</span></div>
+      <div id="l-n07" class="clip line" data-start="3.1" data-duration="2.5" data-track-index="3"><span>Nine years after the 1906 earthquake, a fair for the Panama Canal.</span></div>
+      <div id="l-n08" class="clip line" data-start="5.699999999999999" data-duration="1.7" data-track-index="3"><span>Open February 20 to December 4, 1915.</span></div>
+      <div id="l-n06" class="clip line" data-start="7.5" data-duration="1.5" data-track-index="3"><span>Nearly 19 million visitors.</span></div>
+      <div id="l-n09" class="clip line" data-start="9.1" data-duration="1.9" data-track-index="3"><span>A 435-foot tower covered in 102,000 glass jewels.</span></div>
+      <div id="l-map" class="clip line dark" data-start="11.1" data-duration="2.1" data-track-index="3"><span>The 1915 map, pinned to today's streets.</span></div>
+      <div id="l-page" class="clip line dark pill" data-start="13.25" data-duration="1.35" data-track-index="3"><span><i>The Jewel City</i>, 1915, p. 197</span></div>
+      <div id="l-ft" class="clip line" data-start="14.6" data-duration="1.2" data-track-index="3"><span>Tower of Jewels: <b id="ft">0</b> ft</span></div>
+      <div id="l-color" class="clip line" data-start="15.95" data-duration="1.85" data-track-index="3"><span>Colors sampled from the 1915 plates.</span></div>
+      <div id="l-ref" class="clip line tag" data-start="17.9" data-duration="2.1" data-track-index="3"><span>1915 reference</span></div>
+      <div id="l-stands" class="clip line" data-start="33.35" data-duration="2.0" data-track-index="3"><span>One building still stands.</span></div>
     </div>
     <script>
-      // one shader transition, where it helps: the painted poster melts into the rendered fair
-      window.__hf = window.__hf || {};
-      window.__hf.transitions = [
-        { time: 1.2, duration: 0.8, ease: "power2.inOut", fromScene: "sc-poster-art", toScene: "sc-poster", shader: "domain-warp" },
-      ];
+      window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      // slow push toward the tower across the poster hold + dissolve
-      tl.fromTo("#poster-img", { scale: 1, transformOrigin: "30% 45%" }, { scale: 1.12, duration: 2.0, ease: "none" }, 0);
-      // the line blurs in a beat into the last shot, then holds dead still
-      tl.fromTo("#line-text", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 29.9);
+      // history: slow push on each plate
+      tl.fromTo("#hi-n07", { scale: 1.0 }, { scale: 1.07, duration: 2.6, ease: "none" }, 3.0);tl.fromTo("#hi-n08", { scale: 1.0 }, { scale: 1.07, duration: 1.8, ease: "none" }, 5.6);tl.fromTo("#hi-n06", { scale: 1.0 }, { scale: 1.07, duration: 1.6, ease: "none" }, 7.4);tl.fromTo("#hi-n09", { scale: 1.0 }, { scale: 1.07, duration: 2.0, ease: "none" }, 9.0);
+      // map slides in loose, then snaps onto the streets; control points land after
+      tl.fromTo("#map1915", { x: 260, y: -150, rotation: -7, scale: 1.16, opacity: 0 }, { opacity: 0.92, duration: 0.25, ease: "power1.out" }, 11);
+      tl.to("#map1915", { x: 0, y: 0, rotation: 0, scale: 1, duration: 1.05, ease: "power3.inOut" }, 11.15);
+      tl.to("#map1915", { opacity: 0.66, duration: 0.4, ease: "power1.out" }, 12.3);
+      tl.fromTo("#pts .pt", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.18, ease: "back.out(2.5)", stagger: 0.03 }, 12.3);
+      // the book: a slow push, the height line gets marked
+      tl.fromTo("#page", { scale: 1.0, transformOrigin: "40% 52%" }, { scale: 1.08, duration: 1.4, ease: "none" }, 13.2);
+      tl.fromTo("#hl", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power2.out" }, 13.5);
+      // the tower comes up to the book's number
+      tl.fromTo("#tcol", { clipPath: "inset(935px 830px 145px 830px)" }, { clipPath: "inset(196px 830px 145px 830px)", duration: 0.95, ease: "power2.inOut" }, 14.6);
+      tl.fromTo("#tedge", { y: 935, opacity: 1 }, { y: 196, duration: 0.95, ease: "power2.inOut" }, 14.6);
+      tl.to("#tedge", { opacity: 0, duration: 0.2 }, 15.6);
+      const ft = { v: 0 };
+      tl.fromTo(ft, { v: 0 }, { v: 435, duration: 0.95, ease: "power2.inOut", onUpdate: () => { const el = document.getElementById("ft"); if (el) el.textContent = Math.round(ft.v); } }, 14.6);
+      // colors: sample boxes, then the swatches, then our palace in those colors
+      tl.fromTo("#boxes .box", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.2, stagger: 0.08, ease: "power2.out" }, 16.0);
+      tl.fromTo("#chips .chip", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, stagger: 0.08, ease: "power3.out" }, 16.35);
+      tl.fromTo("#r-pofa", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.inOut" }, 17.0);
+      // poster: simple crossfade over the end shot, then hold
+      tl.fromTo("#p-art", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.inOut" }, 35);
+      tl.fromTo("#p-img", { scale: 1.04 }, { scale: 1.0, duration: 3, ease: "power1.out" }, 35);
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

@@ -27,7 +27,7 @@ import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
 import { buildGrids, gridsBuilt, roofAt, setSolidEra } from "@/lib/colliders";
-import { filmEra, filmOrigin, filmShot, filmTime, reelClock, reelFov } from "@/lib/film";
+import { filmEra, filmOrigin, filmShot, filmTime, reelClock, reelLightsNow, reelFov } from "@/lib/film";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
@@ -174,6 +174,7 @@ function TimeDirector() {
       lerpLook(CUR, LOOKS[f.from], LOOKS[f.time], f.k);
       Object.assign(FROM, LOOKS[f.from]); BLEND.target = f.time; BLEND.k = f.k;
       set("envTime", f.settled);
+      const lt = reelLightsNow(G.film.t); if (lt !== undefined) CUR.beams = lt;
       applyLook(CUR);
       return;
     }

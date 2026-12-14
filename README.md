@@ -2,7 +2,7 @@
 
 **A city that stood for ten months in 1915, rebuilt from the records it left behind.**
 
-**Live: https://jewel-city.vercel.app**
+**Live: https://jewelcity.nithinaruswamy.com**
 
 ## From the record
 

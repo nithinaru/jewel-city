@@ -1,13 +1,14 @@
 import * as THREE from "three";
 import type { TimeKey } from "./look";
 import { solidAt } from "./solid";
-import { reelCamera, reelCharacter, reelEra, type ReelShot } from "./reel";
+import { reelCamera, reelCharacter, reelEra, reelLights, type ReelShot } from "./reel";
 
 // the launch reel: when a shot is active, the film functions below play it instead of the main film
 let REEL: ReelShot | null = null;
 export function setReel(s: ReelShot | null) { REEL = s; }
 export const reelFov = () => REEL?.fov ?? 55;
 export const reelClock = () => REEL?.clock ?? 0;
+export const reelLightsNow = (t: number) => (REEL ? reelLights(REEL, t) : undefined);
 
 // ?film=1: a fixed 24 s shot for the launch video. everything on screen is a pure function of the film clock,
 // so ?film=1&t=12.5 gives the same frame every run:
