@@ -77,7 +77,7 @@ export const hooks: Hooks = {};
 // shareable links: ?era=, ?time= (read by Scene) and ?spot= load straight into that state, no title screen
 if (typeof window !== "undefined") {
   const q = new URLSearchParams(window.location.search);
-  const era = q.get("era"), spot = q.get("spot"), time = q.get("time");
+  const era = q.get("era"), spot = q.get("spot")?.replace(/-/g, "_") ?? null, time = q.get("time");
   if (time === "blue" || time === "night") { G.time = time; G.envTime = time; }
   if (era === "2026") { G.era = "2026"; G.eraT = 0; setSolidEra("2026"); }
   // spots need the collision grid, which needs the world built: Scene calls resolveStart() once it is

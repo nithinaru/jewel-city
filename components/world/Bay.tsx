@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { backdrop } from "@/lib/layers";
 import * as THREE from "three";
+import { makePool } from "./Water";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { finish, NOISE_GLSL, U } from "@/lib/materials";
 import { eraUp } from "@/lib/era";
@@ -79,15 +80,26 @@ export const LAGOON = (() => {
 })();
 addSolidPolys("both", [{ pts: LAGOON, h: 1 }]);
 
+let lagoonLod: { water: THREE.Mesh; mirror: THREE.Object3D } | null = null;
+function lagoonTick(cam: THREE.Vector3) {
+  if (!lagoonLod) return;
+  const near = Math.hypot(cam.x - (RX + 80), cam.z - (RZ + 18)) < 420 && cam.y < 160;
+  lagoonLod.mirror.visible = near; lagoonLod.water.visible = !near;
+}
 function lagoon() {
   const g = new THREE.Group();
   const shape = new THREE.Shape(LAGOON.map(([x, z]) => new THREE.Vector2(x, -z)));
   const geo = new THREE.ShapeGeometry(shape, 8);
   geo.rotateX(-Math.PI / 2);
+  // a real mirror up close (the rotunda in the water is the shot), cheap wavy water from far away
   const water = new THREE.Mesh(geo, waterMaterial(0.25, "#3c4a3e"));
   water.position.y = 0.12;
   water.receiveShadow = true;
-  g.add(water);
+  const mirrorGeo = new THREE.ShapeGeometry(shape, 8);
+  const mirror = makePool(mirrorGeo, 0.0016, 1024); // the hero reflection: sharper + calmer
+  mirror.rotation.x = -Math.PI / 2; mirror.position.y = 0.14;
+  lagoonLod = { water, mirror };
+  g.add(water, mirror);
   // a low stone lip all the way round
   const lip = new THREE.Shape(LAGOON.map(([x, z]) => new THREE.Vector2(x, -z)));
   const inner = new THREE.Path(LAGOON.map(([x, z]) => {
@@ -285,6 +297,7 @@ function getBay() {
 
 const tmp = new THREE.Color(), day = new THREE.Color("#f6efe4"), dusk = new THREE.Color("#9aa4bd"), night = new THREE.Color("#3a3f58");
 function tick(camera: THREE.Camera) {
+  lagoonTick(camera.position);
   const { boats: list, banks } = getBay();
   const t = U.uTime.value;
   for (const b of list) {

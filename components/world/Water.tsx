@@ -21,6 +21,7 @@ const shader = {
     uDeep: { value: new THREE.Color("#0e1a17") },
     uFlood: U.uFlood,
     uSky: { value: new THREE.Color("#f5d5a2") },
+    uRipple: { value: 0.0058 },
   },
   vertexShader: logDepthVert(/* glsl */ `
     uniform mat4 textureMatrix;
@@ -31,7 +32,7 @@ const shader = {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`),
   fragmentShader: logDepthFrag(/* glsl */ `
-    uniform sampler2D tDiffuse; uniform vec3 uDeep; uniform float uTime; uniform vec3 uSky;
+    uniform sampler2D tDiffuse; uniform vec3 uDeep; uniform float uTime; uniform vec3 uSky; uniform float uRipple;
     varying vec4 vUv; varying vec3 vWPos;
     ${NOISE_GLSL}
     void main(){
@@ -42,7 +43,7 @@ const shader = {
       vec2 p = vWPos.xz;
       vec2 w = vec2(jcNoise(vec3(p * 0.35, uTime * 0.25)), jcNoise(vec3(p * 0.35 + 7.1, uTime * 0.22))) - 0.5;
       w += (vec2(jcNoise(vec3(p * 1.7, uTime * 0.6)), jcNoise(vec3(p * 1.7 + 3.3, uTime * 0.55))) - 0.5) * 0.4;
-      vec4 uv = vUv; uv.xy += w * uv.w * 0.0058;
+      vec4 uv = vUv; uv.xy += w * uv.w * uRipple;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
       // not a perfect mirror: reflection loses some light and picks up a sky sheen where the ripple tilts it
       float sheen = smoothstep(0.08, 0.3, length(w)) * 0.18;
@@ -53,8 +54,9 @@ const shader = {
 
 export const waterSky = shader.uniforms.uSky;
 
-export function makePool(geo: THREE.BufferGeometry) {
-  const r = new Reflector(geo, { textureWidth: 512, textureHeight: 512, clipBias: 0.003, shader, multisample: 0 });
+export function makePool(geo: THREE.BufferGeometry, ripple = 0.0058, size = 512) {
+  const r = new Reflector(geo, { textureWidth: size, textureHeight: size, clipBias: 0.003, shader, multisample: 0 });
+  (r.material as THREE.ShaderMaterial).uniforms.uRipple.value = ripple;
   // the mirror skips the backdrop layer (far city, gems, boats...): nobody sees those in a garden pool
   const base = r.getReflectionCamera.bind(r);
   r.getReflectionCamera = (cam: THREE.Camera) => { const c = base(cam); c.layers.disable(BACKDROP); return c; };

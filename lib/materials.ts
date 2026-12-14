@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { TEX, TRIPLANAR_GLSL, type TexSet } from "./textures";
+import { ERA, ERA_GLSL } from "./era";
 
 // uniforms shared by every patched material, so one write changes the whole world
 export const U = {
@@ -36,6 +37,9 @@ export type Finish = {
   texScale?: number; // meters per texture tile
   texAmt?: number; // how strongly the albedo detail shows, 0..1
   texN?: number; // normal strength
+  // the palace of fine arts stands in both eras: in 2026 it fades (with the era wave) to this weathered color,
+  // with rain streaks down the faces, grime in the low parts and moss at the foot. 1915 is fresh paint
+  age?: string;
 };
 
 const cache = new Map<string, THREE.MeshStandardMaterial>();
@@ -53,6 +57,7 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
   const tex = f.tex, ts = (f.texScale ?? 2.5).toFixed(3), ta = (f.texAmt ?? 0.6).toFixed(3), tn = (f.texN ?? 0.9).toFixed(3);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
+    if (f.age) Object.assign(s.uniforms, ERA);
     if (tex) Object.assign(s.uniforms, { uTexD: TEX[tex].diff, uTexN: TEX[tex].nor, uTexR: TEX[tex].rough });
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos; varying vec3 vWNorm;")
@@ -70,6 +75,7 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
         varying vec3 vWPos; varying vec3 vWNorm;
         uniform float uTime; uniform float uFlood; uniform vec3 uFloodColor; uniform vec3 uRecessColor;
         ${tex ? "uniform sampler2D uTexD; uniform sampler2D uTexN; uniform sampler2D uTexR;" + TRIPLANAR_GLSL : ""}
+        ${f.age ? ERA_GLSL : ""}
         ${NOISE_GLSL}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         ${tex ? `vec3 jcTw = jcTriW(vWNorm); vec3 jcP = vWPos / ${ts};
@@ -80,7 +86,20 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
         diffuseColor.rgb *= mix(1.0 - ${grain.toFixed(3)}, 1.0 + ${grain.toFixed(3)}, jcG);
         ${courses > 0 ? `float jcC = abs(fract(vWPos.y / ${courses.toFixed(3)}) - 0.5);
         diffuseColor.rgb *= mix(0.93, 1.0, smoothstep(0.0, 0.035, 0.5 - jcC));` : ""}
-        diffuseColor.rgb *= mix(1.0 - ${contact.toFixed(3)}, 1.0, smoothstep(0.0, 2.2, vWPos.y));`)
+        diffuseColor.rgb *= mix(1.0 - ${contact.toFixed(3)}, 1.0, smoothstep(0.0, 2.2, vWPos.y));
+        ${f.age ? `{
+          vec3 jcAge = vec3(${new THREE.Color(f.age).toArray().map((v) => v.toFixed(4)).join(",")});
+          vec3 jcRatio = diffuseColor.rgb / max(diffuse, vec3(0.02));
+          vec3 aged = jcAge * jcRatio;
+          // rain streaks: noise stretched tall, darker under ledges (high) fading down the face
+          float st = jcNoise(vec3(vWPos.x * 2.3 + vWPos.z * 0.7, vWPos.y * 0.06, vWPos.z * 2.3 - vWPos.x * 0.7));
+          float side = 1.0 - abs(normalize(vWNorm).y);
+          aged *= 1.0 - 0.22 * smoothstep(0.45, 0.85, st) * side;
+          aged *= mix(0.82, 1.0, jcFbm(vWPos * 0.35)); // blotchy weathering
+          float moss = (1.0 - smoothstep(0.2, 2.0, vWPos.y)) * smoothstep(0.35, 0.7, jcNoise(vWPos * 1.3));
+          aged = mix(aged, vec3(0.33, 0.35, 0.24) * dot(aged, vec3(0.5)) * 1.6, moss * 0.55);
+          diffuseColor.rgb = mix(aged, diffuseColor.rgb, jcEraUp(vWPos.xz, 0.0));
+        }` : ""}`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
         ${tex ? "roughnessFactor = clamp(roughnessFactor * (0.55 + 0.9 * jcTri(uTexR, jcP, jcTw).g), 0.04, 1.0);" : ""}`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>

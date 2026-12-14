@@ -174,3 +174,5 @@
   border: 1px solid rgba(250, 244, 234, 0.16); border-radius: 8px; padding: 7px 9px;
 }
 .fpsBig { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+
+.cardThen { margin: 6px 0 0; font: italic 400 13px/1.4 "Iowan Old Style", Palatino, Georgia, serif; color: rgba(250, 244, 234, 0.82); border-left: 2px solid rgba(214, 170, 100, 0.7); padding-left: 8px; }

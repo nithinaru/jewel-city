@@ -30,7 +30,7 @@ function dist(s: Shape, x: number, z: number) {
   return inside ? -best : best;
 }
 
-type L = { name: string; eras: string[]; card?: { text: string; photo: string } };
+type L = { name: string; eras: string[]; card?: { text: string; photo: string; then_now?: string } };
 const LM = facts.landmarks as unknown as Record<string, L>;
 export const CARD_IDS = Object.keys(SHAPES).filter((id) => LM[id]?.card);
 export const cardFor = (id: string) => ({ name: LM[id].name, ...LM[id].card! });

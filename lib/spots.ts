@@ -13,8 +13,17 @@ export const SPOTS: Record<string, [number, number, number, number]> = {
   court_of_the_universe: [world.court.x, world.court.z, world.court.r * 0.45, Math.PI], // west side, facing the arch of the rising sun,
 };
 
+// hand-framed shots: the palace of fine arts from the south end of the lagoon, rotunda + its reflection,
+// colonnade sweeping off to the left, sun from the side (golden hour comes in from the wsw)
+const FRAMED: Record<string, { x: number; z: number; yaw: number }> = {
+  palace_of_fine_arts: { x: -528, z: -14, yaw: Math.atan2(-(-624.5 - -528), -(-131.9 - -14)) },
+};
+
 // walks round the landmark from the preferred side until there's open ground (whatever era is solid)
-export function findSpot(id: string) {
+export function findSpot(raw: string) {
+  const id = raw.replace(/-/g, "_"); // ?spot=palace-of-fine-arts works too
+  const f = FRAMED[id];
+  if (f && distance(f.x, f.z, 0, 4) >= 1.5) return f;
   const s = SPOTS[id];
   if (!s) return null;
   const [cx, cz, R, a0] = s;

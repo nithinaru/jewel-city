@@ -83,6 +83,7 @@ function Card() {
       <div className={styles.cardBody}>
         <h2 className={styles.cardName}>{c.name}</h2>
         <p className={styles.cardText}>{c.text}</p>
+        {c.then_now && <p className={styles.cardThen} data-testid="then-now">{c.then_now}</p>}
         {cr && <p className={styles.cardCredit} data-testid="photo-credit">Photo: {cr.caption} ({cr.book.split(" at ")[0]}, 1915 · {cr.via})</p>}
       </div>
     </aside>

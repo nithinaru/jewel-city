@@ -379,7 +379,9 @@
    "card": {
     "text": "The only building from the 1915 fair still standing on site, though it was fully rebuilt from 1964 to 1974.",
     "source": "wiki_pofa",
-    "photo": "archive/palace-of-fine-arts.jpg"
+    "photo": "archive/palace-of-fine-arts.jpg",
+    "then_now": "1915: lath and plaster \"staff\", built to last one season. Now: the same design recast in concrete, 1964-74.",
+    "then_now_source": "wiki_pofa"
    },
    "facts": {
     "architect": {
@@ -565,6 +567,127 @@
      "claims": [],
      "sources_agree": true,
      "note": "Overture Maps building height for the rotunda (feature \"Palace of Fine Arts\"), see marina_2026.geojson."
+    },
+    "flower_boxes": {
+     "value": "planter boxes on top of the colonnade columns, a woman at each corner looking into the box",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "Ulric H. Ellerhusen has done the flower boxes, with women at the corners. ... The women are looking into the flower-laden boxes."
+      },
+      {
+       "source": "neuhaus",
+       "quote": "Figures on the flower boxes - Ulric H. Ellerhusen"
+      }
+     ],
+     "sources_agree": true
+    },
+    "rotunda_panels": {
+     "value": "Bruno Louis Zimm's relief panels above the rotunda entablature (\"The Unattainable in Art\", Apollo, Pegasus)",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "They are by Bruno Zimm of New York. They represent the Arts and a long procession of devotees."
+      },
+      {
+       "source": "official_guide",
+       "quote": "Bruno Louis Zimm, whose panels above the entablature tell how man is lured through love of art to strive for greater achievement"
+      }
+     ],
+     "sources_agree": true
+    },
+    "rotunda_figures": {
+     "value": "Ellerhusen's figures in the attic of the rotunda; Herbert Adams' \"Priestess of Culture\" on top of columns",
+     "unit": null,
+     "claims": [
+      {
+       "source": "neuhaus",
+       "quote": "Figures in the attic of the rotunda - Ulric H. Ellerhusen"
+      },
+      {
+       "source": "official_guide",
+       "quote": "Herbert Adams, whose gracious, beautiful \"Priestess of Culture\" is placed on top of columns"
+      }
+     ],
+     "sources_agree": true
+    },
+    "dome_murals": {
+     "value": "eight insets under the dome with Robert Reid murals: four on the birth of Art, four \"Golds of California\" (wheat, metal, citrus, poppies)",
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "Alternating with these are \"The Four Golds of California,\" in each a single exquisite figure typifies one of the golds - wheat, metal, citrus fruit, and poppies."
+      },
+      {
+       "source": "wiki_pofa",
+       "quote": "The underside of the Palace rotunda's dome features eight large insets, which originally contained murals by Robert Reid."
+      }
+     ],
+     "sources_agree": true
+    },
+    "lagoon_planting": {
+     "value": "Monterey cypresses by the columns, weeping willows, periwinkles and iris on the banks",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "Near the columns are Monterey cypresses. ... Ten thousand periwinkles are on the banks. Five thousand Spanish iris. ... The weeping willows."
+      }
+     ],
+     "sources_agree": true
+    },
+    "original_material": {
+     "value": "wood frame covered with staff (plaster and burlap fiber), meant to stand only for the fair",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_pofa",
+       "quote": "framed in wood and then covered with staff, a mixture of plaster and burlap-type fiber"
+      }
+     ],
+     "sources_agree": true
+    },
+    "rebuilt": {
+     "value": "demolished 1964 (only the exhibit hall's steel left) and recast in poured concrete through 1974; sculpture remade, Reid murals and two end pylons left out",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_pofa",
+       "quote": "In 1964, the original Palace was completely demolished, with only the steel structure of the exhibit hall left standing. The buildings were then reconstructed until 1974 in permanent, lightweight, poured-in-place concrete"
+      },
+      {
+       "source": "wiki_pofa",
+       "quote": "The only changes were the absence of the murals in the dome, two end pylons of the colonnade, and the original ornamentation of the exhibit hall."
+      }
+     ],
+     "sources_agree": true
+    },
+    "retrofit": {
+     "value": "lagoon, walkways and seismic retrofit finished in early 2009",
+     "unit": null,
+     "claims": [
+      {
+       "source": "wiki_pofa",
+       "quote": "Early 2009 marked the completion of a renovation of the lagoons and walkways and a seismic retrofit."
+      }
+     ],
+     "sources_agree": true
+    },
+    "rotunda_height_today": {
+     "value": 162,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "wiki_pofa",
+       "quote": "a 162-foot-high (49-meter) open rotunda",
+       "value": 162
+      }
+     ],
+     "sources_agree": true,
+     "note": "todd2 gives the 1915 dome 160 1/2 ft exterior height; within 1%, we model 49 m"
     }
    }
   },
@@ -1727,6 +1850,14 @@
   "landmarks.court_of_the_universe.facts.glass_columns: 35 ft is the lamp column (Blue Book); Todd says the figures stood 85 ft above the fountains. Different things measured.",
   "landmarks.palaces.facts.court_of_ages: Court of Ages tower (Mullgardt's Tower of Ages, Court of Abundance): 200 ft (James) vs 219 ft (Todd).",
   "landmarks.scintillator.facts.candlepower: 2.6 billion (Hammond) vs 3.6 billion (Official Guide).",
-  "site.south_gardens_size: 900 x 500 (Official Guide) vs 1300 x 500 (Todd)."
+  "site.south_gardens_size: 900 x 500 (Official Guide) vs 1300 x 500 (Todd).",
+  {
+   "what": "Palace of Fine Arts rotunda height",
+   "claims": [
+    "todd2: 160.5 ft (1915 dome)",
+    "wiki_pofa: 162 ft (today)"
+   ],
+   "we_use": "49 m, the rebuilt height; the two differ by 1%"
+  }
  ]
 }

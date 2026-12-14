@@ -4,7 +4,7 @@ import { tagEra } from "@/lib/era";
 import { registerSolid } from "@/lib/solid";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
-import { column, drum, keystone, lantern, pilasterColumn, ribbedDome, urn } from "@/lib/kit";
+import { drum, keystone, lantern, pilasterColumn, ribbedDome, urn } from "@/lib/kit";
 import { MAT } from "@/lib/materials";
 import { cypress, leafMaterial } from "@/lib/trees";
 
@@ -188,74 +188,6 @@ function courtArches(b: Builder, M: ReturnType<typeof mats>) {
   }
 }
 
-function fineArts(b: Builder, M: ReturnType<typeof mats>) {
-  // rotunda at the anchor point (still standing today), gallery from the traced arc
-  const ring = world.fineArts.ring as [number, number][];
-  const s = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const g = new THREE.ExtrudeGeometry(s, { depth: 17, bevelEnabled: false });
-  g.rotateX(-Math.PI / 2);
-  b.add(M.pink, g);
-  const ax = ring.reduce((a, p) => a + p[0], 0) / ring.length, az = ring.reduce((a, p) => a + p[1], 0) / ring.length;
-  const R = world.fineArts.rotundaD / 2, H = world.fineArts.rotundaH;
-  void ax; void az;
-  const [rx, rz] = world.fineArts.rotunda; // the anchor point: the rotunda still stands there
-  // the rotunda: an open octagon. clusters of corinthian columns at the corners carry the entablature,
-  // a paneled attic sits on that, and the ochre dome on top (maybeck's design, rebuilt in concrete 1964-67)
-  b.cyl(M.trim, rx, 0, rz, R + 1, R + 1.5, 2, 8);
-  const COL_H = 19, ENT = 2 + COL_H;
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-    const cx = rx + Math.cos(a) * (R - 3.2), cz = rz + Math.sin(a) * (R - 3.2);
-    for (const [du, dr] of [[-1.6, 0], [1.6, 0], [0, -1.8]]) {
-      const tx = -Math.sin(a), tz = Math.cos(a);
-      column(b, M.stone, M.trim, cx + tx * du + Math.cos(a) * dr, 2, cz + tz * du + Math.sin(a) * dr, 0.85, COL_H, 12);
-    }
-  }
-  b.cyl(M.trim, rx, ENT, rz, R - 0.8, R - 0.8, 2.2, 8);
-  b.cyl(M.trim, rx, ENT + 2.2, rz, R + 0.2, R - 0.6, 1.1, 8);
-  const ATTIC = ENT + 3.3;
-  b.cyl(M.stone, rx, ATTIC, rz, R - 2.2, R - 2.0, 7, 8);
-  for (let k = 0; k < 8; k++) {
-    // a sunk relief panel on each face of the attic
-    const a = (k / 8) * Math.PI * 2;
-    const d = (R - 2.1) * Math.cos(Math.PI / 8);
-    b.add(M.recess, new THREE.BoxGeometry(11, 4.2, 0.3), rx + Math.cos(a) * (d - 0.05), ATTIC + 1.4, rz + Math.sin(a) * (d - 0.05), Math.PI / 2 - a);
-    b.add(MAT.statue(), new THREE.BoxGeometry(9.5, 3.4, 0.6), rx + Math.cos(a) * (d + 0.05), ATTIC + 1.8, rz + Math.sin(a) * (d + 0.05), Math.PI / 2 - a);
-  }
-  b.cyl(M.trim, rx, ATTIC + 7, rz, R - 1.4, R - 2.2, 1.0, 8);
-  ribbedDome(b, M.burnt, M.trim, rx, ATTIC + 8, rz, R - 3.4, H - ATTIC - 8, 8, 32);
-  b.cyl(M.trim, rx, H - 0.6, rz, 1.6, 2.4, 1.2, 12);
-
-  // the colonnade: two rows of columns on a curve in front of the gallery, a long entablature on top, and
-  // the "weeping women" planter boxes every fourth bay. follows the gallery's inner (lagoon-side) face
-  const inner = [[-605.2, 5.9], [-602.8, -3.7], [-643, -56.9], [-646.2, -103.2], [-639.6, -137], [-621.3, -173.6], [-568.7, -225.9], [-566.4, -235]];
-  const curve = new THREE.CatmullRomCurve3(inner.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
-  const L = curve.getLength(), n = Math.floor(L / 6.4);
-  const [lx, lz] = [-544, -114]; // the lagoon side
-  for (const off of [14, 21]) {
-    const pts: THREE.Vector3[] = [];
-    for (let i = 0; i <= n; i++) {
-      const p = curve.getPointAt(i / n), tg = curve.getTangentAt(i / n);
-      let nx = -tg.z, nz = tg.x;
-      if (nx * (lx - p.x) + nz * (lz - p.z) < 0) { nx = -nx; nz = -nz; }
-      pts.push(new THREE.Vector3(p.x + nx * off, 0, p.z + nz * off));
-    }
-    const CH = 14.5;
-    pts.forEach((p, i) => {
-      if (Math.hypot(p.x - rx, p.z - rz) < R + 4) return;
-      b.box(M.trim, p.x, 0, p.z, 2.6, 1.4, 2.6);
-      column(b, M.stone, M.trim, p.x, 1.4, p.z, 0.7, CH, 10);
-      const q = pts[i + 1];
-      if (q && Math.hypot(q.x - rx, q.z - rz) >= R + 4) {
-        const len = Math.hypot(q.x - p.x, q.z - p.z), ry = Math.atan2(-(q.z - p.z), q.x - p.x);
-        b.add(M.trim, new THREE.BoxGeometry(len + 0.4, 1.9, 1.9), (p.x + q.x) / 2, 1.4 + CH + 0.95, (p.z + q.z) / 2, ry);
-        b.add(M.trim, new THREE.BoxGeometry(len + 0.4, 0.6, 2.5), (p.x + q.x) / 2, 1.4 + CH + 1.9 + 0.3, (p.z + q.z) / 2, ry);
-      }
-      if (off === 21 && i % 4 === 2) b.box(M.stone, p.x, 1.4 + CH + 2.5, p.z, 3.4, 3.8, 3.4); // planter box
-    });
-  }
-}
-
 export function buildPalaces() {
   const b = new Builder();
   const M = mats();
@@ -266,18 +198,10 @@ export function buildPalaces() {
   return b;
 }
 
-// the palace of fine arts is the one building that's still there in 2026, so it never morphs
-// built once, shared by the renderer and the collision grid
-let fineArtsGroup: THREE.Group | null = null, palacesGroup: THREE.Group | null = null;
-export const getFineArts = () => (fineArtsGroup ??= (() => { const b = new Builder(); fineArts(b, mats()); return b.group(); })());
+// built once, shared by the renderer and the collision grid (the palace of fine arts is in FineArts.tsx)
+let palacesGroup: THREE.Group | null = null;
 export const getPalaces = () => (palacesGroup ??= tagEra(buildPalaces().group(), "1915") as THREE.Group);
-registerSolid("both", getFineArts);
 registerSolid("1915", getPalaces);
-
-export function FineArts() {
-  const group = useMemo(() => getFineArts(), []);
-  return <primitive object={group} />;
-}
 
 export default function Palaces() {
   const group = useMemo(() => getPalaces(), []);
