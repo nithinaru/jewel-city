@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { NOISE_GLSL, U } from "./materials";
+import { NOISE_GLSL, U, swayGLSL } from "./materials";
 
 // shared tree shapes. vertex colored, soft "fluffy" normals so crowns light like foliage, not faceted rocks
 
@@ -113,8 +113,8 @@ export function leafMaterial(kind: "leaf" | "bark" = "leaf") {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vLP;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLP = position;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vLP; uniform float uTime;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLP = position;\n" + (kind === "leaf" ? swayGLSL(0.012) : ""));
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>\nvarying vec3 vLP;\n${NOISE_GLSL}`)
       .replace("#include <color_fragment>", `#include <color_fragment>

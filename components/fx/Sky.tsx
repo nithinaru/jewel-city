@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
-import { NOISE_GLSL } from "@/lib/materials";
+import { NOISE_GLSL, U } from "@/lib/materials";
 
 // sky dome: horizon -> zenith gradient, a warm glow around the sun and a haze band that matches the fog,
 // so far geometry melts into it. no stars, ever.
@@ -14,6 +14,7 @@ export const skyUniforms = {
   uFog: { value: new THREE.Color() },
   uSunI: { value: 1 },
   uGain: { value: 1 },
+  uDrift: U.uTime, // clouds drift on the world clock (film-safe: it runs on the film clock there)
 };
 
 const vert = /* glsl */ `
@@ -25,7 +26,7 @@ const vert = /* glsl */ `
   }
 `;
 const frag = /* glsl */ `
-  uniform vec3 uSunDir; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uGlow; uniform vec3 uFog; uniform float uSunI; uniform float uGain;
+  uniform vec3 uSunDir; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uGlow; uniform vec3 uFog; uniform float uSunI; uniform float uGain; uniform float uDrift;
   varying vec3 vDir;
   ${NOISE_GLSL}
   void main(){
@@ -42,8 +43,8 @@ const frag = /* glsl */ `
     col += uGlow * smoothstep(0.99955, 0.99975, mu) * 22.0 * uSunI;
     // thin high cloud: stretched fbm on a dome, lit warm on the sun side, gone near the zenith
     if (h > 0.0) {
-      vec2 cuv = d.xz / (h + 0.12) * 0.62;
-      float c = jcFbm(vec3(cuv.x * 0.9, cuv.y * 2.6, 3.7));
+      vec2 cuv = d.xz / (h + 0.12) * 0.62 + vec2(uDrift * 0.0035, uDrift * 0.0012); // slow drift off the ocean
+      float c = jcFbm(vec3(cuv.x * 0.9, cuv.y * 2.6, 3.7 + uDrift * 0.0015)); // and slowly change shape
       c = smoothstep(0.46, 0.74, c) * smoothstep(0.0, 0.08, h) * (1.0 - smoothstep(0.35, 0.7, h));
       vec3 cloudCol = mix(uHorizon * 1.08, uGlow * 1.3, pow(mu, 3.0)) + uZenith * 0.15;
       col = mix(col, cloudCol, c * 0.62);

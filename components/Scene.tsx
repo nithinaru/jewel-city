@@ -17,6 +17,7 @@ import Novagems, { gemUniforms } from "./world/Novagems";
 import Palaces, { windowGlow } from "./world/Palaces";
 import FineArts from "./world/FineArts";
 import Expo from "./world/Expo";
+import Life from "./world/Life";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
@@ -187,7 +188,7 @@ function EnvMaps({ envTime }: { envTime: TimeKey }) {
   useEffect(() => loadTextures(gl), [gl]);
   const maps = useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
-    const u = { uSunDir: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uSunI: { value: 1 }, uGain: { value: 1 } };
+    const u = { uSunDir: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uSunI: { value: 1 }, uGain: { value: 1 }, uDrift: { value: 0 } };
     const sky = skyScene(u);
     const out = {} as Record<TimeKey, THREE.Texture>;
     for (const t of ["golden", "blue", "night"] as TimeKey[]) {
@@ -374,6 +375,7 @@ export default function Scene() {
       <Palaces />
       <FineArts />
       <Expo />
+      <Life />
       <Marina />
       <Bridge />
       <Tower />

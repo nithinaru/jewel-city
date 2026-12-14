@@ -10,6 +10,23 @@ export const U = {
   uRecessColor: { value: new THREE.Color("#ffc2a0") },
 };
 
+// wind: foliage leans and shivers, more the higher up it is. phase from where it stands, so a row of
+// trees doesn't move in lockstep. merged geometry is already in world space; instances use their matrix
+export const swayGLSL = (amt: number) => /* glsl */ `
+  {
+    vec2 jcSp = position.xz;
+    #ifdef USE_INSTANCING
+      jcSp = instanceMatrix[3].xz;
+    #endif
+    float jcH = max(transformed.y - 1.5, 0.0);
+    float jcPh = jcSp.x * 0.13 + jcSp.y * 0.09;
+    float jcGust = 0.65 + 0.35 * sin(uTime * 0.31 + jcSp.x * 0.004);
+    float jcK = ${amt.toFixed(3)} * jcH * jcGust;
+    transformed.x += (sin(uTime * 1.1 + jcPh) * 0.7 + sin(uTime * 2.7 + jcPh * 1.7) * 0.18) * jcK;
+    transformed.z += (sin(uTime * 0.83 + jcPh * 1.3) * 0.45) * jcK;
+  }
+`;
+
 export const NOISE_GLSL = /* glsl */ `
 float jcHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float jcNoise(vec3 x){
@@ -40,6 +57,7 @@ export type Finish = {
   // the palace of fine arts stands in both eras: in 2026 it fades (with the era wave) to this weathered color,
   // with rain streaks down the faces, grime in the low parts and moss at the foot. 1915 is fresh paint
   age?: string;
+  sway?: number; // wind: meters of lean per meter of height (foliage only)
 };
 
 const cache = new Map<string, THREE.MeshStandardMaterial>();
@@ -59,6 +77,9 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
     Object.assign(s.uniforms, U);
     if (f.age) Object.assign(s.uniforms, ERA);
     if (tex) Object.assign(s.uniforms, { uTexD: TEX[tex].diff, uTexN: TEX[tex].nor, uTexR: TEX[tex].rough });
+    if (f.sway) s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform float uTime;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + swayGLSL(f.sway));
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos; varying vec3 vWNorm;")
       .replace("#include <project_vertex>", `#include <project_vertex>
@@ -178,7 +199,7 @@ export const MAT = {
   statue: () => finish({ color: "#b8873f", roughness: 0.55, metalness: 0.2, grain: 0.1, grainScale: 2, flood: 1.2, tex: "plaster", texScale: 1.2, texAmt: 0.4 }),
   lamp: () => finish({ color: PAL.lampGreen, roughness: 0.5, metalness: 0.3, grain: 0.05 }),
   cypress: () => finish({ color: PAL.cypress, roughness: 0.95, grain: 0.25, grainScale: 1.8, contact: 0.1 }),
-  foliage: () => finish({ color: PAL.palm, roughness: 0.9, grain: 0.22, grainScale: 2.2, contact: 0.1, side: THREE.DoubleSide, flood: 1.0 }),
+  foliage: () => finish({ color: PAL.palm, roughness: 0.9, grain: 0.22, grainScale: 2.2, contact: 0.1, side: THREE.DoubleSide, flood: 1.0, sway: 0.022 }),
   trunk: () => finish({ color: PAL.trunk, roughness: 0.95, grain: 0.18, grainScale: 3, courses: 0.35, flood: 0.5 }),
   hill: () => finish({ color: "#6d6a52", roughness: 1, grain: 0.18, grainScale: 0.004, contact: 0 }),
 };

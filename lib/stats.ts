@@ -12,5 +12,6 @@ export const STATS = {
   fog: 0,
   lagoon: false,
   crowd: 0, // 1915 fairgoers placed (standing + seated + strolling)
+  life: { gulls: 0, pigeons: 0 }, // Life.tsx: birds placed
   props: 0, // benches, kiosks, carts, planters, beds, flagpoles
 };

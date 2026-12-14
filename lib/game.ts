@@ -104,7 +104,7 @@ if (typeof window !== "undefined") {
   get("border", () => ({ ...BORDER }));
   get("layers", () => ({ palaces: G.eraT, marina: 1 - G.eraT, bridge: 1 - G.eraT, fineArts: 1 }));
   get("model", () => STATS.model); get("pose", () => STATS.pose); get("lantern", () => STATS.lantern);
-  get("world", () => ({ tex: STATS.tex, houses: STATS.houses, boats: { ...STATS.boats }, lamps: STATS.lamps, cars: STATS.cars, fog: STATS.fog, lagoon: STATS.lagoon, crowd: STATS.crowd, props: STATS.props }));
+  get("world", () => ({ tex: STATS.tex, houses: STATS.houses, boats: { ...STATS.boats }, lamps: STATS.lamps, cars: STATS.cars, fog: STATS.fog, lagoon: STATS.lagoon, crowd: STATS.crowd, props: STATS.props, life: { ...STATS.life } }));
   get("perf", () => ({ ...PERF }));
   get("mode", () => G.mode); get("speed", () => G.speed); get("pitch", () => G.pitch);
   get("locked", () => typeof document !== "undefined" && !!document.pointerLockElement);

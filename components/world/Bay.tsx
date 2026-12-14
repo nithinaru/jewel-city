@@ -326,6 +326,12 @@ function tick(camera: THREE.Camera) {
   }
 }
 
+// the 1915 ferries' courses, for the steam plumes in Life.tsx (same deterministic math as tick above)
+export function ferryCourses() {
+  return getBay().boats.filter((b) => b.era === "1915" && b.heel === 0).map((b) => ({ x: b.x, z: b.z, dir: b.dir, speed: b.speed }));
+}
+export const BAY_BOX = BOX;
+
 export default function Bay() {
   const group = useMemo(() => getBay().group, []);
   useFrame(({ camera }) => tick(camera));
