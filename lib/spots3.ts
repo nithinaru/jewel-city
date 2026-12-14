@@ -14,9 +14,6 @@ type Shape = { kind: "rect"; x: number; z: number; hw: number; hd: number } | { 
 export const V3_SPOTS: Record<string, Shape> = {
   ford_line: { kind: "rect", x: tp.x, z: tp.z, hw: tp.w / 2 - 8, hd: tp.d / 2 - 8 }, // inside the hall
   fountain_of_energy: { kind: "circle", x: SPOT3.energy.x, z: SPOT3.energy.z, r: 17 },
-};
-// cards for things that are built in a later step get their spot when they exist
-export const LATER: Record<string, Shape> = {
-  column_of_progress: { kind: "circle", x: SPOT3.column.x, z: SPOT3.column.z, r: 8 },
-  liberty_bell: { kind: "rect", x: SPOT3.pennsylvania.x, z: SPOT3.pennsylvania.z, hw: 22, hd: 14 },
+  column_of_progress: { kind: "circle", x: SPOT3.column.x, z: SPOT3.column.z, r: 14 },
+  liberty_bell: { kind: "rect", x: SPOT3.pennsylvania.x, z: SPOT3.pennsylvania.z + 6, hw: 30, hd: 22 },
 };

@@ -311,10 +311,7 @@ function courtArches(b: Builder, M: ReturnType<typeof mats>) {
     b.vault(M.blue, x, vh - vw / 2, cz, vw / 2 - 0.1, wd - 2.4, Math.PI / 2);
     b.box(M.trim, x, H * 0.78, cz, wd + 1.5, 1.4, ln + 1.5);
     b.box(M.stone, x, H * 0.78 + 1.4, cz, wd - 1, H * 0.22 - 4, ln - 6);
-    // the nations of the east / west groups on top, as a massed silhouette
-    b.box(MAT.statue(), x, H - 2.6, cz, 6, 6, 12);
-    b.box(MAT.statue(), x, H - 2.6, cz - 9, 3, 4.5, 4);
-    b.box(MAT.statue(), x, H - 2.6, cz + 9, 3, 4.5, 4);
+    // the nations of the east / west groups on top are in Sculpture.tsx
   }
 }
 
