@@ -114,6 +114,9 @@ export const SHOTS: Record<string, ReelShot> = {
   // hook: the marina today, the fair rises around the palace of fine arts, then the 48 searchlights come on
   rise: { dur: 3.4, era: "2026", time: "night", fov: 50, look: { ambientIntensity: 0.65, exposure: 1.2 }, morph: { at: 0.25, len: 1.7 }, lights: { at: 2.0, len: 0.5, to: 1.0 },
     cam: [[0, [-880, 150, 130], [-250, 75, -250]], [3.4, [-850, 135, 70], [-200, 85, -280]]] },
+  // 8 s thread clip: today's marina holds, the fair rises, then holds on 1915
+  rise8: { dur: 8.3, era: "2026", time: "golden", fov: 50, morph: { at: 2.2, len: 3.0 },
+    cam: [[0, [-100, 46, 275], [0, 25, 0]], [8.3, [-52, 44, 238], [0, 27, 0]]] },
   end: { dur: 3.6, era: "2026", time: "golden", fov: 50, cam: [[0, [-521, 1.7, -12], [-624, 21, -132]], [3.6, [-526.5, 4.6, -22.5], [-624, 24, -132]]],
     who: { keys: [[0, [-523.6, 0, -16.5]], [3.6, [-527, 0, -21]]], pose: "walk", speed: 1.4 } },
 };
