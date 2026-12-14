@@ -9,7 +9,7 @@ import { MAT, U, finish } from "@/lib/materials";
 import { registerSolid } from "@/lib/solid";
 import { SPOT3 } from "@/lib/spots3";
 import world from "@/lib/world.json";
-import { instanced, man, woman, child, peopleMaterial, MEN, WOMEN, KIDS, type Inst } from "./Expo";
+import { instanced, merge, vc, man, woman, child, peopleMaterial, MEN, WOMEN, KIDS, type Inst } from "./Expo";
 
 // the fair's named sculpture and two of its events, from the guides (facts.json has the quotes):
 // the nations of the east and west on the court arches, the column of progress on the marina, the end of the
@@ -365,12 +365,37 @@ function build() {
       (rnd() < 0.5 ? women : standing).push({ ...it, color: new THREE.Color(pick(rnd() < 0.5 ? WOMEN : MEN)).getHex() });
     }
   }
+  // guides with their parties: the guide faces the group, arm up with a little flag; the party in a loose arc
+  const guides: Inst[] = [];
+  const [RX, RZ] = world.fineArts.rotunda;
+  for (const [gx, gz, face] of [[CX, CZ + 30, Math.PI], [CX - 40, CZ - 10, Math.PI / 2], [RX + 34, RZ + 6, -Math.PI / 2], [0, 36, Math.PI], [SPOT3.energy.x + 22, SPOT3.energy.z - 4, -Math.PI / 2], [-120, 28, Math.PI]] as [number, number, number][]) {
+    guides.push({ x: gx, z: gz, a: face + Math.PI, k: 0, color: new THREE.Color("#2b3550").getHex() });
+    const n = 8 + Math.floor(rnd() * 6);
+    for (let i = 0; i < n; i++) {
+      const a = face + (i / (n - 1) - 0.5) * 2.2, r = 2.6 + rnd() * 1.6;
+      const x = gx + Math.sin(a) * r, z = gz + Math.cos(a) * r, it = { x, z, a: Math.atan2(gx - x, gz - z), k: 0, color: 0 };
+      if (rnd() < 0.5) women.push({ ...it, color: new THREE.Color(pick(WOMEN)).getHex() });
+      else if (rnd() < 0.12) kids.push({ ...it, color: new THREE.Color(pick(KIDS)).getHex() });
+      else standing.push({ ...it, color: new THREE.Color(pick(MEN)).getHex() });
+    }
+  }
+  // photographers with box cameras on tripods, aimed up at the tower from the south gardens and the avenue
+  const shooters: Inst[] = [];
+  for (let i = 0; i < 9; i++) {
+    const a = -0.9 + (i / 8) * 1.8, r = 48 + rnd() * 30, x = Math.sin(a) * r, z = 22 + Math.cos(a) * r;
+    shooters.push({ x, z, a: Math.atan2(-x, -z), k: 0, color: new THREE.Color(pick(MEN)).getHex() });
+  }
   const group = new THREE.Group(), solid = new THREE.Group();
   const pmat = peopleMaterial(false);
   group.add(instanced(man(true, "#f3efe4"), pmat, seated, { tile: 200, far: 220 }));
   group.add(instanced(man(false, "#e3cf8c"), pmat, standing, { tile: 200, far: 260 }));
   group.add(instanced(woman(false, "#f2ede2"), pmat, women, { tile: 200, far: 260 }));
   group.add(instanced(child(), pmat, kids, { tile: 200, far: 200 }));
+  const guideGeo = merge([man(false, "#2b3550"), vc(seg([0.24, 1.3, 0.05], [0.32, 2.15, 0.12], 0.04, 0.035), "#2b3550"), vc(seg([0.32, 2.1, 0.12], [0.32, 2.55, 0.12], 0.012, 0.012, 4), "#3a2a1a"), vc(boxAt([0.5, 2.45, 0.12], 0.36, 0.22, 0.01), "#c23a2e")]);
+  group.add(instanced(guideGeo, pmat, guides, { tile: 300, far: 260 }));
+  const tripod = [seg([0, 0, 0.85], [0, 1.15, 0.6], 0.015, 0.012, 4), seg([0.2, 0, 0.45], [0, 1.15, 0.6], 0.015, 0.012, 4), seg([-0.2, 0, 0.45], [0, 1.15, 0.6], 0.015, 0.012, 4)].map((g) => vc(g, "#6b4a2a"));
+  tripod.push(vc(boxAt([0, 1.3, 0.6], 0.26, 0.26, 0.36), "#1c1814"), vc(boxAt([0, 1.35, 0.42], 0.42, 0.36, 0.04), "#111111")); // camera + focusing cloth
+  group.add(instanced(merge([man(false, "#3a332c"), ...tripod]), pmat, shooters, { tile: 300, far: 220 }));
   for (const m of b.meshes({ cast: true, receive: true })) { m.userData.noSolid = true; group.add(m); }
   for (const m of sb.meshes({ cast: true, receive: true })) solid.add(m);
   group.add(solid);
