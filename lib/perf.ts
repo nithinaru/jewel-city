@@ -44,3 +44,6 @@ export function qualityTick(dt: number, busy: boolean): number | null {
   PERF.tier = next < 0.85 ? 2 : next < 1.1 ? 1 : 0;
   return next;
 }
+
+// anything that adds static geometry after load asks for one more sun shadow redraw
+export const SHADOW_DIRTY = { v: false };

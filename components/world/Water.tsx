@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { eraUp } from "@/lib/era";
 import { G } from "@/lib/game";
-import { BACKDROP } from "@/lib/layers";
+import { BACKDROP, NO_MIRROR } from "@/lib/layers";
 import * as THREE from "three";
 import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
@@ -59,7 +59,7 @@ export function makePool(geo: THREE.BufferGeometry, ripple = 0.0058, size = 512)
   (r.material as THREE.ShaderMaterial).uniforms.uRipple.value = ripple;
   // the mirror skips the backdrop layer (far city, gems, boats...): nobody sees those in a garden pool
   const base = r.getReflectionCamera.bind(r);
-  r.getReflectionCamera = (cam: THREE.Camera) => { const c = base(cam); c.layers.disable(BACKDROP); return c; };
+  r.getReflectionCamera = (cam: THREE.Camera) => { const c = base(cam); c.layers.disable(BACKDROP); c.layers.disable(NO_MIRROR); return c; };
   return r;
 }
 

@@ -6,8 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { LOOKS, lerpLook, sunDirection, type Look, type TimeKey, SUN } from "@/lib/look";
 import { U } from "@/lib/materials";
-import { initQuality, perfFrame, Q, qualityTick } from "@/lib/perf";
-import { BACKDROP } from "@/lib/layers";
+import { initQuality, perfFrame, Q, qualityTick, SHADOW_DIRTY } from "@/lib/perf";
+import { BACKDROP, NO_MIRROR } from "@/lib/layers";
 import { cullTick } from "@/lib/chunks";
 import { loadTextures } from "@/lib/textures";
 import Sky, { skyScene, skyUniforms } from "./fx/Sky";
@@ -16,6 +16,7 @@ import Tower from "./world/Tower";
 import Novagems, { gemUniforms } from "./world/Novagems";
 import Palaces, { windowGlow } from "./world/Palaces";
 import FineArts from "./world/FineArts";
+import Expo from "./world/Expo";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
@@ -224,7 +225,7 @@ function Lighting() {
     c.updateProjectionMatrix();
     l.shadow.bias = -0.0003; l.shadow.normalBias = 0.5; l.shadow.radius = 4;
     // the shadow map draws layer 0 only (bit 30 is just there so three uses these layers, not the camera's)
-    c.layers.set(0); c.layers.enable(30);
+    c.layers.set(0); c.layers.enable(NO_MIRROR); c.layers.enable(30);
   }, [center, scene]);
   useFrame(() => {
     const l = sun.current!, h = hemi.current!;
@@ -250,7 +251,7 @@ function Lighting() {
     const key = `${focus.x.toFixed(1)},${focus.z.toFixed(1)},${dir.x.toFixed(3)},${dir.y.toFixed(3)},${dir.z.toFixed(3)}`;
     // also keep redrawing through the first couple of seconds while the world streams in
     const morphing = MORPH.p < 1 || MORPH.warm < 6 || ++SHADOW.boot < 150;
-    if (lit && (key !== SHADOW.key || (morphing && SHADOW.frame++ % 3 === 0))) { l.shadow.needsUpdate = true; SHADOW.key = key; }
+    if (lit && (key !== SHADOW.key || SHADOW_DIRTY.v || (morphing && SHADOW.frame++ % 3 === 0))) { l.shadow.needsUpdate = true; SHADOW.key = key; SHADOW_DIRTY.v = false; }
     h.color.set(CUR.ambient); h.groundColor.set(nightness(CUR) > 0.5 ? "#5a4130" : "#6b5a3e"); h.intensity = CUR.ambientIntensity;
     for (const p of lamps.current) if (p) p.intensity = CUR.lamps * 260 * G.eraT; // the 1915 garden lamps
   }, -1);
@@ -321,7 +322,7 @@ function Ticker() {
   const frames = useRef(0);
   const camera = useThree((s) => s.camera);
   const setDpr = useThree((s) => s.setDpr);
-  useEffect(() => { camera.layers.enable(BACKDROP); }, [camera]);
+  useEffect(() => { camera.layers.enable(BACKDROP); camera.layers.enable(NO_MIRROR); }, [camera]);
   useFrame((state, dt) => {
     // the composer renders several passes per frame, so count by hand: read last frame's totals, then reset
     state.gl.info.autoReset = false;
@@ -372,6 +373,7 @@ export default function Scene() {
       <Gardens />
       <Palaces />
       <FineArts />
+      <Expo />
       <Marina />
       <Bridge />
       <Tower />

@@ -113,6 +113,22 @@
    "url": "https://overturemaps.org",
    "license": "ODbL / CDLA Permissive 2.0 (per theme); includes OpenStreetMap data",
    "pages": "n/a"
+  },
+  "csl_fadgl": {
+   "title": "Fadgl Auto Train, Panama-Pacific International Exposition, 1915 (photo)",
+   "author": "California State Library",
+   "year": 1915,
+   "url": "https://calisphere.org/item/4b2418505ca80b0fb2eff81c9f4d5ec6",
+   "license": "see record",
+   "pages": "photo record"
+  },
+  "osfh_fadgl": {
+   "title": "Fadgl Auto Train passes the Palace of Machinery (wnp14.0382)",
+   "author": "OpenSFHistory / Western Neighborhoods Project",
+   "year": 1915,
+   "url": "https://opensfhistory.org/Display/wnp14.0382.jpg",
+   "license": "see record",
+   "pages": "photo record"
   }
  },
  "landmarks": {
@@ -1125,6 +1141,32 @@
       }
      ],
      "sources_agree": true
+    },
+    "jeweled_star_figures": {
+     "value": 90,
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "you will see ninety times repeated against the sky, A. Stirling Calder's very decorative \"Jeweled Star.\""
+      }
+     ],
+     "sources_agree": true
+    },
+    "sun_fountains": {
+     "value": "Fountain of the Rising Sun (a youth, wings spread) and of the Setting Sun (a woman, wings folding), by A. A. Weinman, reliefs on the dies",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "The nearest star to us, our sun (\"The Rising Sun,\" by A. A. Weinmann of New York) ... The sun at setting is represented by a beautiful woman ... (knees bent, head drooping, arms falling, wings folding)"
+      },
+      {
+       "source": "james",
+       "quote": "Go close to the die of the fountain of the Rising Sun and look at the reliefs. The subject is Day Triumphant."
+      }
+     ],
+     "sources_agree": true
     }
    }
   },
@@ -1326,6 +1368,36 @@
        "quote": "which you may recall, was just the height of the Column of Progress on the Esplanade",
        "value": 185,
        "page": "p. 309 or 310"
+      }
+     ],
+     "sources_agree": true
+    },
+    "street_furniture_colors": {
+     "value": {
+      "flagpoles": "Spanish red",
+      "lighting_standards": "green, ochre or eucalyptus blue",
+      "banners": "ochre and cadmium"
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "Flag-poles are colored Spanish red. Lighting standards are green, ochre, or eucalyptus blue. Banners are ochre and cadmium."
+      }
+     ],
+     "sources_agree": true
+    },
+    "fadgl_auto_train": {
+     "value": "a small tractor pulling open tour trailers, a shuttle around the grounds",
+     "unit": null,
+     "claims": [
+      {
+       "source": "csl_fadgl",
+       "quote": "Fadgl Auto Train ... shuttle service at the Panama-Pacific International Exposition in San Francisco, 1915"
+      },
+      {
+       "source": "osfh_fadgl",
+       "quote": "Fadgl Auto Train passes the Palace of Machinery"
       }
      ],
      "sources_agree": true

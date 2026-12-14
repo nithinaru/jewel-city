@@ -11,4 +11,6 @@ export const STATS = {
   cars: 0,
   fog: 0,
   lagoon: false,
+  crowd: 0, // 1915 fairgoers placed (standing + seated + strolling)
+  props: 0, // benches, kiosks, carts, planters, beds, flagpoles
 };

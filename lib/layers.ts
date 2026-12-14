@@ -7,3 +7,10 @@ export function backdrop<T extends THREE.Object3D>(root: T): T {
   root.traverse((o) => { o.layers.set(BACKDROP); });
   return root;
 }
+
+// layer 2 = drawn by the camera and the sun's shadows, but not by the pool mirrors (crowds, small props)
+export const NO_MIRROR = 2;
+export function mirrorSkip<T extends THREE.Object3D>(root: T): T {
+  root.traverse((o) => { o.layers.set(NO_MIRROR); });
+  return root;
+}
