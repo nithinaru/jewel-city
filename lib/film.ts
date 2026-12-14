@@ -73,7 +73,7 @@ export function filmTime(t: number): { time: TimeKey; from: TimeKey; k: number; 
 
 // where the fairgoer is: walking ahead of the camera, then gliding up the same line a little in front of it,
 // then peeling off into a dive under the frame (gone by 13.5 s). null = not in the shot
-const AHEAD = 0.28;
+const AHEAD = 0.16;
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
 export function filmCharacter(t: number) {
   if (t > PEEL + 2.5) return null;
