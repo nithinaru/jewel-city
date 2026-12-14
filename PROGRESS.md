@@ -14,6 +14,15 @@ Order from Nithin's inbox: B ambient life, A.1 interiors, A.2 sculpture, A.4-A.6
 - **A.6, cards**: Ford line, Liberty Bell, Column of Progress, Fountain of Energy, each with a cited fact. The Zone card (text + Aeroscope photo in facts.json) has no spot yet because the Zone isn't built.
 - **A.3, the Zone: not shipped.** A first pass is written: gate, facades with concession signs, the Aeroscope arm, the scenic railway, the Grand Canyon pueblo, the Canal building and Toyland. But the Zone ran 3,000 ft east of Fillmore, which is past our ground and walk border (x ~606). Out there it floats on bare haze and reads dark at night. Doing it right means extending the 1915 ground, the 2026 city and the border east. Held back to keep launch day stable. No source found for a Ferris wheel, so it isn't in the draft.
 
+Launch-day fixes (Nithin's notes):
+- **Flying pose**: laid out flat like a wingsuit flyer. Arms swept back like wings, chest and head up, legs together with soft knees, toes pointed, a little wind flutter. Nose up on a climb, down in a dive.
+- **Jumping**: knees tuck on the way up, legs reach for the ground on the way down, and a quick knee bend soaks up the landing.
+- **Stuck cards** (the "1915 cards in 2026" bug): the card's slide-in animation held it at full opacity, so it never faded or unmounted. Fixed in CSS plus a 450 ms unmount fallback. Cards also check the current era.
+- **Help vs card**: [H] hides the card and brings help in after it. Closing help brings the card back. The spawn hint steps aside when a card arrives.
+- **Map**: click anywhere to teleport to the nearest clear ground. Pins without a framed spot (column, bell) now travel too.
+- **Buttons**: the bottom-right buttons are a vertical stack.
+- **2026**: 102 green SF street blades from Overture road names (`scripts/street-names.mjs`, `lib/streetnames.json`). New Wikipedia-cited cards for the Marina District, Marina Green and Marina Boulevard. The Wave Organ and Golden Gate Yacht Club were dropped: they're on the harbor jetty, which isn't walkable here.
+
 Honest notes:
 - The Ford line runs faster than real life. Macomber says "one every ten minutes", the Blue Book says "one each hour"; both are logged in facts.json as a disagreement.
 - Gallery numbers and artists are from the guides, but the room layout inside the curve is ours.
