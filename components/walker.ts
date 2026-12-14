@@ -13,7 +13,7 @@ function makeCharacter() {
   const m = (color: string, rough = 0.85) => new THREE.MeshStandardMaterial({ color, roughness: rough });
   const coat = m("#4b3a2c"), trousers = m("#2d2925"), skin = m("#d9a98a", 0.7), straw = m("#d8bd84", 0.9), band = m("#1d1b1a"), shirt = m("#efe8dc"), shoe = m("#1a1512", 0.5);
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
-    const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.castShadow = true; parent.add(mesh); return mesh;
+    const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.castShadow = false; parent.add(mesh); return mesh;
   };
   // legs pivot at the hip so they can swing
   const legs: THREE.Group[] = [];

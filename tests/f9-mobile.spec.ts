@@ -27,7 +27,7 @@ test("phones: on-screen joystick walks, drag looks, fly button, frame rate holds
   const vp = page.viewportSize()!;
   const y0 = b.yaw;
   const cdp = await page.context().newCDPSession(page);
-  const touch = (type: string, x: number, y: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
   await touch("touchStart", vp.width * 0.6, vp.height * 0.35);
   for (let i = 1; i <= 8; i++) { await touch("touchMove", vp.width * (0.6 + 0.04 * i), vp.height * 0.35); await page.waitForTimeout(16); }
   await touch("touchEnd", 0, 0);

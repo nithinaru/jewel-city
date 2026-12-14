@@ -1,5 +1,7 @@
 "use client";
 import { useMemo } from "react";
+import { backdrop } from "@/lib/layers";
+import { chunked } from "@/lib/chunks";
 import * as THREE from "three";
 import { finish, NOISE_GLSL, U } from "@/lib/materials";
 import { tagEra } from "@/lib/era";
@@ -146,31 +148,16 @@ function houses(list: Lot[], walls: THREE.Material, roofs: THREE.Material) {
   gable.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
   gable.setIndex([0, 2, 1, 3, 4, 5, 0, 3, 5, 0, 5, 2, 1, 2, 5, 1, 5, 4]);
   const gableFlat = gable.toNonIndexed(); gableFlat.computeVertexNormals();
-  const wm = new THREE.InstancedMesh(body, walls, list.length);
   const pitched = list.filter((l) => !l.flat);
-  const rm = new THREE.InstancedMesh(gableFlat, roofs, Math.max(1, pitched.length));
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), T = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-  let ri = 0;
-  list.forEach((l, i) => {
-    const sink = 7; // goes into the slope so nothing floats on the downhill side
-    Q.setFromAxisAngle(up, l.ry);
-    M.compose(T.set(l.x, l.y - sink, l.z), Q, S.set(l.w - 0.3, l.h + sink, l.d)); wm.setMatrixAt(i, M);
-    wm.setColorAt(i, col.setHex(l.c));
-    if (!l.flat) {
-      M.compose(T.set(l.x, l.y + l.h, l.z), Q, S.set(l.w + 0.2, 2.6 + (l.w % 1) * 1.2, l.d + 0.4)); rm.setMatrixAt(ri, M);
-      rm.setColorAt(ri, col.setHex([0x6a4a3c, 0x55504a, 0x7a5a48, 0x4c4f55][ri % 4]));
-      ri++;
-    }
-  });
-  rm.count = ri;
-  for (const m of [wm, rm]) { m.computeBoundingSphere(); m.castShadow = false; m.receiveShadow = false; m.userData.noSolid = true; grp.add(m); }
-  if (!ri) grp.remove(rm);
+  const sink = 7; // goes into the slope so nothing floats on the downhill side
+  grp.add(chunked(body, walls, list.map((l) => ({ x: l.x, y: l.y - sink, z: l.z, a: l.ry, s: [l.w - 0.3, l.h + sink, l.d] as [number, number, number], color: l.c })), 400, Infinity, { receive: false }));
+  if (pitched.length) grp.add(chunked(gableFlat, roofs, pitched.map((l, i) => ({ x: l.x, y: l.y + l.h, z: l.z, a: l.ry, s: [l.w + 0.2, 2.6 + (l.w % 1) * 1.2, l.d + 0.4] as [number, number, number], color: [0x6a4a3c, 0x55504a, 0x7a5a48, 0x4c4f55][i % 4] })), 400, Infinity, { receive: false }));
   return grp;
 }
 
 // presidio forest: monterey cypress + eucalyptus as dark instanced blobs on the hillside
 function forest() {
-  const geo = new THREE.IcosahedronGeometry(1, 1);
+  const geo = new THREE.IcosahedronGeometry(1, 0);
   const mat = finish({ color: "#2f3d26", roughness: 1, grain: 0.3, grainScale: 0.2, contact: 0 });
   const N = 2600, m = new THREE.InstancedMesh(geo, mat, N);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), T = new THREE.Vector3(), col = new THREE.Color();
@@ -257,7 +244,7 @@ export function getHeights() {
   g.add(tagEra(houses(now, walls, roofs), "2026"));
   g.add(forest());
   g.add(skyline());
-  return (heightsGroup = g);
+  return (heightsGroup = backdrop(g));
 }
 
 export default function Heights() {

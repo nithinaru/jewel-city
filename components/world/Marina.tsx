@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import * as THREE from "three";
+import { chunked } from "@/lib/chunks";
 import marina from "@/lib/marina.json";
 import { patchMorph, tagEra } from "@/lib/era";
 import { registerSolid } from "@/lib/solid";
@@ -224,20 +225,14 @@ function material() {
 
 // sidewalk trees: three crowns so blocks don't repeat
 function streetTrees() {
-  const o = { detail: 1, lobes: 6 }; // ~2,300 of these: keep them light
+  const o = { detail: 1, lobes: 4 }; // ~2,300 of these: keep them light
   const kinds = [leafyTree({ h: 7.5, r: 2.5, green: "#6b8b45", seed: 5, ...o }), leafyTree({ h: 6.5, r: 2.2, green: "#5b7e3e", seed: 23, ...o }), leafyTree({ h: 8.5, r: 2.8, green: "#7a9550", seed: 41, ...o })];
-  const g = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const g = new THREE.Group();
   kinds.forEach(({ crown, trunk }, v) => {
     const list = D.t.filter((_, i) => i % 3 === v);
-    for (const [geo, mat] of [[trunk, leafMaterial("bark")], [crown, leafMaterial()]] as const) {
-      const im = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach(([x, z, s], i) => {
-        e.set(Math.sin(i * 1.3) * 0.04, i * 2.39, Math.cos(i * 0.7) * 0.04);
-        im.setMatrixAt(i, m.compose(V(x, 0, z), q.setFromEuler(e), V(s, s * (0.9 + (i % 5) * 0.05), s)));
-      });
-      im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere();
-      g.add(im);
-    }
+    // tiled so the frustum culls them, and dropped past 600 m (lost in the haze by then)
+    const items = list.map(([x, z, s], i) => ({ x, z, a: i * 2.39, s: [s, s * (0.9 + (i % 5) * 0.05), s] as [number, number, number] }));
+    for (const [geo, mat] of [[trunk, leafMaterial("bark")], [crown, leafMaterial()]] as const) g.add(chunked(geo, mat, items, 120, 600, { cast: true }));
   });
   tagEra(g, "2026");
   return g;

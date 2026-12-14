@@ -14,6 +14,8 @@ export type State = {
   sun: { elevation: number; intensity: number }; lamps: number;
   layers: { palaces: number; marina: number; bridge: number; fineArts: number };
   film: { t: number; duration: number } | null;
+  locked: boolean; mode: "walk" | "air" | "glide"; speed: number; pitch: number;
+  perf: { fps: number; ms: number; calls: number; tris: number; textures: number; programs: number; dpr: number; tier: number };
 };
 
 export function watchErrors(page: Page) {

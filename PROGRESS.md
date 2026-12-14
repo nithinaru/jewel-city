@@ -1,5 +1,34 @@
 # Progress
 
+## Performance pass (v2 add-on brief, top priority)
+Measured with `node scripts/dev/perf.mjs` on a prod build, M3 Pro, real Metal GPU, 1512×945 @2x (a MacBook screen). fps is rAF rate (capped at 60).
+
+| view | before fps | before draws | before tris | after fps | after draws | after tris | render scale |
+|---|---|---|---|---|---|---|---|
+| spawn 1915 | 31.3 | 285 | 4.39M | 60 | 518 | 1.73M | 1.67x |
+| walking the avenue 1915 | 29.1 | 274 | 4.38M | 57.8 | 809 | 2.30M | 1.53x |
+| flying 1915 | 34.9 | 271 | 4.33M | 57.6 | 324 | 1.48M | 1.54x |
+| night 1915 | 42.3 | 224 | 3.66M | 60 | 516 | 1.73M | 1.67x |
+| 2026 street | 36.5 | 128 | 6.96M | 60 | 166 | 0.51M | 1.67x |
+| flying 2026 | 40.4 | 133 | 6.73M | 60 | 225 | 0.93M | 1.8x |
+
+Phone viewport (390×844 @3x, M3 as proxy): 60 fps everywhere at 2x scale, 0.45-2.1M tris.
+Before, the canvas rendered at a fixed 2x (3024×1890). After, auto quality picks the scale.
+
+What it was, biggest first:
+- **N8AO drew the whole scene 2 more times every frame.** It turns on "transparency aware" by itself when it sees any transparent material. Turned that off (Scene.tsx Post).
+- **The sun's shadow map (4096²) redrew every frame**, re-rendering the world. Now it only redraws when you cross a 20 m cell, the sun moves, or an era morph runs. The walker gets a soft contact shadow instead (Player.tsx).
+- **2026 casters**: 3,700 parked cars × 3 meshes and 2,300 street trees cast shadows and drew at any distance. Cars are now one merged mesh, tiled, hidden past 260 m; lamps past 420 m; street trees tiled, hidden past 600 m (`lib/chunks.ts`).
+- **The pool mirror re-rendered everything at 1024².** Now 512² and it skips the backdrop layer (`lib/layers.ts`: far city, forest, boats, fog, gems, street props).
+- **102k Novagems were 8 triangles each and never culled.** Now 4 facets (double sided), culled as one blob.
+- **Palaces were one merged mesh per material across the whole fair**, so nothing was ever culled. `lib/builder.ts` now buckets parts into 160 m tiles.
+- Forest crowns are 20 tris, not 80. Backdrop houses are tiled. The character doesn't cast into the big map.
+
+New:
+- **Auto quality** (`lib/perf.ts`): start at a render scale that fits about 3.4 MP. Every 1.2 s it drops the scale if under ~55 fps and creeps back up after 3 s at 60. AO goes half-res once the scale drops. `?q=hi` / `?q=lo` pin it.
+- **[P]** toggles an fps readout: fps, ms, draws, triangles, render scale.
+- `window.__jc.perf` exposes the same numbers for tests.
+
 ## Status
 Session 0 (repo + data) done. Session 1 (look) done and waiting for Nithin's approval: one still hero frame, golden + night, both 8/10 from the reviewer. No features yet; SPEC.md / features.json are still the template on purpose (session 2).
 

@@ -4,8 +4,11 @@ import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { LOOKS, lerpLook, sunDirection, type Look, type TimeKey } from "@/lib/look";
+import { LOOKS, lerpLook, sunDirection, type Look, type TimeKey, SUN } from "@/lib/look";
 import { U } from "@/lib/materials";
+import { initQuality, perfFrame, Q, qualityTick } from "@/lib/perf";
+import { BACKDROP } from "@/lib/layers";
+import { cullTick } from "@/lib/chunks";
 import { loadTextures } from "@/lib/textures";
 import Sky, { skyScene, skyUniforms } from "./fx/Sky";
 import { GradeEffect, HeightFogEffect } from "./fx/effects";
@@ -203,6 +206,7 @@ function EnvMaps({ envTime }: { envTime: TimeKey }) {
   return null;
 }
 
+const SHADOW = { key: "", frame: 0, boot: 0 };
 function Lighting() {
   const sun = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
@@ -218,19 +222,23 @@ function Lighting() {
     c.left = -200; c.right = 200; c.top = 200; c.bottom = -200; c.near = 500; c.far = 1400;
     c.updateProjectionMatrix();
     l.shadow.bias = -0.0003; l.shadow.normalBias = 0.5; l.shadow.radius = 4;
+    // the shadow map draws layer 0 only (bit 30 is just there so three uses these layers, not the camera's)
+    c.layers.set(0); c.layers.enable(30);
   }, [center, scene]);
   useFrame(() => {
     const l = sun.current!, h = hemi.current!;
     // below the horizon the sun light just fades; keep its direction above ground so shadows don't flip
     sunDirection({ ...CUR, sunElevation: Math.max(CUR.sunElevation, 2) }, dir);
     l.color.set(CUR.sunColor); l.intensity = CUR.sunIntensity;
+    SUN.dir.copy(dir); SUN.intensity = CUR.sunIntensity;
     // never toggle castShadow: changing the shadow-light count recompiles every shader (the night hitch).
     // at night the map just stops updating
+    // the world is static, so the 4096 map is only redrawn when something it shows changes: you cross into a
+    // new 20 m cell (the box follows you in whole cells), the sun moves, or the era morphs. the walker has its
+    // own soft contact shadow (Player.tsx), so it doesn't need a redraw every frame
     const lit = CUR.sunIntensity > 0.05;
-    if (lit && !l.shadow.autoUpdate) l.shadow.needsUpdate = true;
-    l.shadow.autoUpdate = lit;
-    // the shadow box follows you (snapped to whole shadow texels so edges don't crawl)
-    const c = l.shadow.camera as THREE.OrthographicCamera, texel = (c.right - c.left) / l.shadow.mapSize.x;
+    l.shadow.autoUpdate = false;
+    const texel = 20;
     rightV.crossVectors(dir, UPV).normalize(); upV.crossVectors(rightV, dir).normalize();
     const px = G.started ? G.player.x : -10, pz = G.started ? G.player.z : 30;
     focus.set(px, 0, pz);
@@ -238,6 +246,10 @@ function Lighting() {
     focus.addScaledVector(rightV, a).addScaledVector(upV, bb);
     l.target.position.copy(focus);
     l.position.copy(focus).addScaledVector(dir, 900);
+    const key = `${focus.x.toFixed(1)},${focus.z.toFixed(1)},${dir.x.toFixed(3)},${dir.y.toFixed(3)},${dir.z.toFixed(3)}`;
+    // also keep redrawing through the first couple of seconds while the world streams in
+    const morphing = MORPH.p < 1 || MORPH.warm < 6 || ++SHADOW.boot < 150;
+    if (lit && (key !== SHADOW.key || (morphing && SHADOW.frame++ % 3 === 0))) { l.shadow.needsUpdate = true; SHADOW.key = key; }
     h.color.set(CUR.ambient); h.groundColor.set(nightness(CUR) > 0.5 ? "#5a4130" : "#6b5a3e"); h.intensity = CUR.ambientIntensity;
     for (const p of lamps.current) if (p) p.intensity = CUR.lamps * 260 * G.eraT; // the 1915 garden lamps
   }, -1);
@@ -260,10 +272,11 @@ function Post() {
   const tm = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tm") : null;
   const grade = useMemo(() => new GradeEffect(), []);
   const bloom = useRef<{ intensity: number } | null>(null);
-  const ao = useRef<{ configuration: { intensity: number } } | null>(null);
+  const ao = useRef<{ configuration: { intensity: number; transparencyAware: boolean }; autoDetectTransparency: boolean } | null>(null);
   const { camera } = useThree();
   // on big screens (1440p+) the ao pass runs at half res: same look at that pixel density, ~20% of the frame back
-  const big = useThree((s) => s.size.width * s.size.height * s.viewport.dpr * s.viewport.dpr > 2.6e6);
+  // cheaper ao on big screens, and as soon as auto quality has had to drop the resolution at all
+  const big = useThree((s) => s.size.width * s.size.height * s.viewport.dpr * s.viewport.dpr > 2.6e6 || s.viewport.dpr < Q.max - 0.01);
   const horizon = useMemo(() => new THREE.Color(), []);
   useEffect(() => { fog.uniforms.get("uBorder")!.value.set(BORDER.x, BORDER.z, BORDER.r0, BORDER.r1); }, [fog]);
   useFrame(() => {
@@ -281,7 +294,13 @@ function Post() {
     grade.uniforms.get("uShadow")!.value.copy(cShadowDay).lerp(cShadowNight, n);
     grade.uniforms.get("uHigh")!.value.copy(cHighDay).lerp(cHighNight, n);
     if (bloom.current) bloom.current.intensity = 0.5 + 0.3 * n;
-    if (ao.current) ao.current.configuration.intensity = 2.6 + n;
+    if (ao.current) {
+      ao.current.configuration.intensity = 2.6 + n;
+      // n8ao turns this on by itself when it sees any transparent material, and then renders the whole scene
+      // twice more per frame. our transparent stuff (glass, fog sheets, beams) doesn't need ao
+      ao.current.autoDetectTransparency = false;
+      if (ao.current.configuration.transparencyAware) ao.current.configuration.transparencyAware = false;
+    }
     fog.sync(camera);
   });
   return (
@@ -299,7 +318,17 @@ function Post() {
 
 function Ticker() {
   const frames = useRef(0);
+  const camera = useThree((s) => s.camera);
+  const setDpr = useThree((s) => s.setDpr);
+  useEffect(() => { camera.layers.enable(BACKDROP); }, [camera]);
   useFrame((state, dt) => {
+    // the composer renders several passes per frame, so count by hand: read last frame's totals, then reset
+    state.gl.info.autoReset = false;
+    perfFrame(state.gl, dt);
+    cullTick(state.camera.position);
+    // don't judge the gpu while a morph or the first seconds are compiling + uploading things
+    const d = qualityTick(dt, MORPH.p < 1 || frames.current < 90 || !!G.film);
+    if (d) setDpr(d);
     if (process.env.NODE_ENV !== "production") Object.assign(window, { __r3f: state, __U: U });
     if (!G.film) U.uTime.value += Math.min(dt, 0.05);
     // tests wait for this: set after a couple of real frames so shadows + env are in
@@ -317,11 +346,12 @@ export default function Scene() {
     return () => clearTimeout(id);
   }, []);
   const envTime = useGame((g) => g.envTime);
+  const [startDpr] = useState(() => typeof window === "undefined" ? 1 : initQuality(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches));
   useEffect(() => () => { delete document.body.dataset.ready; }, []);
   return (
     <Canvas
       shadows="soft"
-      dpr={[1, 2]}
+      dpr={startDpr}
       gl={{ antialias: false, logarithmicDepthBuffer: true, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.SRGBColorSpace, stencil: false }}
       camera={{ fov: 52, near: 0.5, far: 90000, position: [0, 2, 100] }}
     >

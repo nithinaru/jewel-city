@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { eraUp } from "@/lib/era";
 import { G } from "@/lib/game";
+import { BACKDROP } from "@/lib/layers";
 import * as THREE from "three";
 import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
@@ -53,7 +54,10 @@ const shader = {
 export const waterSky = shader.uniforms.uSky;
 
 export function makePool(geo: THREE.BufferGeometry) {
-  const r = new Reflector(geo, { textureWidth: 1024, textureHeight: 1024, clipBias: 0.003, shader, multisample: 0 });
+  const r = new Reflector(geo, { textureWidth: 512, textureHeight: 512, clipBias: 0.003, shader, multisample: 0 });
+  // the mirror skips the backdrop layer (far city, gems, boats...): nobody sees those in a garden pool
+  const base = r.getReflectionCamera.bind(r);
+  r.getReflectionCamera = (cam: THREE.Camera) => { const c = base(cam); c.layers.disable(BACKDROP); return c; };
   return r;
 }
 

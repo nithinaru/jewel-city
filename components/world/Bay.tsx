@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
+import { backdrop } from "@/lib/layers";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { finish, NOISE_GLSL, U } from "@/lib/materials";
@@ -278,6 +279,7 @@ function getBay() {
   const f = fog(); for (const x of f) group.add(x.mesh);
   STATS.boats = { "1915": b.filter((x) => x.era === "1915").length, "2026": b.filter((x) => x.era === "2026").length };
   STATS.fog = f.length; STATS.lagoon = true;
+  backdrop(group);
   return (bayRefs = { group, boats: b, banks: f });
 }
 

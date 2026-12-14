@@ -50,6 +50,8 @@ export const LOOKS: Record<TimeKey, Look> = {
 
 const AXIS = THREE.MathUtils.degToRad(world.fairAxisDeg);
 // true north and east as scene directions (the scene is rotated onto the fair grid)
+// where the sun is right now (Scene keeps it current), for anything that fakes a shadow
+export const SUN = { dir: new THREE.Vector3(0, 1, 0), intensity: 1 };
 export const NORTH = new THREE.Vector3(Math.sin(AXIS), 0, -Math.cos(AXIS));
 export const EAST = new THREE.Vector3(Math.cos(AXIS), 0, Math.sin(AXIS));
 

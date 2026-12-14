@@ -165,3 +165,12 @@
 }
 .roundBig { width: 72px; height: 72px; }
 .roundOn { background: rgba(243, 230, 207, 0.85); color: #1c140c; }
+
+/* [P] fps readout, under the sources link */
+.fps {
+  position: fixed; right: 20px; top: calc(44px + env(safe-area-inset-top)); z-index: 5; pointer-events: none;
+  font: 500 11px/1.45 ui-monospace, "SF Mono", Menlo, monospace; color: rgba(250, 244, 234, 0.9); white-space: pre; text-align: right;
+  background: rgba(20, 15, 10, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(250, 244, 234, 0.16); border-radius: 8px; padding: 7px 9px;
+}
+.fpsBig { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }

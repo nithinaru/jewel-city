@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-// collects primitives per material and merges them, so a whole palace is a few draw calls
+// collects primitives per material and merges them, so a whole palace is a few draw calls. parts are also
+// bucketed into TILE m squares (by where they sit) so the camera can cull what's behind you
+const TILE = 160;
 export class Builder {
-  private parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  private parts = new Map<THREE.Material, Map<string, THREE.BufferGeometry[]>>();
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private e = new THREE.Euler();
@@ -16,8 +18,11 @@ export class Builder {
     this.q.setFromEuler(this.e);
     this.m.compose(new THREE.Vector3(x, y, z), this.q, new THREE.Vector3(...s));
     geo.applyMatrix4(this.m);
-    if (!this.parts.has(mat)) this.parts.set(mat, []);
-    this.parts.get(mat)!.push(geo);
+    let tiles = this.parts.get(mat);
+    if (!tiles) this.parts.set(mat, (tiles = new Map()));
+    const k = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
+    let list = tiles.get(k); if (!list) tiles.set(k, (list = []));
+    list.push(geo);
     return this;
   }
   // box sitting on y (bottom at y)
@@ -68,7 +73,7 @@ export class Builder {
   }
   meshes(opts:{ cast?: boolean; receive?: boolean } = {}) {
     const out: THREE.Mesh[] = [];
-    for (const [mat, geos] of this.parts) {
+    for (const [mat, tiles] of this.parts) for (const geos of tiles.values()) {
       const g = mergeGeometries(geos, false);
       if (!g) continue;
       g.computeBoundingSphere();

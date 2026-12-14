@@ -9,6 +9,7 @@ import { cardFor } from "@/lib/cards";
 import credits from "@/lib/credits.json";
 import styles from "./hud.module.css";
 import Minimap from "./Minimap";
+import { PERF } from "@/lib/perf";
 
 const CREDITS = credits as Record<string, { caption: string; book: string; via: string }>;
 
@@ -153,6 +154,27 @@ function TouchActions({ mode }: { mode: string }) {
   );
 }
 
+// [P]: fps + what the gpu drew last frame + the render scale auto quality picked
+function FpsMeter() {
+  const [on, setOn] = useState(false);
+  const [txt, setTxt] = useState<{ fps: string; rest: string }>({ fps: "", rest: "" });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.code === "KeyP" && !e.repeat && !(e.target instanceof HTMLInputElement)) setOn((v) => !v); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  useEffect(() => {
+    if (!on) return;
+    const id = setInterval(() => {
+      const p = PERF;
+      setTxt({ fps: `${Math.round(p.fps)} fps`, rest: `${p.ms.toFixed(1)} ms\n${p.calls} draws · ${(p.tris / 1e6).toFixed(2)}M tris\nscale ${p.dpr.toFixed(2)}x${p.tier ? ` · low ${p.tier}` : ""}` });
+    }, 250);
+    return () => clearInterval(id);
+  }, [on]);
+  if (!on) return null;
+  return <div className={styles.fps} data-testid="fps"><div className={styles.fpsBig}>{txt.fps}</div>{txt.rest}</div>;
+}
+
 export default function Hud() {
   const started = useGame((g) => g.started);
   const era = useGame((g) => g.era);
@@ -215,6 +237,7 @@ export default function Hud() {
       {touch && <Joystick />}
       <Card />
       <Hint />
+      <FpsMeter />
     </>
   );
 }

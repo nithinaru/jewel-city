@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { ERA, ERA_GLSL } from "@/lib/era";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { backdrop } from "@/lib/layers";
 import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
 import facts from "@/data/facts.json";
 import { gemPoints } from "./Tower";
@@ -110,9 +111,14 @@ export default function Novagems() {
     const { points, available } = gemPoints(COUNT);
     if (process.env.NODE_ENV !== "production") console.info(`novagems: ${COUNT} placed from ${available} anchor spots`);
     // a brilliant-ish faceted gem: squashed octahedron with a flat table, ~5 cm across
-    const g = new THREE.OctahedronGeometry(0.03, 0);
-    g.scale(1, 1.35, 0.7);
-    const geo = g;
+    // only the front half of the octahedron (4 facets, not 8): the back sits against the tower and at 5 cm
+    // nobody sees it turn. drawn double sided so a gem twisted round still shows its facets
+    const R = 0.03, v = [[R, 0, 0], [0, R, 0], [-R, 0, 0], [0, -R, 0]], tip = [0, 0, R];
+    const pos: number[] = [];
+    for (let i = 0; i < 4; i++) pos.push(...v[i], ...v[(i + 1) % 4], ...tip);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.scale(1, 1.35, 0.7);
     const phase = new Float32Array(COUNT), tint = new Float32Array(COUNT * 3);
     const keys = Object.keys(COLORS);
     let seed = 7;
@@ -125,15 +131,17 @@ export default function Novagems() {
     }
     geo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phase, 1));
     geo.setAttribute("aTint", new THREE.InstancedBufferAttribute(tint, 3));
-    const mat = new THREE.ShaderMaterial({ vertexShader: logDepthVert(vert), fragmentShader: logDepthFrag(frag), uniforms: { ...gemUniforms, ...ERA, uTime: U.uTime, uFlood: U.uFlood, uFloodColor: U.uFloodColor } });
+    const mat = new THREE.ShaderMaterial({ vertexShader: logDepthVert(vert), fragmentShader: logDepthFrag(frag), uniforms: { ...gemUniforms, ...ERA, uTime: U.uTime, uFlood: U.uFlood, uFloodColor: U.uFloodColor }, side: THREE.DoubleSide });
     const m = new THREE.InstancedMesh(geo, mat, COUNT);
     const mtx = new THREE.Matrix4();
     for (let i = 0; i < COUNT; i++) {
       mtx.makeTranslation(points[i * 3], points[i * 3 + 1], points[i * 3 + 2]);
       m.setMatrixAt(i, mtx);
     }
-    m.frustumCulled = false;
-    return m;
+    // cull as one blob around the tower (the shader swings + grows them a little, so pad the sphere)
+    m.computeBoundingSphere(); m.boundingSphere!.radius += 6;
+    return backdrop(m); // the pool mirror + shadow map skip 102k gems
+
   }, []);
   useEffect(() => reportGems(mesh.count), [mesh]);
   useFrame(() => { gemUniforms.uPx.value = size.height * viewport.dpr * 0.5; });

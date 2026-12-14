@@ -37,7 +37,7 @@ export function streetProps() {
         const d = run + s; if (d < 14 || total - d < 14) continue;
         for (const side of [-1, 1]) {
           id++;
-          if (hash(id) > 0.55) continue;
+          if (hash(id) > 0.4) continue;
           const off = w / 2 - 1.15;
           cars.push({ x: ax + ux * s + nx * off * side, z: az + uz * s + nz * off * side, a: a + (side < 0 ? Math.PI : 0), k: Math.floor(hash(id * 3.3) * 1000) });
         }

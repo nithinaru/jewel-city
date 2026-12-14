@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import * as THREE from "three";
 import { filmCharacter } from "@/lib/film";
 import { STATS } from "@/lib/stats";
+import { SUN } from "@/lib/look";
 import { G, hooks, set, useGame } from "@/lib/game";
 import { nearestCard } from "@/lib/cards";
 import { BORDER, distance, inside, nearestSafe, resolve, solidAt, topAt } from "@/lib/colliders";
@@ -99,8 +100,31 @@ function glideTick(boosting: boolean) {
 
 // a warm lantern light that follows you (readable at night, nothing by day) + a soft rim from behind.
 // module singletons: three objects we mutate every frame don't belong in react state
-let L: { walker: ReturnType<typeof getWalker>; lantern: THREE.PointLight; rim: THREE.PointLight } | null = null;
-const lights = () => (L ??= { walker: getWalker(), lantern: new THREE.PointLight("#ffcf96", 0, 12, 1.5), rim: new THREE.PointLight("#ffd7a8", 0, 6, 2) });
+let L: { walker: ReturnType<typeof getWalker>; lantern: THREE.PointLight; rim: THREE.PointLight; blob: THREE.Mesh } | null = null;
+const lights = () => (L ??= { walker: getWalker(), lantern: new THREE.PointLight("#ffcf96", 0, 12, 1.5), rim: new THREE.PointLight("#ffd7a8", 0, 6, 2), blob: contactShadow() });
+
+// the walker's shadow: a soft ellipse on whatever's below, stretched away from the sun. the big sun shadow map
+// only redraws when the world changes (Scene.tsx), so the one moving thing gets this instead
+function contactShadow() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d")!, grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, "rgba(0,0,0,1)"); grd.addColorStop(0.5, "rgba(0,0,0,0.6)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0.5, color: "#1a1208" }));
+  m.renderOrder = 1; m.frustumCulled = false;
+  return m;
+}
+function placeShadow(blob: THREE.Mesh, x: number, y: number, z: number, visible: boolean) {
+  const ground = Math.max(0, topAt(x, z)), h = Math.max(0, y - ground);
+  const elev = Math.max(0.12, Math.asin(Math.min(1, Math.max(-1, SUN.dir.y))));
+  const len = Math.min(3.2, 0.7 / Math.tan(elev)) + 0.7;
+  const sx = -SUN.dir.x, sz = -SUN.dir.z, sl = Math.hypot(sx, sz) || 1;
+  blob.visible = visible && SUN.intensity > 0.05 && h < 25;
+  blob.position.set(x + (sx / sl) * (len / 2 - 0.35) , ground + 0.04, z + (sz / sl) * (len / 2 - 0.35));
+  blob.rotation.y = Math.atan2(sx, sz);
+  blob.scale.set(0.8 + h * 0.03, 1, len + h * 0.03);
+  (blob.material as THREE.MeshBasicMaterial).opacity = 0.5 * Math.min(1, SUN.intensity) * (1 - h / 25);
+}
 
 export default function Player() {
   const started = useGame((g) => g.started);
@@ -108,9 +132,9 @@ export default function Player() {
 
   useEffect(() => bindInput(gl.domElement), [gl]);
   useEffect(() => {
-    const { walker, lantern, rim } = lights();
-    scene.add(walker.root, lantern, rim);
-    return () => { scene.remove(walker.root, lantern, rim); };
+    const { walker, lantern, rim, blob } = lights();
+    scene.add(walker.root, lantern, rim, blob);
+    return () => { scene.remove(walker.root, lantern, rim, blob); };
   }, [scene]);
 
   useEffect(() => {
@@ -137,6 +161,7 @@ export default function Player() {
       const c = filmCharacter(G.film.t);
       walker.root.visible = !!c;
       if (c) { walker.root.position.copy(c.pos); walker.root.rotation.y = c.yaw; walker.update(c.pose, c.speed, t, c.pitch); }
+      placeShadow(lights().blob, c?.pos.x ?? 0, c?.pos.y ?? 0, c?.pos.z ?? 0, !!c);
       return;
     }
     if (!started) { G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0; return; }
@@ -254,6 +279,7 @@ export default function Player() {
     walker.root.position.copy(render);
     walker.root.rotation.y = S.heading;
     walker.update(pose, G.speed, t, G.pitch);
+    placeShadow(lights().blob, render.x, render.y, render.z, walker.root.visible);
     STATS.pose = pose;
 
     // --- lantern + a soft rim from behind the camera so you're readable at night

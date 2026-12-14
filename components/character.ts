@@ -12,7 +12,7 @@ function lanternMesh() {
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 8), brass); base.position.y = -0.19;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.005, 4, 10), brass); ring.position.y = 0.0;
   g.add(glass, cap, base, ring);
-  g.traverse((o) => { o.castShadow = true; });
+  g.traverse((o) => { o.castShadow = false; });
   return g;
 }
 
@@ -50,7 +50,7 @@ function hat() {
   const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.075, 20), straw); crown.position.y = 0.043;
   const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.024, 20), band); ribbon.position.y = 0.02;
   g.add(brim, crown, ribbon);
-  g.traverse((o) => { o.castShadow = true; });
+  g.traverse((o) => { o.castShadow = false; });
   return g;
 }
 
@@ -59,7 +59,7 @@ function skirt() {
   const pts = [[0.165, 0.0], [0.175, -0.12], [0.19, -0.27], [0.2, -0.36]].map(([r, y]) => new THREE.Vector2(r, y));
   const g = new THREE.LatheGeometry(pts, 18);
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.coat, roughness: 0.88, side: THREE.DoubleSide }));
-  m.castShadow = true;
+  m.castShadow = false;
   m.scale.set(1, 1, 0.8);
   return m;
 }
@@ -72,7 +72,7 @@ async function gltfWalker(): Promise<Walker> {
     const m = o as THREE.SkinnedMesh;
     if (!m.isMesh) return;
     m.geometry = m.geometry.clone(); dress(m.geometry);
-    m.material = mat; m.castShadow = true; m.receiveShadow = true;
+    m.material = mat; m.castShadow = false; m.receiveShadow = true;
     m.frustumCulled = false; // skinned bounds don't follow the animation
   });
   model.rotation.y = Math.PI; // the model faces +z, our walker faces -z
