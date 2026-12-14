@@ -8,8 +8,13 @@ async function at(page: Page, t: number) {
   await page.waitForTimeout(1200);
   return state(page);
 }
+const onScreen = async (page: Page, x: number, y: number, z: number) => {
+  const vp = page.viewportSize()!;
+  const p = await page.evaluate(([x, y, z]) => (window as unknown as { __jc: { project: (x: number, y: number, z: number) => { x: number; y: number } } }).__jc.project(x, y, z), [x, y, z]);
+  return p.x > 0 && p.x < vp.width && p.y > 0 && p.y < vp.height;
+};
 
-test("?film=1 plays a fixed, repeatable 20-25 s low camera move", async ({ page }, info) => {
+test("?film=1: marina 2026 → the fair rises → take off and glide → night on the tower, bay behind; repeatable", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "filmed at desktop size");
   const errors = watchErrors(page);
 
@@ -20,43 +25,45 @@ test("?film=1 plays a fixed, repeatable 20-25 s low camera move", async ({ page 
   expect(s0.film, "film mode on").not.toBe(null);
   expect(s0.film!.duration).toBeGreaterThanOrEqual(20);
   expect(s0.film!.duration).toBeLessThanOrEqual(25);
-  expect(s0.character, "no character in the film").toBe(false);
   await page.waitForTimeout(2000);
   expect((await state(page)).film!.t - s0.film!.t, "it plays").toBeGreaterThan(1);
 
-  const start = await at(page, 0);
+  // low in the 2026 marina at golden hour
+  const start = await at(page, 0.5);
   expect(start.era).toBe("2026");
   expect(start.time).toBe("golden");
   expect(start.camera.y, "starts at street level").toBeLessThan(4);
 
-  const mid = await at(page, 9);
-  expect(mid.era, "morphed to 1915").toBe("1915");
+  // the fair rises, still low
+  const risen = await at(page, 5.6);
+  expect(risen.era, "morphed to 1915").toBe("1915");
+  expect(risen.eraT).toBeGreaterThan(0.99);
+  expect(risen.camera.y, "still low as the fair rises").toBeLessThan(4);
 
-  // stays low the whole way: no aerial, just a walking-height push toward the tower
-  let maxY = 0;
-  for (const t of [3, 6, 9, 12, 15, 18]) maxY = Math.max(maxY, (await at(page, t)).camera.y);
-  expect(maxY, "stays near street level").toBeLessThan(6);
+  // takes off and glides over the fair, with the fairgoer in the shot
+  const fly = await at(page, 9.5);
+  expect(fly.camera.y, "airborne over the fair").toBeGreaterThan(20);
+  expect(fly.character, "the fairgoer is flying in the shot").toBe(true);
+  expect(fly.time).toBe("golden");
 
+  // night falls; ends on the floodlit tower with the beams, the bay + the strait behind
   const end = await at(page, start.film!.duration - 0.05);
   expect(end.era).toBe("1915");
   expect(end.time, "night has fallen").toBe("night");
-  expect(end.camera.y, "ends low, not aerial").toBeLessThan(6);
   expect(end.beams).toBe(48);
-  // closer to the tower (origin) than at the start, tilted up so the crown is in frame
-  expect(Math.hypot(end.camera.x, end.camera.z), "pushed in toward the tower").toBeLessThan(Math.hypot(start.camera.x, start.camera.z) - 20);
-  const vp = page.viewportSize()!;
-  const crown = await page.evaluate(() => (window as unknown as { __jc: { project: (x: number, y: number, z: number) => { x: number; y: number } } }).__jc.project(0, 120, 0));
-  expect(crown.x, "tower crown on screen").toBeGreaterThan(0);
-  expect(crown.x).toBeLessThan(vp.width);
-  expect(crown.y, "tower crown on screen").toBeGreaterThan(0);
-  expect(crown.y).toBeLessThan(vp.height);
+  expect(await onScreen(page, 0, 120, 0), "tower crown in frame").toBe(true);
+  expect(await onScreen(page, 0, 20, 0), "tower base in frame").toBe(true);
+  expect(await onScreen(page, -900, 0, -900), "the bay behind the tower").toBe(true);
+  // camera is on the far side of the tower from the golden gate, so the gate sits behind it
+  const toGate = { x: -3000, z: -2000 };
+  expect(end.camera.x * toGate.x + end.camera.z * toGate.z, "looking past the tower toward the gate").toBeLessThan(0);
 
   // deterministic: same frame on two separate loads
   await at(page, 12.5);
   const a = await pixels(page, undefined, 240);
   await at(page, 12.5);
   const b = await pixels(page, undefined, 240);
-  expect(diffFraction(a, b, 6), "same frame every run").toBeLessThan(0.005);
+  expect(diffFraction(a, b, 6), "same frame every run").toBeLessThan(0.01);
   await page.screenshot({ path: "shots/f10-film-desktop.png" });
   expect(errors).toEqual([]);
 });

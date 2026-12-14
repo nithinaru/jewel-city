@@ -4,7 +4,7 @@ import { watchErrors, play, state, teleport, inside, dist2d, YAW } from "./helpe
 type Border = { x: number; z: number; r0: number; r1: number };
 const border = (page: Page) => page.evaluate(() => (window as unknown as { __jc: { border: Border } }).__jc.border);
 
-test("can't walk through buildings or off the world; soft border steers you back", async ({ page }, info) => {
+test("can't walk through buildings or off the world, the tower arch is walkable; soft border steers you back", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "same world on phones; walking there is f9");
   const errors = watchErrors(page);
   await play(page);
@@ -24,6 +24,25 @@ test("can't walk through buildings or off the world; soft border steers you back
   expect(wasInside, "never inside the building").toBe(false);
   expect(atWall.player.z, "reached the wall").toBeLessThan(25);
   expect(atWall.player.z, "stopped at the wall").toBeGreaterThan(19.5);
+
+  // the tower of jewels: its piers are solid, its arch is open at ground level and you can walk through it
+  expect(await inside(page, 14, 0), "tower pier is solid").toBe(true);
+  expect(await inside(page, -14, 0), "tower pier is solid").toBe(true);
+  expect(await inside(page, 0, 0), "the arch is open").toBe(false);
+  await teleport(page, 0, 30, YAW.north);
+  await page.waitForTimeout(500);
+  await page.keyboard.down("KeyW");
+  let throughInside = false;
+  for (let i = 0; i < 18; i++) {
+    await page.waitForTimeout(250);
+    const s = await state(page);
+    if (await inside(page, s.player.x, s.player.z)) throughInside = true;
+  }
+  await page.keyboard.up("KeyW");
+  const past = await state(page);
+  expect(throughInside, "never inside the tower").toBe(false);
+  expect(past.player.z, "walked through the arch to the north side").toBeLessThan(-12);
+  expect(Math.abs(past.player.x), "through the arch, not around the tower").toBeLessThan(8);
 
   // the soft border: start just inside it, run straight out
   const B = await border(page);

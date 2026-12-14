@@ -1,3 +1,4 @@
+import { ASSETS } from "../lib/assets";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "fs";
 import { watchErrors, play, facts } from "./helpers";
@@ -24,6 +25,8 @@ test("corner link opens a sources page with every source and image credit", asyn
     await expect(body, `credit for ${file}`).toContainText(caption);
   }
   await expect(body).toContainText(/Internet Archive/);
-  await page.screenshot({ path: "shots/f12-sources.png", fullPage: true });
+  // 3d assets + textures, with their licenses
+  for (const a of ASSETS) { await expect(body, `asset ${a.title}`).toContainText(a.title); await expect(page.locator(`a[href="${a.url}"]`).first()).toBeAttached(); }
+  await page.screenshot({ path: `shots/f12-sources-${test.info().project.name}.png`, fullPage: true, scale: "css" });
   expect(errors).toEqual([]);
 });

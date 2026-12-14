@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { finish, NOISE_GLSL, U } from "@/lib/materials";
 import { tagEra } from "@/lib/era";
+import { STATS } from "@/lib/stats";
 
 // the city behind the fair: pacific heights + cow hollow climbing south, russian / nob / telegraph hill to the
 // east, the presidio's forest to the west, twin peaks at the back. positions come from the same lat/lon fit as
@@ -250,6 +251,7 @@ export function getHeights() {
   const walls = wallMaterial();
   const roofs = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9 });
   const { old, both, now } = lots();
+  STATS.houses = both.length + Math.max(old.length, now.length);
   g.add(houses(both, walls, roofs));
   g.add(tagEra(houses(old, walls, roofs), "1915"));
   g.add(tagEra(houses(now, walls, roofs), "2026"));

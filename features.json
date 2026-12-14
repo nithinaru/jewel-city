@@ -1,89 +1,117 @@
 {
-  "locked": false,
-  "features": [
-    {
-      "id": "f1",
-      "title": "Title screen, then drop in front of the tower",
-      "criteria": "Opening / shows the title screen (\"Jewel City, 1915\" + Play) within 5 s; Play drops you at street level in front of the Tower of Jewels within 5 s on desktop; no console errors",
-      "test": "tests/f1-title.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f2",
-      "title": "Walk, run, look; smooth third-person camera",
-      "criteria": "WASD/arrows walk, Shift runs clearly faster, mouse drag looks; the third-person camera follows smoothly and never ends up inside a building",
-      "test": "tests/f2-walk.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f3",
-      "title": "Solid buildings + soft world border",
-      "criteria": "Can't walk through buildings or off the world: past the fair the world fades into haze, movement slows and steers you back, no visible wall, never a dead stop",
-      "test": "tests/f3-collision.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f4",
-      "title": "Time of day: golden → blue → night",
-      "criteria": "T or the time button cycles golden hour → blue hour → night with sun, shadows, sky and lights changing together. Night: tower glows bright white with a soft halo (not matte cream), novagems visibly shimmer, sky near-black (not saturated blue) with purple haze at the beam bases",
-      "test": "tests/f4-time.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f5",
-      "title": "Night beams + shimmering novagems",
-      "criteria": "At night in 1915, 48 searchlight beams are visible in the fog and the tower's 10,000+ novagems shimmer",
-      "test": "tests/f5-beams.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f6",
-      "title": "Era morph 1915 ↔ 2026",
-      "criteria": "E or the era button morphs the world in about 2-3 s with no loading pause: Marina buildings dissolve, palaces rise, Golden Gate Bridge fades out in 1915, Palace of Fine Arts stays in both",
-      "test": "tests/f6-era.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f7",
-      "title": "Shareable URL state",
-      "criteria": "?era=1915|2026, ?time=golden|blue|night and ?spot=<landmark> load that state directly",
-      "test": "tests/f7-urls.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f8",
-      "title": "Landmark info cards",
-      "criteria": "Within ~25 m of a hero landmark its card shows (name, one sourced sentence, archival photo + credit); it hides when you walk away",
-      "test": "tests/f8-cards.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f9",
-      "title": "Phone controls",
-      "criteria": "On phones: on-screen joystick walks, drag looks; 30+ fps (proxy: phone viewport on the M3 gpu)",
-      "test": "tests/f9-mobile.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f10",
-      "title": "Film mode",
-      "criteria": "?film=1 plays a fixed 20-25 s move, no character: street level golden 2026 → morph to 1915 → low walking-pace push toward the tower (no aerial) → night → beams + lit tower, tilt up to the crown; same frames every run",
-      "test": "tests/f10-film.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f11",
-      "title": "Fast + light",
-      "criteria": "50+ fps on an M3 MacBook at 1440p while walking; total download under 25 MB",
-      "test": "tests/f11-perf.spec.ts",
-      "passes": true
-    },
-    {
-      "id": "f12",
-      "title": "Sources page",
-      "criteria": "A small corner link opens a sources page listing every source and image credit from facts.json",
-      "test": "tests/f12-sources.spec.ts",
-      "passes": true
-    }
-  ]
+ "locked": false,
+ "features": [
+  {
+   "id": "f1",
+   "title": "Title screen, then drop in front of the tower",
+   "criteria": "Opening / shows the title + Play within 5 s; Play drops you at street level by the main gate facing the Tower of Jewels within 5 s; no console errors",
+   "test": "tests/f1-title.spec.ts",
+   "passes": true
+  },
+  {
+   "id": "f2",
+   "title": "Walk, run, look; smooth third-person camera",
+   "criteria": "Click locks the pointer (mouse look, sensitivity setting, Esc releases), no drag-to-look on desktop; brisk 4+ m/s walk, ~2x Shift sprint, quick accel, no slide; the camera follows smoothly and never ends up inside a building",
+   "test": "tests/f2-walk.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f3",
+   "title": "Solid buildings + soft world border",
+   "criteria": "Collision from real geometry per era: can't walk through buildings, the Tower of Jewels arch is walkable and its piers solid; soft border: haze, slowdown, steered back, never stops dead",
+   "test": "tests/f3-collision.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f4",
+   "title": "Time of day: golden → blue → night",
+   "criteria": "T or the time button cycles golden hour → blue hour → night with sun, shadows, sky and lights changing together. Night: tower glows bright white with a soft halo (not matte cream), novagems visibly shimmer, sky near-black (not saturated blue) with purple haze at the beam bases",
+   "test": "tests/f4-time.spec.ts",
+   "passes": true
+  },
+  {
+   "id": "f5",
+   "title": "Night beams + shimmering novagems",
+   "criteria": "At night in 1915, 48 searchlight beams are visible in the fog and the tower's 10,000+ novagems shimmer",
+   "test": "tests/f5-beams.spec.ts",
+   "passes": true
+  },
+  {
+   "id": "f6",
+   "title": "Era morph 1915 ↔ 2026",
+   "criteria": "E / the 1915 ⇄ 2026 switch morphs the world in 2-3 s as a wave, no frame over 100 ms on era or time switches, collision swaps with the era and you're moved out of any new wall; Fine Arts in both eras, bridge 2026 only",
+   "test": "tests/f6-era.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f7",
+   "title": "Shareable URL state",
+   "criteria": "?era=1915|2026, ?time=golden|blue|night and ?spot=<landmark> load that state directly",
+   "test": "tests/f7-urls.spec.ts",
+   "passes": true
+  },
+  {
+   "id": "f8",
+   "title": "Landmark info cards",
+   "criteria": "Within ~25 m of a hero landmark its card shows (name, one sourced sentence, archival photo + credit); it hides when you walk away",
+   "test": "tests/f8-cards.spec.ts",
+   "passes": true
+  },
+  {
+   "id": "f9",
+   "title": "Phone controls",
+   "criteria": "Phones: joystick walks, drag looks, fly button takes off and lands, 30+ fps proxy at phone viewport",
+   "test": "tests/f9-mobile.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f10",
+   "title": "Film mode",
+   "criteria": "?film=1: fixed 20-25 s shot, same frame every run: low 2026 Marina at golden hour → fair rises → fairgoer takes off, camera chases the glide over the fair → night → floodlit tower + beams with the bay and the Gate strait behind",
+   "test": "tests/f10-film.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f11",
+   "title": "Fast + light",
+   "criteria": "60+ fps walking and flying at 1440x900 on the M3, 50+ at 1440p; total download under 40 MB",
+   "test": "tests/f11-perf.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f12",
+   "title": "Sources page",
+   "criteria": "Sources page lists every source + archive photo credit from facts.json and every 3D asset / texture with its license",
+   "test": "tests/f12-sources.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f13",
+   "title": "Elytra-style glide",
+   "criteria": "F or a double jump takes off; looking down dives and gains speed, pulling up climbs and loses it; F again or ground contact lands you",
+   "test": "tests/f13-glide.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f14",
+   "title": "GTA-style minimap + full map with fast travel",
+   "criteria": "Round minimap that turns with your heading (footprints, paths, bay, landmark pins, arrow); M or tap opens the full map; clicking a landmark fast-travels there; both eras",
+   "test": "tests/f14-map.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f15",
+   "title": "Rigged 1915 fairgoer + night lantern",
+   "criteria": "Rigged, animated human dressed for 1915 with idle / walk / run / glide; at night a lantern lights the ground around them; credited on /sources",
+   "test": "tests/f15-character.spec.ts",
+   "passes": false
+  },
+  {
+   "id": "f16",
+   "title": "Detail + realism: textures, kit, streets, bay, city",
+   "criteria": "CC0 PBR textures as KTX2 on buildings + ground; beaux-arts kit detail; 2026 streets with paint, crosswalks, streetlights, parked cars; moving bay with boats per era, headland fog, the Fine Arts lagoon; Pacific Heights + the hills + 2026 skyline behind",
+   "test": "tests/f16-world.spec.ts",
+   "passes": false
+  }
+ ]
 }

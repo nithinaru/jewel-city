@@ -30,7 +30,7 @@ test("E morphs the world 1915 ↔ 2026 in 2-3 s with no loading pause", async ({
   expect(end - start, "morph takes about 2-3 s").toBeGreaterThan(1500);
   expect(end - start).toBeLessThan(3500);
   expect(frames.some((f) => f.eraT > 0.2 && f.eraT < 0.8), "it's a morph, not a cut").toBe(true);
-  expect(Math.max(...frames.slice(1).map((f) => f.gap)), "no loading pause (longest frame)").toBeLessThan(250);
+  expect(Math.max(...frames.slice(1).map((f) => f.gap)), "no hitch (longest frame)").toBeLessThan(100);
   expect(bytes, "nothing big downloaded mid-morph").toBeLessThan(200_000);
 
   await expect(label).toContainText("2026");
@@ -50,5 +50,26 @@ test("E morphs the world 1915 ↔ 2026 in 2-3 s with no loading pause", async ({
   expect(s.layers.palaces).toBeGreaterThan(0.99);
   expect(s.layers.bridge).toBeLessThan(0.01);
   expect(s.layers.fineArts).toBeGreaterThan(0.99);
+
+  // time of day changes without a hitch either
+  const tframes = page.evaluate(() => new Promise<number>((res) => {
+    let worst = 0; const s = performance.now(); let last = s;
+    const f = () => { const now = performance.now(); worst = Math.max(worst, now - last); last = now; if (now - s < 3500) requestAnimationFrame(f); else res(worst); };
+    requestAnimationFrame(f);
+  }));
+  await page.keyboard.press("KeyT");
+  expect(await tframes, "time switch: no hitch (longest frame)").toBeLessThan(100);
+
+  // switching era while standing where a 2026 house will be: you end up outside it, not in a wall
+  const house = { x: -211.7, z: 131.5 };
+  await page.evaluate(([x, z]) => (window as unknown as { __jc: { teleport: (a: number, b: number, c: number) => void } }).__jc.teleport(x, z, 0), [house.x, house.z]);
+  await page.waitForTimeout(500);
+  await page.keyboard.press("KeyE");
+  await page.waitForTimeout(3500);
+  s = await state(page);
+  expect(s.era).toBe("2026");
+  const inWall = await page.evaluate(([x, z]) => (window as unknown as { __jc: { inside: (a: number, b: number) => boolean } }).__jc.inside(x, z), [s.player.x, s.player.z]);
+  expect(inWall, "moved to the nearest safe spot").toBe(false);
+  expect(Math.hypot(s.player.x - house.x, s.player.z - house.z), "only nudged, not teleported away").toBeLessThan(30);
   expect(errors).toEqual([]);
 });

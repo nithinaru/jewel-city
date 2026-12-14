@@ -11,6 +11,7 @@ import { addSolidPolys, SHORE } from "@/lib/solid";
 import world from "@/lib/world.json";
 import marina from "@/lib/marina.json";
 import { tagEra } from "@/lib/era";
+import { STATS } from "@/lib/stats";
 
 // the bay: moving water (a few wind swells + chop, sun glint from the real light, sky from the env map),
 // boats that differ by era, fog rolling over the marin headlands and in through the gate, and the
@@ -275,6 +276,8 @@ function getBay() {
   group.add(jetties());
   const b = boats(); for (const x of b) group.add(x.mesh);
   const f = fog(); for (const x of f) group.add(x.mesh);
+  STATS.boats = { "1915": b.filter((x) => x.era === "1915").length, "2026": b.filter((x) => x.era === "2026").length };
+  STATS.fog = f.length; STATS.lagoon = true;
   return (bayRefs = { group, boats: b, banks: f });
 }
 

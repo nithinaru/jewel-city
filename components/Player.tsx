@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import * as THREE from "three";
 import { filmCharacter } from "@/lib/film";
+import { STATS } from "@/lib/stats";
 import { G, hooks, set, useGame } from "@/lib/game";
 import { nearestCard } from "@/lib/cards";
 import { BORDER, distance, inside, nearestSafe, resolve, solidAt, topAt } from "@/lib/colliders";
@@ -253,11 +254,13 @@ export default function Player() {
     walker.root.position.copy(render);
     walker.root.rotation.y = S.heading;
     walker.update(pose, G.speed, t, G.pitch);
+    STATS.pose = pose;
 
     // --- lantern + a soft rim from behind the camera so you're readable at night
     const night = G.lamps;
     walker.hand.getWorldPosition(tmp);
     lantern.position.copy(tmp); lantern.intensity = night * 7;
+    STATS.lantern = lantern.intensity;
     rim.position.set(render.x - fx * 1.4, render.y + 1.9, render.z - fz * 1.4); rim.intensity = night * 7;
     lanternGlow.emissiveIntensity = night * 4;
 

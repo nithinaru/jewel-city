@@ -1,3 +1,4 @@
+import { STATS } from "@/lib/stats";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { proceduralWalker, type Pose, type Walker } from "./walker";
@@ -141,6 +142,7 @@ export const getWalker = (): Walker => {
       r.hand.add(lanternMesh());
       root.remove(proc.root); root.add(r.root);
       real = r;
+      STATS.model = "rigged";
     }).catch((err) => console.warn("[jc] character didn't load, keeping the simple one", err));
   }
   return w;

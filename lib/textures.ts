@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import { STATS } from "./stats";
 
 // cc0 pbr sets from poly haven, ktx2 (basis) so they stay compressed on the gpu. each set's albedo is used as
 // a detail layer on top of the palette color (the guérin colors stay), plus its normal + roughness.
@@ -24,6 +25,7 @@ export function loadTextures(gl: THREE.WebGLRenderer) {
       t.anisotropy = 8;
       t.colorSpace = k === "diff" ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       TEX[s][k].value = t;
+      STATS.tex++;
     }, undefined, (e) => console.warn(`[jc] texture ${s}_${k} failed`, e));
   }
 }

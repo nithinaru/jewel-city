@@ -6,6 +6,7 @@ import { finish, U } from "@/lib/materials";
 import { tagEra } from "@/lib/era";
 import { streetProps } from "@/lib/streets";
 import { addSolidCircles } from "@/lib/solid";
+import { STATS } from "@/lib/stats";
 
 // 2026 street furniture: cobra-head streetlights + parked cars along the real streets (lib/streets.ts)
 const { lamps, cars } = streetProps();
@@ -88,6 +89,7 @@ export function getStreets() {
   heads.castShadow = false;
   g.add(heads);
   tagEra(g, "2026");
+  STATS.lamps = lamps.length; STATS.cars = cars.length;
   return (streetsGroup = g);
 }
 

@@ -1,3 +1,4 @@
+import { gridsBuilt } from "./solid";
 import { useSyncExternalStore } from "react";
 import * as THREE from "three";
 import type { TimeKey } from "./look";
@@ -5,12 +6,14 @@ import { BORDER, setSolidEra } from "./colliders";
 import { findSpot, SPOTS } from "./spots";
 
 let pendingSpot: string | null = null;
+// called once at mount (spot without collision) and again once the grids exist (spot moved clear of walls)
 export function resolveStart() {
   const at = pendingSpot ? findSpot(pendingSpot) : null;
-  pendingSpot = null;
+  if (gridsBuilt()) pendingSpot = null;
   if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
 }
 import { FILM_DURATION, filmEra, filmTime } from "./film";
+import { STATS } from "./stats";
 
 // one mutable game state. per-frame stuff (player, camera) is mutated in place; things the ui shows go
 // through set() so react re-renders
@@ -99,6 +102,8 @@ if (typeof window !== "undefined") {
   get("character", () => G.character); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
   get("border", () => ({ ...BORDER }));
   get("layers", () => ({ palaces: G.eraT, marina: 1 - G.eraT, bridge: 1 - G.eraT, fineArts: 1 }));
+  get("model", () => STATS.model); get("pose", () => STATS.pose); get("lantern", () => STATS.lantern);
+  get("world", () => ({ tex: STATS.tex, houses: STATS.houses, boats: { ...STATS.boats }, lamps: STATS.lamps, cars: STATS.cars, fog: STATS.fog, lagoon: STATS.lagoon }));
   get("mode", () => G.mode); get("speed", () => G.speed); get("pitch", () => G.pitch);
   get("locked", () => typeof document !== "undefined" && !!document.pointerLockElement);
   get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { t: G.film.t, duration: G.film.duration } : null));

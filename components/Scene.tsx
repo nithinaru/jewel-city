@@ -15,7 +15,7 @@ import Palaces, { FineArts, windowGlow } from "./world/Palaces";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
-import { buildGrids, setSolidEra } from "@/lib/colliders";
+import { buildGrids, gridsBuilt, setSolidEra } from "@/lib/colliders";
 import { MORPH_AT, filmEra, filmShot, filmTime } from "@/lib/film";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
@@ -303,7 +303,8 @@ function Ticker() {
     if (process.env.NODE_ENV !== "production") Object.assign(window, { __r3f: state, __U: U });
     if (!G.film) U.uTime.value += Math.min(dt, 0.05);
     // tests wait for this: set after a couple of real frames so shadows + env are in
-    if (++frames.current === 3) document.body.dataset.ready = "1";
+    // ready = a real frame drawn and the world solid (collision grids built, ?spot= placed clear of walls)
+    if (++frames.current >= 3 && gridsBuilt() && !document.body.dataset.ready) document.body.dataset.ready = "1";
   });
   return null;
 }
@@ -312,7 +313,7 @@ export default function Scene() {
   useState(() => { snapLook(G.time); applyLook(CUR); resolveStart(); return G.time; }); // lib/game.ts already read ?time / ?film
   // both eras' collision grids, off the critical path (a ?spot= link already built the one it needed)
   useEffect(() => {
-    const id = setTimeout(() => { const t0 = performance.now(); buildGrids(); console.info(`[jc] collision grids ${(performance.now() - t0).toFixed(0)} ms`); }, 50);
+    const id = setTimeout(() => { const t0 = performance.now(); buildGrids(); resolveStart(); console.info(`[jc] collision grids ${(performance.now() - t0).toFixed(0)} ms`); }, 50);
     return () => clearTimeout(id);
   }, []);
   const envTime = useGame((g) => g.envTime);

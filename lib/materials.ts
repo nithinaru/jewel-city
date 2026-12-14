@@ -134,7 +134,7 @@ export const PAL = {
 export const MAT = {
   travertine: () => finish({ color: PAL.travertine, grain: 0.07, grainScale: 0.45, courses: 1.25, flood: 0.85, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
   travertinePlain: () => finish({ color: PAL.travertine, grain: 0.06, grainScale: 0.5, flood: 0.85, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
-  tower: () => finish({ color: PAL.travertine, grain: 0.06, grainScale: 0.5, courses: 1.1, flood: 1.6, contact: 0.2, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
+  tower: () => finish({ color: PAL.travertine, grain: 0.06, grainScale: 0.5, courses: 1.1, flood: 1.6, contact: 0.2, tex: "plaster", texScale: 2.6, texAmt: 0.4, texN: 0.6 }),
   towerTrim: () => finish({ color: "#e8dcc0", grain: 0.04, flood: 1.7, tex: "plaster", texScale: 2.0, texAmt: 0.5 }),
   recess: () => finish({ color: PAL.pink, grain: 0.05, flood: 0.25, recess: 0.22, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
   shadowBlue: () => finish({ color: PAL.ultramarine, grain: 0.04, flood: 0.1, recess: 0.15, tex: "plaster", texScale: 2.0, texAmt: 0.35 }),
@@ -146,7 +146,7 @@ export const MAT = {
   turquoise: () => finish({ color: PAL.turquoise, roughness: 0.6, grain: 0.04, flood: 0.9, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
   pink: () => finish({ color: PAL.pink, grain: 0.06, courses: 1.25, flood: 0.55, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
   // tower-only finishes: flood > 1.2 puts them on the roof searchlights, not the low wall floods
-  towerCore: () => finish({ color: "#c9b18c", grain: 0.05, flood: 1.25, contact: 0.1, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
+  towerCore: () => finish({ color: "#c9b18c", grain: 0.05, flood: 1.25, contact: 0.1, tex: "plaster", texScale: 2.6, texAmt: 0.4, texN: 0.6 }),
   towerGold: () => finish({ color: PAL.domeGold, roughness: 0.4, metalness: 0.3, grain: 0.04, flood: 1.5, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
   // the plates' red + green accents on the tower, red pointed domes, terracotta sculpture
   towerRed: () => finish({ color: "#a8382c", roughness: 0.7, grain: 0.06, flood: 1.3, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
