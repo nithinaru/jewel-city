@@ -90,6 +90,7 @@ function mats() {
 
 // the palaces you can walk into (the hall inside is built in Halls.tsx)
 export const OPEN_PALACES = new Set(["palace_of_transportation"]);
+export const HORT_DRUM = world.horticulture.domeD / 2 + 4.5; // outer radius of the conservatory drum
 // how far the portal opening reaches along a facade, so the plinth and inner wall leave a gap for it
 const PORTAL_GAP = 13;
 // facade() puts the portal on the middle bay, which is a half bay off center when the bay count is even
@@ -154,18 +155,41 @@ function horticulture(b: Builder, M: ReturnType<typeof mats>) {
   const [x, z] = world.horticulture.pos;
   const [L, D] = world.horticulture.size;
   const R = world.horticulture.domeD / 2, top = world.horticulture.domeH;
-  b.box(M.trim, x, 0, z, L + 2, 1.2, D + 2);
-  b.box(M.stone, x, 1.2, z, L, 12, D * 0.8);
-  b.box(M.trim, x, 13.2, z, L + 1.5, 0.9, D * 0.8 + 1.5);
-  b.prism(M.glass, x, 14.1, z, L - 4, D * 0.7, 6);
-  b.cyl(M.stone, x, 1.2, z, R + 4, R + 4.5, 20, 32);
-  b.cyl(M.trim, x, 21.2, z, R + 5, R + 4.6, 1.2, 32);
+  // the wings either side of the dome stay solid; the dome itself is open (Conservatory.tsx fills it)
+  const DR = HORT_DRUM, wingL = L / 2 - DR + 2;
+  for (const sd of [-1, 1]) {
+    const cx = x + sd * (DR - 2 + wingL / 2);
+    b.box(M.trim, cx, 0, z, wingL + 1, 1.2, D + 2);
+    b.box(M.stone, cx, 1.2, z, wingL, 12, D * 0.8);
+    b.box(M.trim, cx, 13.2, z, wingL + 0.75, 0.9, D * 0.8 + 1.5);
+    b.prism(M.glass, cx, 14.1, z, wingL - 2, D * 0.7, 6);
+  }
+  // the drum: a ring of wall, broken north and south for the two entrances
+  const N = 48, seg = (2 * Math.PI * (DR - 0.75)) / N + 0.15;
+  for (let k = 0; k < N; k++) {
+    const a = ((k + 0.5) / N) * Math.PI * 2, cx = x + Math.cos(a) * (DR - 0.75), cz = z + Math.sin(a) * (DR - 0.75);
+    const door = Math.abs(Math.cos(a)) < 0.2;
+    if (!door) b.box(M.stone, cx, 0, cz, seg, 21.2, 1.5, -a + Math.PI / 2);
+    else b.box(M.stone, cx, 9, cz, seg, 12.2, 1.5, -a + Math.PI / 2); // over the doorway
+    b.box(M.trim, x + Math.cos(a) * (DR + 0.1), door ? 8.4 : 0, z + Math.sin(a) * (DR + 0.1), seg, door ? 0.6 : 1.2, 0.6, -a + Math.PI / 2);
+  }
+  b.cyl(M.trim, x, 21.2, z, R + 5, R + 4.6, 1.2, 32, true);
+  const lid = new THREE.RingGeometry(R - 0.2, DR + 0.6, 48, 1).rotateX(-Math.PI / 2);
+  b.add(M.trim, lid, x, 22.4, z);
+  b.add(M.trim, lid.clone().rotateX(Math.PI), x, 22.35, z);
   ribbedDome(b, M.glass, M.copper, x, 22.4, z, R, top - 22.4 - 6.4, 28, 40); // glass dome on copper ribs
   b.cyl(M.copper, x, top - 6.4, z, 4.8, 3.6, 6.4, 16); // "the basket atop is over thirty-three feet in diameter"
   // eight smaller domes and half-domes around it (official guide)
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
     const dx = Math.cos(a) * (R + 12), dz = Math.sin(a) * (R + 6) * 0.9;
+    if (k === 2 || k === 6) { // north + south: the entrances into the dome, a columned porch instead
+      const sz = Math.sign(dz), pz = z + sz * (DR + 3.5);
+      for (const cx of [-5.5, -2, 2, 5.5]) b.cyl(M.trim, x + cx, 0, pz, 0.55, 0.65, 12, 12);
+      b.box(M.trim, x, 12, pz, 13.5, 1.4, 3.2);
+      b.box(M.stone, x, 13.4, pz, 12.5, 2.2, 2.6);
+      continue;
+    }
     b.cyl(M.stone, x + dx, 1.2, z + dz, 5, 5, 14, 16);
     b.dome(M.glass, x + dx, 15.2, z + dz, 5, 5, 16);
   }
@@ -221,7 +245,8 @@ function courtArches(b: Builder, M: ReturnType<typeof mats>) {
 export function buildPalaces() {
   const b = new Builder();
   const M = mats();
-  world.palaces.forEach((p, i) => palace(b, M, p, i));
+  // horticulture has its own shape (glass dome, low wings): horticulture() below, not the standard palace box
+  world.palaces.forEach((p, i) => { if (p.id !== "palace_of_horticulture") palace(b, M, p, i); });
   horticulture(b, M);
   festivalHall(b, M);
   courtArches(b, M);
@@ -230,7 +255,14 @@ export function buildPalaces() {
 
 // built once, shared by the renderer and the collision grid (the palace of fine arts is in FineArts.tsx)
 let palacesGroup: THREE.Group | null = null;
-export const getPalaces = () => (palacesGroup ??= tagEra(buildPalaces().group(), "1915") as THREE.Group);
+export const getPalaces = () => {
+  if (palacesGroup) return palacesGroup;
+  const g = buildPalaces().group();
+  // glass lets the sun through: no hard shadow from the domes and skylights (the conservatory is sunlit)
+  const glass = MAT.glass();
+  g.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material === glass) o.castShadow = false; });
+  return (palacesGroup = tagEra(g, "1915") as THREE.Group);
+};
 registerSolid("1915", getPalaces);
 
 export default function Palaces() {

@@ -253,13 +253,13 @@ lampGlobe.userData.jcSolo = true;
 
 // three palms the fair planted (canary island date, fan, date), two shapes each: frond count, droop and a
 // bent trunk differ, so rows don't read as one stamped tree
-type PalmKind = "canary" | "fan" | "date";
+export type PalmKind = "canary" | "fan" | "date";
 const PALM = {
   canary: { h: 9.5, r: 0.5, fronds: 22, len: 5.2, wid: 0.9, droop: 0.35, flare: 1.25 },
   fan: { h: 15, r: 0.24, fronds: 16, len: 2.8, wid: 1.3, droop: 0.2, flare: 1.0 },
   date: { h: 12, r: 0.32, fronds: 18, len: 4.2, wid: 0.75, droop: 0.5, flare: 1.1 },
 };
-function palmGeometry(kind: PalmKind, variant: number) {
+export function palmGeometry(kind: PalmKind, variant: number) {
   const b = new Builder();
   const trunkMat = MAT.trunk(), leaf = MAT.foliage();
   const P = PALM[kind], h = P.h * (variant ? 0.88 : 1), r = P.r;

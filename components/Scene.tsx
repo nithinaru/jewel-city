@@ -20,6 +20,7 @@ import Expo from "./world/Expo";
 import Life from "./world/Life";
 import Halls from "./world/Halls";
 import Gallery from "./world/Gallery";
+import Conservatory from "./world/Conservatory";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
@@ -387,6 +388,7 @@ export default function Scene() {
       <Expo />
       <Halls />
       <Gallery />
+      <Conservatory />
       <Life />
       <Marina />
       <Bridge />

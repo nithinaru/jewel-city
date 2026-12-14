@@ -22,6 +22,8 @@ const FRAMED: Record<string, { x: number; z: number; yaw: number }> = {
   ford_line: at(124, -204.5, 150, -213),
   // in the fine arts galleries: the north room, looking down the line of doorways
   fine_arts_galleries: at(-625.9, 4.7, -652.6, -27.7),
+  // under the horticulture dome, just in from the garden door, looking at the pool
+  horticulture_dome: at(-349.5, 173.3 + 22, -349.5, 173.3),
 };
 
 // walks round the landmark from the preferred side until there's open ground (whatever era is solid)

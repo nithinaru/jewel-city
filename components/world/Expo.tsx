@@ -258,7 +258,7 @@ function pennantMaterial() {
 }
 
 // flower beds: the color is painted per pixel from noise (reds, golds, pinks, whites over green)
-function bedMaterial() {
+export function bedMaterial() {
   const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9 });
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP;").replace("#include <project_vertex>", `#include <project_vertex>
