@@ -11,7 +11,8 @@ Order from Nithin's inbox: B ambient life, A.1 interiors, A.2 sculpture, A.4-A.6
   - Every other palace portal shows a lit, busy hall through one shader panel per portal (booths, skylights, crowd at three depths). It glows at night.
 - **A.2, sculpture** (`Sculpture.tsx`): Nations of the East (horse, camel, elephant with howdah, camel, horse) and of the West (prairie schooner, oxen, Spirit of Enterprise), the Column of Progress (Konti frieze, Adventurous Bowman), End of the Trail, Pioneer Mother, El Dorado.
 - **A.4/A.5, people and events**: Sousa's bandstand in the Court of Abundance with band and audience, the Liberty Bell in the Pennsylvania building with a line, Art Smith looping over the bay (smoke by day, fire trail at night) with the crowd on the esplanade, guides with parties, photographers aiming at the tower.
-- **A.6, cards**: Ford line, Liberty Bell, Column of Progress, Fountain of Energy, each with a cited fact. The Zone card sits at the Zone gate.
+- **A.6, cards**: Ford line, Liberty Bell, Column of Progress, Fountain of Energy, each with a cited fact. The Zone card (text + Aeroscope photo in facts.json) has no spot yet because the Zone isn't built.
+- **A.3, the Zone: not shipped.** A first pass is written: gate, facades with concession signs, the Aeroscope arm, the scenic railway, the Grand Canyon pueblo, the Canal building and Toyland. But the Zone ran 3,000 ft east of Fillmore, which is past our ground and walk border (x ~606). Out there it floats on bare haze and reads dark at night. Doing it right means extending the 1915 ground, the 2026 city and the border east. Held back to keep launch day stable. No source found for a Ferris wheel, so it isn't in the draft.
 
 Honest notes:
 - The Ford line runs faster than real life. Macomber says "one every ten minutes", the Blue Book says "one each hour"; both are logged in facts.json as a disagreement.
