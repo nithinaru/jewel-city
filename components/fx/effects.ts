@@ -41,13 +41,17 @@ const fogFrag = /* glsl */ `
     float k = uFalloff * rd.y * dist;
     float integ = uDensity * exp(-uFalloff * h0) * dist * (abs(k) > 1e-4 ? (1.0 - exp(-k)) / k : 1.0);
     float f = 1.0 - exp(-integ);
+    // the golden gate is the 2026 hero: let it cut through the haze more than the hills behind it
+    vec2 bs = vec2(${world.bridge.south[0].toFixed(1)}, ${world.bridge.south[1].toFixed(1)}), be = vec2(${world.bridge.north[0].toFixed(1)}, ${world.bridge.north[1].toFixed(1)}) - bs;
+    float bu = clamp(dot(wp.xz - bs, be) / dot(be, be), 0.0, 1.0);
+    f *= 1.0 - 0.5 * step(length(wp.xz - bs - be * bu), 45.0) * step(3.0, wp.y);
     float mu = max(dot(rd, uSunDir), 0.0);
     vec3 fc = uFogColor + uSunColor * (pow(mu, 8.0) * 0.45 + pow(mu, 40.0) * 0.5);
     vec3 col = mix(inputColor.rgb, fc, clamp(f, 0.0, 0.97)) + glows(uCamPos, rd, dist);
     // soft world edge: past r0 everything melts into haze, except tall, far silhouettes rising above it
     float rad = length(wp.xz - uBorder.xy);
     float edge = smoothstep(uBorder.z - 90.0, uBorder.w - 30.0, rad) * smoothstep(4.0, 34.0, dist); // the walker stays crisp
-    edge *= 1.0 - smoothstep(12.0, 70.0, wp.y) * smoothstep(uBorder.w + 300.0, uBorder.w + 900.0, rad);
+    edge *= 1.0 - smoothstep(1.0, 26.0, wp.y) * smoothstep(uBorder.w + 300.0, uBorder.w + 900.0, rad); // bridge + headlands stand clear
     col = mix(col, uHaze, edge * 0.96);
     outputColor = vec4(col * uExposure, inputColor.a);
   }

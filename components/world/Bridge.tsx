@@ -10,11 +10,12 @@ import world from "@/lib/world.json";
 // sizes are the bridge's published ones: 227 m towers, 1,280 m main span, deck ~67 m over the water,
 // 343 m side spans. it's mostly a silhouette through the haze, so it's chunky on purpose
 const TOWER = 227, DECK = 67, SIDE = 343, DECK_W = 27;
-const ORANGE = "#b8412f"; // international orange, a touch darker: it's always seen through the haze
+const ORANGE = "#c0402e"; // international orange
 
 function build() {
   const b = new Builder();
-  const steel = finish({ color: ORANGE, roughness: 0.7, grain: 0.05, flood: 0.4 });
+  // a little self-glow: seen into the low sun it would go grey-brown, and the paint is what you recognise
+  const steel = finish({ color: ORANGE, roughness: 0.6, grain: 0.05, flood: 0.4, emissive: ORANGE, emissiveIntensity: 0.16 });
   const dark = finish({ color: "#5c2a22", roughness: 0.8, grain: 0.04 });
   const lights = new THREE.MeshStandardMaterial({ color: "#2a2018", emissive: "#ffbf6a", emissiveIntensity: 0 });
   lights.userData.jcSolo = true;

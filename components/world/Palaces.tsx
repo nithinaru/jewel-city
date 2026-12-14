@@ -4,6 +4,9 @@ import { tagEra } from "@/lib/era";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { MAT } from "@/lib/materials";
+import { cypress, leafMaterial } from "@/lib/trees";
+
+const PORTAL_CYPRESS = cypress(14, 1.25);
 import world from "@/lib/world.json";
 
 const FT = 0.3048;
@@ -58,7 +61,7 @@ function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, 
     // a pair of cypresses in front of the portal ("like sentinels in front of the arches")
     for (const s of [-1, 1]) {
       const off = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(s * 9.5);
-      b.lathe(M.cypress, cx + dir.x * 5 + off.x, 0, cz + dir.z * 5 + off.z, [[0, 0], [0.9, 0.6], [1.35, 3], [1.3, 7], [0.85, 11], [0.3, 13.5], [0, 14.2]], 10);
+      b.add(leafMaterial(), PORTAL_CYPRESS, cx + dir.x * 5 + off.x, 0, cz + dir.z * 5 + off.z, ry + s);
     }
   }
 }

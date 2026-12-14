@@ -57,7 +57,7 @@ test("T cycles golden → blue → night; night looks like the 1915 night photos
 
   // purple haze down at the beam bases (above the scintillator, just over the skyline)
   const [sx, sz] = world.scintillator.pos;
-  const base = await project(page, sx, 40, sz);
+  const base = await project(page, sx, 90, sz); // 40 m is hidden behind the colonnade from every garden spot
   const haze = mean(await pixels(page, box(page, base.x, base.y, 60, 30)));
   expect(haze.r > haze.g * 1.08 && haze.b > haze.g * 1.08, "haze is purple").toBe(true);
   expect(haze.lum, "haze is lighter than the sky above").toBeGreaterThan(skyN.lum + 0.03);

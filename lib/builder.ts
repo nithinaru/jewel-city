@@ -9,8 +9,8 @@ export class Builder {
   private e = new THREE.Euler();
 
   add(mat: THREE.Material, g: THREE.BufferGeometry, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s: [number, number, number] = [1, 1, 1]) {
-    const geo = g.index ? g.toNonIndexed() : g;
-    for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "uv"].includes(k)) geo.deleteAttribute(k);
+    const geo = g.index ? g.toNonIndexed() : g.clone(); // never move a shared geometry in place
+    for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "uv", "color"].includes(k)) geo.deleteAttribute(k);
     if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((geo.attributes.position.count) * 2), 2));
     this.e.set(rx, ry, rz, "YXZ");
     this.q.setFromEuler(this.e);

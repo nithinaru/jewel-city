@@ -11,6 +11,9 @@ export type Era = "1915" | "2026";
 
 // where Play drops you: the west pool terrace in the south gardens, looking up at the tower
 export const START = { x: -30, z: 138.6, yaw: -0.214 };
+// ?era=2026 with no spot: marina blvd by the green, houses on the left, the golden gate ahead (from inside the
+// district real house heights hide the bridge, so the green is where you actually see it)
+export const START_2026 = { x: -200, z: -373, yaw: 1.3 };
 
 export const G = {
   started: false,
@@ -65,6 +68,7 @@ if (typeof window !== "undefined") {
   if (era === "2026") { G.era = "2026"; G.eraT = 0; setSolidEra("2026"); }
   const at = spot ? findSpot(spot) : null;
   if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
+  else if (era === "2026") { G.player.set(START_2026.x, 0, START_2026.z); G.yaw = START_2026.yaw; }
   if (q.get("film") === "1") {
     const t = Math.min(FILM_DURATION, Math.max(0, Number(q.get("t") ?? 0) || 0));
     G.film = { t, duration: FILM_DURATION, paused: q.has("t") };

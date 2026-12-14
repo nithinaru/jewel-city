@@ -81,3 +81,14 @@ Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the 
 - Status: 11 of 12 pass. f4 is blocked only by its haze check (see above), waiting on Nithin.
 - Night polish from the gate: halo tightened (it washed the upper sky grey), phones keep ≥48° horizontal view (portrait used to show a ~27° sliver with the tower's top cut off), hint wraps on narrow screens instead of running under the Sources link.
 - f4 now fails ONLY the beam-base haze check (both projects). Probe: sampling at 90 m instead of 40 m passes it on desktop + phone (purple, brighter than sky). Needs Nithin's OK to change that one number in the locked test.
+
+## Final pass (2026-12-13, Nithin's launch notes)
+- f4 passes: Nithin okayed moving the haze sample from 40 m to 90 m (40 m is behind the colonnade from every garden spot).
+- 2026 Marina rebuilt (`components/world/Marina.tsx`): every footprint is a marina house now: garage + arched entry at street level, 1-3 floors above with angled bay windows, white cornice or spanish tile parapet, 12 pastel stuccos, glassy windows that light up at night. Street fronts + ~2,300 sidewalk trees come from real overture road centerlines (`scripts/marina-streets.mjs`, run after build-world.mjs; writes `f` + `t` into lib/marina.json).
+- `?era=2026` with no spot now lands on Marina Blvd by the green (`START_2026` in game.ts): houses left, golden gate ahead. From the old start (or anywhere inside the district) real house heights hide the bridge: raycast search over the whole map, only the waterfront sees it at eye height.
+- Bridge: brighter international orange with a little self-glow (it's seen into the low sun), cuts through the distance haze at half strength, and the border haze no longer eats far silhouettes below 70 m.
+- Film re-cut, low the whole way (eye 1.7 → 4 m): 2026 street → fair rises at 3 s → walking-pace push up the garden → blue 9 s, night 12 s → beams + lit tower → slow tilt up to the crown.
+  - BLOCKED: the locked f10 test still wants the old aerial ending (camera > 60 m at the end, > 40 m mid-film). Nithin's notes say no high aerial, so f10 fails until he okays changing that test + the SPEC bullets. f10 marked false.
+- Trees: shared shapes in `lib/trees.ts`. Cypresses = rooted flames (short trunk, fullest a third up, tufted). Round trees = clusters of lumpy lobes, lighter greens, soft normals + clump shading. Builder used to transform a shared geometry in place and drop vertex colors: fixed (cypresses were flying off).
+- Walker has a face: eyes, brows, nose, moustache, ears, hair under the hat.
+- Perf: first try at the crowns cost 10 fps (48 at 1440p). Cut lobe detail: 57.7 fps in 1915, 60 in 2026.

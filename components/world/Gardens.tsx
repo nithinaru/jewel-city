@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { addTrunks, trunksDone } from "@/lib/colliders";
 import { MAT, NOISE_GLSL, PAL, U } from "@/lib/materials";
+import { cypress, leafMaterial, leafyTree } from "@/lib/trees";
 import world from "@/lib/world.json";
 import Water from "./Water";
 
@@ -180,7 +181,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 function buildGardens() {
   const root = new THREE.Group();
   const b = new Builder();
-  const stone = MAT.travertine(), trim = MAT.travertinePlain(), lamp = MAT.lamp(), cyp = MAT.cypress(), burnt = MAT.burnt(), statue = MAT.statue();
+  const stone = MAT.travertine(), trim = MAT.travertinePlain(), lamp = MAT.lamp(), burnt = MAT.burnt(), statue = MAT.statue();
   const [fx, fz] = GARDEN.fountain;
   // pool copings + balustrades
   for (const s of [-1, 1]) {
@@ -225,9 +226,12 @@ function buildGardens() {
     b.box(statue, fx + Math.cos(a) * 7.5, 0, fz + Math.sin(a) * 7.5, 1.2, 1.8, 1.2);
   }
   // cypress pairs along the main axis + the forecourt
+  const cyps = [cypress(12.5, 1.15), cypress(13.5, 1.05), cypress(11.5, 1.2)], leaf = leafMaterial();
+  let ci = 0;
   for (let z = GARDEN.z0 + 12; z < GARDEN.z1 - 8; z += 16) for (const s of [-1, 1]) {
     if (Math.abs(z - fz) < 36) continue;
-    b.lathe(cyp, s * 12, 0, z, [[0, 0], [0.8, 0.5], [1.2, 2.5], [1.15, 6], [0.75, 9.5], [0.25, 11.6], [0, 12.2]], 10);
+    const k = ci++, sy = 0.92 + ((k * 7) % 5) * 0.04;
+    b.add(leaf, cyps[k % 3], s * 12, 0, z, k * 1.7, 0, 0, [1, sy, 1]);
   }
   // lamp standards along the walks
   for (const x of [-180, -110, -40, 40, 110, 175]) for (let z = GARDEN.z0 + 20; z < GARDEN.z1; z += 34) {
@@ -270,22 +274,15 @@ function buildGardens() {
   buckets.forEach((list, key) => root.add(instanced(palmGeometry(key.slice(0, -1) as PalmKind, Number(key.slice(-1))), scatter(list))));
 
   // round trees (eucalyptus / acacia) in clumps along the garden edges and behind the green wall
-  const tb = new Builder();
-  const crown = new THREE.IcosahedronGeometry(1, 2);
-  const pos = crown.attributes.position;
-  for (let k = 0; k < pos.count; k++) {
-    const v = new THREE.Vector3().fromBufferAttribute(pos, k);
-    v.multiplyScalar(1 + (Math.sin(v.x * 5.1) * Math.cos(v.z * 4.3 + v.y * 3.0)) * 0.12);
-    pos.setXYZ(k, v.x, v.y * 0.85, v.z);
-  }
-  crown.computeVertexNormals();
-  tb.cyl(MAT.trunk(), 0, 0, 0, 0.22, 0.35, 4, 7);
-  tb.add(MAT.cypress(), crown, 0, 6.5, 0, 0, 0, 0, [4.2, 4.6, 4.2]);
+  const crowns = [leafyTree({ h: 10.5, r: 3.9, green: "#6a8c45", seed: 3, detail: 1, lobes: 13 }), leafyTree({ h: 9.5, r: 3.5, green: "#79924a", seed: 19, detail: 1, lobes: 12 })];
   const trees: [number, number, number, number][] = [];
   for (let i = 0; i < 90; i++) trees.push([-300 + rnd() * 560, GARDEN.z1 + 12 + rnd() * 40, 0.8 + rnd() * 0.6, rnd() * 6.28]);
   for (let i = 0; i < 26; i++) trees.push([-252 + rnd() * 10, GARDEN.z0 + rnd() * (GARDEN.z1 - GARDEN.z0), 0.7 + rnd() * 0.5, rnd() * 6.28]);
   for (let i = 0; i < 26; i++) trees.push([210 + rnd() * 10, GARDEN.z0 + rnd() * (GARDEN.z1 - GARDEN.z0), 0.7 + rnd() * 0.5, rnd() * 6.28]);
-  root.add(instanced(tb.meshes(), scatter(trees)));
+  crowns.forEach(({ crown, trunk }, v) => {
+    const mine = scatter(trees.filter((_, i) => i % 2 === v));
+    root.add(instanced([new THREE.Mesh(trunk, leafMaterial("bark")), new THREE.Mesh(crown, leafMaterial())], mine));
+  });
   for (const [x, z, s] of trees) trunks.push([x, z, 0.35 * s]);
   addTrunks(trunks);
   trunksDone();

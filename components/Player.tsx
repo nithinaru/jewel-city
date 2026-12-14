@@ -29,6 +29,16 @@ function makeCharacter() {
   add(new THREE.CylinderGeometry(0.06, 0.07, 0.08, 10), shirt, body, 0, 1.52, 0); // collar
   const head = add(new THREE.SphereGeometry(0.11, 14, 12), skin, body, 0, 1.64, 0);
   head.scale.set(1, 1.1, 1);
+  // a face hint (front is -z): eyes, nose, a 1915 moustache, ears, hair under the hat
+  const dark = m("#241a14", 0.6), hair = m("#3a2a1e", 0.9);
+  for (const s of [-1, 1]) {
+    add(new THREE.SphereGeometry(0.014, 8, 6), dark, body, s * 0.038, 1.668, -0.098);
+    add(new THREE.BoxGeometry(0.034, 0.008, 0.01), dark, body, s * 0.04, 1.692, -0.1); // brows
+    add(new THREE.SphereGeometry(0.022, 8, 6), skin, body, s * 0.108, 1.645, 0).scale.set(0.5, 1, 0.8);
+  }
+  add(new THREE.ConeGeometry(0.016, 0.04, 6), skin, body, 0, 1.643, -0.112).rotation.x = -Math.PI / 2;
+  add(new THREE.CapsuleGeometry(0.009, 0.05, 3, 6), hair, body, 0, 1.612, -0.104).rotation.z = Math.PI / 2;
+  add(new THREE.SphereGeometry(0.112, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, body, 0, 1.655, 0.012).scale.set(1.02, 0.95, 1.02);
   // straw boater: flat crown + wide brim + black band
   add(new THREE.CylinderGeometry(0.2, 0.2, 0.015, 20), straw, body, 0, 1.73, 0);
   add(new THREE.CylinderGeometry(0.115, 0.12, 0.08, 18), straw, body, 0, 1.78, 0);
