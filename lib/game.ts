@@ -12,7 +12,8 @@ export function resolveStart() {
   if (gridsBuilt()) pendingSpot = null;
   if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
 }
-import { FILM_DURATION, filmCharacter, filmEra, filmTime } from "./film";
+import { FILM_DURATION, filmCharacter, filmEra, filmTime, setReel } from "./film";
+import { SHOTS } from "./reel";
 import { STATS } from "./stats";
 import { PERF } from "./perf";
 
@@ -84,8 +85,11 @@ if (typeof window !== "undefined") {
   pendingSpot = spot;
   if (era === "2026") { G.player.set(START_2026.x, 0, START_2026.z); G.yaw = START_2026.yaw; }
   if (q.get("film") === "1") {
-    const t = Math.min(FILM_DURATION, Math.max(0, Number(q.get("t") ?? 0) || 0));
-    G.film = { t, duration: FILM_DURATION, paused: q.has("t") };
+    const shot = SHOTS[q.get("shot") ?? ""] ?? null;
+    setReel(shot);
+    const dur = shot?.dur ?? FILM_DURATION;
+    const t = Math.min(dur, Math.max(0, Number(q.get("t") ?? 0) || 0));
+    G.film = { t, duration: dur, paused: q.has("t") };
     G.character = false; G.started = true;
     const e = filmEra(t), tm = filmTime(t);
     G.era = e.era; G.eraT = e.eraT; setSolidEra(e.era);
@@ -112,6 +116,7 @@ if (typeof window !== "undefined") {
   jc.teleport = (x: number, z: number, yaw: number) => hooks.teleport?.(x, z, yaw);
   jc.project = (x: number, y: number, z: number) => hooks.project?.(x, y, z);
   jc.view = (...v: number[]) => hooks.view?.(v.length ? v : null);
+  jc.filmT = (t: number) => { if (G.film) { G.film.t = t; G.film.paused = true; } }; // capture scripts step the clock
   jc.inside = (x: number, z: number) => hooks.inside?.(x, z) ?? false;
   (window as unknown as { __jc: unknown }).__jc = jc;
 }

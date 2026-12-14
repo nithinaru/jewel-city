@@ -6,6 +6,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { tagEra } from "@/lib/era";
 import { Builder } from "@/lib/builder";
 import { MAT, U, finish } from "@/lib/materials";
+import { G } from "@/lib/game";
 import { registerSolid } from "@/lib/solid";
 import { SPOT3 } from "@/lib/spots3";
 import world from "@/lib/world.json";
@@ -253,7 +254,7 @@ function biplane() {
 }
 function ArtSmith() {
   const parts = useMemo(() => smith(), []);
-  useFrame(({ clock }) => tickSmith(clock.elapsedTime));
+  useFrame(({ clock }) => tickSmith(G.film ? U.uTime.value : clock.elapsedTime));
   return <primitive object={parts.g} />;
 }
 let smithParts: { g: THREE.Group; plane: THREE.Mesh; geo: THREE.BufferGeometry; hist: THREE.Vector3[]; last: number } | null = null;
@@ -286,10 +287,11 @@ function tickSmith(t: number) {
     const p = smithPos(t, new THREE.Vector3()), ahead = smithPos(t + 0.05, new THREE.Vector3());
     parts.plane.position.copy(p);
     parts.plane.lookAt(ahead);
-    if (t - parts.last > 0.04) {
+    if (Math.abs(t - parts.last) > 0.04) {
+      // the trail is where the plane was: recomputed from the clock, so any frame can be drawn on its own
       parts.last = t;
-      parts.hist.unshift(p.clone().add(ahead.clone().sub(p).normalize().multiplyScalar(-2.4)));
-      if (parts.hist.length > N) parts.hist.pop();
+      const q = new THREE.Vector3(), r = new THREE.Vector3();
+      for (let i = 0; i < N; i++) { smithPos(t - i * 0.04, q); smithPos(t - i * 0.04 + 0.05, r); parts.hist[i] = q.clone().add(r.sub(q).normalize().multiplyScalar(-2.4)); }
       const pos = parts.geo.attributes.position as THREE.BufferAttribute, age = parts.geo.attributes.aAge as THREE.BufferAttribute;
       for (let i = 0; i < N; i++) {
         const h = parts.hist[i];

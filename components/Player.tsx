@@ -66,6 +66,7 @@ function clampBorder(x: number, z: number, b: ReturnType<typeof border>, t: numb
 }
 
 let view: number[] | null = null;
+let filmLast = 0;
 
 export function takeOff() {
   if (G.mode === "glide") return;
@@ -168,7 +169,9 @@ export default function Player() {
       G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0;
       const c = filmCharacter(G.film.t);
       walker.root.visible = !!c; G.character = !!c;
-      if (c) { walker.root.position.copy(c.pos); walker.root.rotation.y = c.yaw; walker.update(c.pose, c.speed, t, c.pitch); }
+      // the walk cycle steps with the film clock, so a frame-by-frame capture plays it at the right speed
+      const fdt = Math.min(0.1, Math.max(0, G.film.t - filmLast)); filmLast = G.film.t;
+      if (c) { walker.root.position.copy(c.pos); walker.root.rotation.order = "YXZ"; walker.root.rotation.set(0, c.yaw, -(c.roll ?? 0)); walker.update(c.pose, c.speed, fdt, c.pitch); }
       placeShadow(lights().blob, c?.pos.x ?? 0, c?.pos.y ?? 0, c?.pos.z ?? 0, !!c);
       return;
     }

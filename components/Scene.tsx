@@ -27,7 +27,7 @@ import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
 import { buildGrids, gridsBuilt, roofAt, setSolidEra } from "@/lib/colliders";
-import { MORPH_AT, filmEra, filmShot, filmTime } from "@/lib/film";
+import { filmEra, filmOrigin, filmShot, filmTime, reelClock, reelFov } from "@/lib/film";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
@@ -110,8 +110,8 @@ function FilmDirector() {
     const cam = state.camera as THREE.PerspectiveCamera;
     filmShot(f.t, cam.position, FILM_TARGET);
     cam.lookAt(FILM_TARGET);
-    if (cam.fov !== 55) { cam.fov = 55; cam.near = 0.5; cam.far = 90000; cam.updateProjectionMatrix(); }
-    U.uTime.value = 40 + f.t; // gems, water and beams move on the film clock too
+    if (cam.fov !== reelFov()) { cam.fov = reelFov(); cam.near = 0.5; cam.far = 90000; cam.updateProjectionMatrix(); }
+    U.uTime.value = 40 + f.t + reelClock(); // gems, water and beams move on the film clock too
   }, -5);
   return null;
 }
@@ -127,7 +127,7 @@ function EraDirector() {
     if (G.film) {
       const e = filmEra(G.film.t);
       set("era", e.era); G.eraT = e.eraT; setSolidEra(e.era);
-      filmShot(MORPH_AT, FILM_ORIGIN, FILM_TMP); // the wave starts where the camera is when it begins
+      filmOrigin(FILM_ORIGIN, FILM_TMP); // the wave starts where the camera is when it begins
       ERA.uEraOrigin.value.set(FILM_ORIGIN.x, FILM_ORIGIN.z);
       MORPH.from = MORPH.to = e.era === "1915" ? 1 : 0; MORPH.p = 1;
     }

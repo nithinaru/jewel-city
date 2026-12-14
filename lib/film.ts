@@ -1,6 +1,13 @@
 import * as THREE from "three";
 import type { TimeKey } from "./look";
 import { solidAt } from "./solid";
+import { reelCamera, reelCharacter, reelEra, type ReelShot } from "./reel";
+
+// the launch reel: when a shot is active, the film functions below play it instead of the main film
+let REEL: ReelShot | null = null;
+export function setReel(s: ReelShot | null) { REEL = s; }
+export const reelFov = () => REEL?.fov ?? 55;
+export const reelClock = () => REEL?.clock ?? 0;
 
 // ?film=1: a fixed 24 s shot for the launch video. everything on screen is a pure function of the film clock,
 // so ?film=1&t=12.5 gives the same frame every run:
@@ -46,6 +53,7 @@ function u(t: number) {
 }
 
 export function filmShot(t: number, pos: THREE.Vector3, target: THREE.Vector3) {
+  if (REEL) { reelCamera(REEL, t, pos, target); return; }
   const k = u(t);
   posCurve.getPoint(k, pos);
   tgtCurve.getPoint(k, target);
@@ -54,13 +62,18 @@ export function filmShot(t: number, pos: THREE.Vector3, target: THREE.Vector3) {
   if (w > 0) { const c = filmCharacter(t); if (c) target.lerp(c.pos, 0.55 * w); }
 }
 
+// where the E wave starts: under the camera the moment it fires
+export function filmOrigin(pos: THREE.Vector3, tmp: THREE.Vector3) { filmShot(REEL ? REEL.morph?.at ?? 0 : MORPH_AT, pos, tmp); }
+
 export function filmEra(t: number) {
+  if (REEL) return reelEra(REEL, t);
   const p = (t - MORPH_AT) / MORPH_LEN;
   return { era: (t >= MORPH_AT ? "1915" : "2026") as "1915" | "2026", eraT: smooth(p) };
 }
 
 // which look we're in, which we came from, and how far through the blend (0..1, already eased)
 export function filmTime(t: number): { time: TimeKey; from: TimeKey; k: number; settled: TimeKey } {
+  if (REEL) return { time: REEL.time, from: REEL.time, k: 1, settled: REEL.time };
   let from: TimeKey = "golden", time: TimeKey = "golden", k = 1, settled: TimeKey = "golden";
   for (const [at, look, len] of TIMES) {
     if (t < at) break;
@@ -75,7 +88,8 @@ export function filmTime(t: number): { time: TimeKey; from: TimeKey; k: number; 
 // then peeling off into a dive under the frame (gone by 13.5 s). null = not in the shot
 const AHEAD = 0.16;
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
-export function filmCharacter(t: number) {
+export function filmCharacter(t: number): { pos: THREE.Vector3; yaw: number; pose: "idle" | "walk" | "run" | "air" | "glide"; speed: number; pitch: number; roll?: number } | null {
+  if (REEL) return reelCharacter(REEL, t);
   if (t > PEEL + 2.5) return null;
   const at = (tt: number, out: THREE.Vector3) => { posCurve.getPoint(u(tt), out); return out; };
   if (t < TAKEOFF) {
