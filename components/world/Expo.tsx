@@ -29,7 +29,7 @@ const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
 // ---------- vertex-colored parts. aMask = 1 where the per-person clothing tint applies
 type Part = THREE.BufferGeometry;
-function vc(g: THREE.BufferGeometry, hex: string, mask = 0): Part {
+export function vc(g: THREE.BufferGeometry, hex: string, mask = 0): Part {
   const q = g.index ? g.toNonIndexed() : g.clone();
   for (const k of Object.keys(q.attributes)) if (k !== "position" && k !== "normal") q.deleteAttribute(k);
   const c = new THREE.Color(hex), n = q.attributes.position.count;
@@ -39,12 +39,12 @@ function vc(g: THREE.BufferGeometry, hex: string, mask = 0): Part {
   q.setAttribute("aMask", new THREE.BufferAttribute(m, 1));
   return q;
 }
-const T = (g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => g.rotateX(rx).rotateZ(rz).rotateY(ry).translate(x, y, z);
-const merge = (parts: Part[]) => mergeGeometries(parts)!;
+export const T = (g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => g.rotateX(rx).rotateZ(rz).rotateY(ry).translate(x, y, z);
+export const merge = (parts: Part[]) => mergeGeometries(parts)!;
 
 // people are ~1.7 m, low poly (60-120 tris each), facing +z
 const SKIN = ["#e6b896", "#d9a27c", "#c58b64", "#8d5a3b"];
-function man(seated: boolean, hatHex: string) {
+export function man(seated: boolean, hatHex: string) {
   const p: Part[] = [];
   const hip = seated ? 0.48 : 0.9;
   if (seated) {
@@ -68,7 +68,7 @@ function man(seated: boolean, hatHex: string) {
   p.push(vc(T(new THREE.CylinderGeometry(0.11, 0.115, hatHex === "#e3cf8c" ? 0.07 : 0.1, 9), 0, hip + 0.9, 0), hatHex));
   return merge(p);
 }
-function woman(seated: boolean, hatHex: string) {
+export function woman(seated: boolean, hatHex: string) {
   const p: Part[] = [];
   const hip = seated ? 0.48 : 0.92;
   if (seated) {
@@ -86,7 +86,7 @@ function woman(seated: boolean, hatHex: string) {
   p.push(vc(T(new THREE.CylinderGeometry(0.13, 0.15, 0.1, 9), 0, hip + 0.79, 0), hatHex, 0.4));
   return merge(p);
 }
-function child() {
+export function child() {
   const p: Part[] = [];
   for (const s of [-1, 1]) p.push(vc(T(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 5), s * 0.07, 0.25, 0), "#2b2b33"));
   p.push(vc(T(new THREE.CylinderGeometry(0.13, 0.15, 0.4, 7), 0, 0.68, 0), "#ffffff", 1)); // sailor suit / pinafore
@@ -97,12 +97,12 @@ function child() {
 }
 
 // clothing palettes: men in dark wool suits, women in white, cream, navy, lavender, dusty rose
-const MEN = ["#24232a", "#2e2a26", "#3b3530", "#1f2533", "#4a4238", "#57524a", "#c9bfa8"];
-const WOMEN = ["#f1ece2", "#e7dcc6", "#2c3550", "#7d6f8f", "#b98a86", "#d9cfb9", "#5e6b52", "#efe6d2", "#3a2f2a"];
-const KIDS = ["#f1ece2", "#e9e2d2", "#9fb0c9"];
+export const MEN = ["#24232a", "#2e2a26", "#3b3530", "#1f2533", "#4a4238", "#57524a", "#c9bfa8"];
+export const WOMEN = ["#f1ece2", "#e7dcc6", "#2c3550", "#7d6f8f", "#b98a86", "#d9cfb9", "#5e6b52", "#efe6d2", "#3a2f2a"];
+export const KIDS = ["#f1ece2", "#e9e2d2", "#9fb0c9"];
 
 // one material for every person: vertex color × (clothing tint where aMask is set). walkers move in the shader
-function peopleMaterial(walk: boolean) {
+export function peopleMaterial(walk: boolean) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
   m.onBeforeCompile = (s) => {
     s.uniforms.uTime = U.uTime;
@@ -221,7 +221,7 @@ function signAtlas() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false;
   return t;
 }
-function signGeo(i: number, w: number) {
+export function signGeo(i: number, w: number) {
   const g = new THREE.PlaneGeometry(w, w / 12.2, 1, 1);
   const uv = g.attributes.uv as THREE.BufferAttribute;
   const v0 = (i * 84) / 1024, v1 = ((i + 1) * 84) / 1024;
@@ -230,7 +230,7 @@ function signGeo(i: number, w: number) {
 }
 
 // ---------- flags: a subdivided plane that ripples in the vertex shader, instanced with a color each
-function flagMaterial() {
+export function flagMaterial() {
   const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.75, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     s.uniforms.uTime = U.uTime;
@@ -299,7 +299,7 @@ function density(x: number, z: number) {
 }
 const clearAt = (x: number, z: number, r = 0.8) => !solidAt(x, z, "1915") && !solidAt(x + r, z, "1915") && !solidAt(x - r, z, "1915") && !solidAt(x, z + r, "1915") && !solidAt(x, z - r, "1915");
 
-type Inst = { x: number; z: number; a: number; k: number; color: number; y?: number };
+export type Inst = { x: number; z: number; a: number; k: number; color: number; y?: number };
 function placeAll() {
   seed = 1915;
   const standing: Inst[] = [], walkers: { from: [number, number]; to: [number, number]; k: number; color: number; speed: number; ph: number }[] = [];
@@ -374,7 +374,7 @@ function placeAll() {
 
 // ---------- build
 // tiled + distance culled (a fairgoer 300 m off is a couple of pixels): chunked() from lib/chunks
-function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, list: Inst[], opts: { cast?: boolean; scale?: number; tile?: number; far?: number } = {}) {
+export function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, list: Inst[], opts: { cast?: boolean; scale?: number; tile?: number; far?: number } = {}) {
   const items = list.map((it, i) => {
     const s = (opts.scale ?? 1) * (0.94 + ((i * 7919) % 13) / 100);
     return { x: it.x, y: it.y, z: it.z, a: it.a, s: [s, s, s] as [number, number, number], color: it.color || undefined };

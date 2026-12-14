@@ -14,4 +14,5 @@ export const STATS = {
   crowd: 0, // 1915 fairgoers placed (standing + seated + strolling)
   life: { gulls: 0, pigeons: 0 }, // Life.tsx: birds placed
   props: 0, // benches, kiosks, carts, planters, beds, flagpoles
+  hall: { people: 0, cars: 0 }, // Halls.tsx: the palace of transportation interior
 };

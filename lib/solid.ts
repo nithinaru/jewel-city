@@ -240,6 +240,15 @@ export function distance(x: number, z: number, minH = 0, pad = 6) {
 
 export const inside = (x: number, z: number) => solidAt(x, z);
 
+// roofs over halls you can walk into: the grid only knows walls, so a flyer needs to be told the hall has a lid
+type Roof = { era: SolidEra | "both"; x0: number; z0: number; x1: number; z1: number; lo: number; hi: number };
+const roofs: Roof[] = [];
+export function addRoof(era: SolidEra | "both", x0: number, z0: number, x1: number, z1: number, lo: number, hi: number) { roofs.push({ era, x0, z0, x1, z1, lo, hi }); }
+export function roofAt(x: number, z: number, era: SolidEra = solidEra) {
+  for (const r of roofs) if ((r.era === "both" || r.era === era) && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return r;
+  return null;
+}
+
 // push a circle of radius r out of every solid cell it overlaps. minY: only cells taller than this block
 // (walking: 0; flying: your height). returns the corrected position
 export function resolve(x: number, z: number, r: number, minY = -1): [number, number] {

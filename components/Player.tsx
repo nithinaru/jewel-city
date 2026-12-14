@@ -7,7 +7,7 @@ import { STATS } from "@/lib/stats";
 import { SUN } from "@/lib/look";
 import { G, hooks, set, useGame } from "@/lib/game";
 import { nearestCard } from "@/lib/cards";
-import { BORDER, distance, inside, nearestSafe, resolve, solidAt, topAt } from "@/lib/colliders";
+import { BORDER, distance, inside, nearestSafe, resolve, roofAt, solidAt, topAt } from "@/lib/colliders";
 import { bindInput, input } from "@/lib/input";
 import { getWalker, lanternGlow } from "./character";
 
@@ -232,7 +232,13 @@ export default function Player() {
         if (Math.hypot(rx - nx, rz - nz) > 1e-3) { S.gv.x *= 0.7; S.gv.z *= 0.7; }
         nx = rx; nz = rz;
         [nx, nz] = clampBorder(nx, nz, border(nx, nz), TICK);
-        const floor = topAt(nx, nz);
+        let floor = topAt(nx, nz);
+        const roof = roofAt(nx, nz);
+        if (roof) {
+          // under the roof (you flew in through a portal): the ceiling stops you. over it: it's a floor
+          if (G.player.y < roof.lo) { if (ny > roof.lo - 1.2) { ny = roof.lo - 1.2; S.gv.y = Math.min(0, S.gv.y); } }
+          else floor = Math.max(floor, roof.hi);
+        }
         if (ny <= floor + 0.05) {
           if (floor < 0.5 && !solidAt(nx, nz)) { // the ground: land, keep some of the speed as a run-out
             G.player.set(nx, 0, nz);

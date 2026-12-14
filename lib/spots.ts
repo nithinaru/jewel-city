@@ -15,8 +15,11 @@ export const SPOTS: Record<string, [number, number, number, number]> = {
 
 // hand-framed shots: the palace of fine arts from the south end of the lagoon, rotunda + its reflection,
 // colonnade sweeping off to the left, sun from the side (golden hour comes in from the wsw)
+const at = (x: number, z: number, tx: number, tz: number) => ({ x, z, yaw: Math.atan2(-(tx - x), -(tz - z)) });
 const FRAMED: Record<string, { x: number; z: number; yaw: number }> = {
-  palace_of_fine_arts: { x: -528, z: -14, yaw: Math.atan2(-(-624.5 - -528), -(-131.9 - -14)) },
+  palace_of_fine_arts: at(-528, -14, -624.5, -131.9),
+  // inside the palace of transportation, at the head of the ford line, looking down it
+  ford_line: at(124, -204.5, 150, -213),
 };
 
 // walks round the landmark from the preferred side until there's open ground (whatever era is solid)

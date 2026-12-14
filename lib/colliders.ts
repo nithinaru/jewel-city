@@ -2,7 +2,7 @@ import marina from "./marina.json";
 import { addSolidCircles, addSolidPolys } from "./solid";
 
 // collision lives in lib/solid.ts now (built from the real geometry). this keeps the old entry points
-export { distance, inside, resolve, setSolidEra, solidAt, topAt, nearestSafe, safeAt, buildGrids, gridsBuilt } from "./solid";
+export { distance, inside, resolve, setSolidEra, solidAt, topAt, nearestSafe, safeAt, buildGrids, gridsBuilt, roofAt } from "./solid";
 
 // the soft edge of the world: haze starts at r0, you can never get past r1 (see SPEC "Test hooks")
 export const BORDER = { x: -60, z: -80, r0: 690, r1: 830 };

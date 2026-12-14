@@ -97,16 +97,17 @@ function Card() {
   const [shown, setShown] = useState<string | null>(id);
   if (id && id !== shown) setShown(id);
   if (!shown) return null;
-  const c = cardFor(shown), cr = CREDITS[c.photo];
+  const c = cardFor(shown), cr = c.photo ? CREDITS[c.photo] : undefined;
   return (
     <aside className={`${styles.card} ${id ? "" : styles.cardOut}`} data-testid={id ? "landmark-card" : undefined} aria-hidden={!id} aria-live="polite" onTransitionEnd={() => { if (!id) setShown(null); }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- small local archive thumbnails, no optimizer needed */}
-      <img className={styles.cardImg} src={`/${c.photo}`} alt={cr?.caption ?? c.name} width={480} height={306} />
+      {c.photo && <img className={styles.cardImg} src={`/${c.photo}`} alt={cr?.caption ?? c.name} width={480} height={306} />}
       <div className={styles.cardBody}>
         <h2 className={styles.cardName}>{c.name}</h2>
         <p className={styles.cardText}>{c.text}</p>
         {c.then_now && <p className={styles.cardThen} data-testid="then-now">{c.then_now}</p>}
         {cr && <p className={styles.cardCredit} data-testid="photo-credit">Photo: {cr.caption} ({cr.book.split(" at ")[0]}, 1915 · {cr.via})</p>}
+        {c.cite && <p className={styles.cardCredit} data-testid="card-source">Source: {c.cite}</p>}
       </div>
     </aside>
   );

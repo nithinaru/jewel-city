@@ -26,7 +26,7 @@ type P = (typeof world.palaces)[number];
 // shared heights (official guide): 70 ft cornice, 113 ft gables, 160 ft central domes
 const CORNICE = 70 * FT, GABLE = 113 * FT, DOME = 160 * FT;
 
-function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, len: number, ry: number, portal: boolean) {
+function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, len: number, ry: number, portal: boolean, open = false) {
   // outer arcade wall with round-headed niches; pink wall shows through behind
   const bay = 9.0, nb = Math.max(3, Math.floor(len / bay));
   const step = len / nb;
@@ -75,7 +75,7 @@ function facade(b: Builder, M: ReturnType<typeof mats>, cx: number, cz: number, 
     b.box(M.trim, px, CORNICE + 11.1, pz, sideX ? pw + 1.5 : 5, 1.0, sideX ? 5 : pw + 1.5);
     const back = new THREE.Vector3(-dir.x * 3.0, 0, -dir.z * 3.0);
     b.add(M.blue, new THREE.SphereGeometry(6.5, 20, 10, 0, Math.PI, 0, Math.PI / 2), cx + back.x, 1.2 + 19 - 6.5, cz + back.z, ry + Math.PI, 0, 0, [-1, 1, 1]);
-    b.box(M.recess, cx + back.x * 1.6, 1.2, cz + back.z * 1.6, sideX ? 13 : 0.4, 12.5, sideX ? 0.4 : 13);
+    if (!open) b.box(M.recess, cx + back.x * 1.6, 1.2, cz + back.z * 1.6, sideX ? 13 : 0.4, 12.5, sideX ? 0.4 : 13);
     // a pair of cypresses in front of the portal ("like sentinels in front of the arches")
     for (const s of [-1, 1]) {
       const off = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(s * 9.5);
@@ -88,15 +88,45 @@ function mats() {
   return { domeGreen: MAT.domeGreen(), domeRed: MAT.domeRed(), win: windowGlow, stone: MAT.travertine(), trim: MAT.travertinePlain(), pink: MAT.pink(), recess: MAT.recess(), blue: MAT.shadowBlue(), roof: MAT.roof(), dome: MAT.domeGold(), burnt: MAT.burnt(), cypress: MAT.cypress(), glass: MAT.glass(), copper: MAT.copper(), turq: MAT.turquoise() };
 }
 
+// the palaces you can walk into (the hall inside is built in Halls.tsx)
+export const OPEN_PALACES = new Set(["palace_of_transportation"]);
+// how far the portal opening reaches along a facade, so the plinth and inner wall leave a gap for it
+const PORTAL_GAP = 13;
+// facade() puts the portal on the middle bay, which is a half bay off center when the bay count is even
+export const portalOffset = (len: number) => { const nb = Math.max(3, Math.floor(len / 9.0)); return -len / 2 + (len / nb) * (Math.floor(nb / 2) + 0.5); };
+
 function palace(b: Builder, M: ReturnType<typeof mats>, p: P, i: number) {
   const { x, z, w, d } = p;
-  b.box(M.trim, x, 0, z, w + 1.6, 1.2, d + 1.6); // plinth
-  b.box(M.pink, x, 1.2, z, w - 2.8, CORNICE - 1.4, d - 2.8); // body behind the arcade (pastel pink walls)
   const southFacing = z > -200; // south row faces the gardens
-  facade(b, M, x, z + d / 2 - 0.7, w, 0, southFacing);
-  facade(b, M, x, z - d / 2 + 0.7, w, Math.PI, !southFacing);
-  facade(b, M, x + w / 2 - 0.7, z, d, Math.PI / 2, true);
-  facade(b, M, x - w / 2 + 0.7, z, d, -Math.PI / 2, true);
+  const portals = { s: southFacing, n: !southFacing, e: true, w: true };
+  if (!OPEN_PALACES.has(p.id)) {
+    b.box(M.trim, x, 0, z, w + 1.6, 1.2, d + 1.6); // plinth
+    b.box(M.pink, x, 1.2, z, w - 2.8, CORNICE - 1.4, d - 2.8); // body behind the arcade (pastel pink walls)
+  } else {
+    // hollow: a plinth ring under the walls and a thin pink wall behind the arcade, both broken at the portals
+    // sg: which way the facade's local x runs in world space (the north and east facades are turned round)
+    const ring = (len: number, along: "x" | "z", c: number, gap: boolean, y: number, h: number, t: number, mat: THREE.Material, sg = 1) => {
+      const o = portalOffset(along === "x" ? w : d) * sg;
+      const segs = gap ? [[-len / 2, o - PORTAL_GAP / 2], [o + PORTAL_GAP / 2, len / 2]] : [[-len / 2, len / 2]];
+      for (const [a0, a1] of segs) {
+        const m = (a0 + a1) / 2, L = a1 - a0;
+        if (along === "x") b.box(mat, x + m, y, c, L, h, t); else b.box(mat, c, y, z + m, t, h, L);
+      }
+    };
+    ring(w + 1.6, "x", z + d / 2 - 0.7, portals.s, 0, 1.2, 3.0, M.trim);
+    ring(w + 1.6, "x", z - d / 2 + 0.7, portals.n, 0, 1.2, 3.0, M.trim, -1);
+    ring(d - 4.4, "z", x + w / 2 - 0.7, portals.e, 0, 1.2, 3.0, M.trim, -1);
+    ring(d - 4.4, "z", x - w / 2 + 0.7, portals.w, 0, 1.2, 3.0, M.trim);
+    ring(w - 2.8, "x", z + d / 2 - 1.6, portals.s, 1.2, CORNICE - 1.4, 0.4, M.pink);
+    ring(w - 2.8, "x", z - d / 2 + 1.6, portals.n, 1.2, CORNICE - 1.4, 0.4, M.pink, -1);
+    ring(d - 3.6, "z", x + w / 2 - 1.6, portals.e, 1.2, CORNICE - 1.4, 0.4, M.pink, -1);
+    ring(d - 3.6, "z", x - w / 2 + 1.6, portals.w, 1.2, CORNICE - 1.4, 0.4, M.pink);
+  }
+  const open = OPEN_PALACES.has(p.id);
+  facade(b, M, x, z + d / 2 - 0.7, w, 0, portals.s, open);
+  facade(b, M, x, z - d / 2 + 0.7, w, Math.PI, portals.n, open);
+  facade(b, M, x + w / 2 - 0.7, z, d, Math.PI / 2, true, open);
+  facade(b, M, x - w / 2 + 0.7, z, d, -Math.PI / 2, true, open);
   // roofs: red tile slopes over the outer halls, a clerestory up to the gables, a central dome
   const rw = w - 6, rd = d - 6;
   b.prism(M.roof, x, CORNICE + 0.2, z - rd * 0.36, rw, rd * 0.26, 5.5);

@@ -18,10 +18,11 @@ import Palaces, { windowGlow } from "./world/Palaces";
 import FineArts from "./world/FineArts";
 import Expo from "./world/Expo";
 import Life from "./world/Life";
+import Halls from "./world/Halls";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
-import { buildGrids, gridsBuilt, setSolidEra } from "@/lib/colliders";
+import { buildGrids, gridsBuilt, roofAt, setSolidEra } from "@/lib/colliders";
 import { MORPH_AT, filmEra, filmShot, filmTime } from "@/lib/film";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
@@ -116,6 +117,8 @@ function FilmDirector() {
 const MORPH = { dur: 2.4, p: 1, from: G.eraT, to: G.eraT, warm: 0 }; // starts wherever ?era= put us
 function EraDirector() {
   const { scene } = useThree();
+  // dev only: lets scripts/dev probes toggle groups to find what costs frames
+  if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") (window as unknown as { __jcScene: THREE.Scene }).__jcScene = scene;
   useFrame((_, dt) => {
     if (G.film) {
       const e = filmEra(G.film.t);
@@ -241,7 +244,8 @@ function Lighting() {
     // own soft contact shadow (Player.tsx), so it doesn't need a redraw every frame
     const lit = CUR.sunIntensity > 0.05;
     l.shadow.autoUpdate = false;
-    const texel = 20;
+    // gliding crosses a 20 m cell every half second, and each redraw is the whole scene again: step in 60 m
+    const texel = G.mode === "glide" ? 60 : 20;
     rightV.crossVectors(dir, UPV).normalize(); upV.crossVectors(rightV, dir).normalize();
     const px = G.started ? G.player.x : -10, pz = G.started ? G.player.z : 30;
     focus.set(px, 0, pz);
@@ -282,12 +286,17 @@ function Post() {
   const big = useThree((s) => s.size.width * s.size.height * s.viewport.dpr * s.viewport.dpr > 2.6e6 || s.viewport.dpr < Q.max - 0.01);
   const horizon = useMemo(() => new THREE.Color(), []);
   useEffect(() => { fog.uniforms.get("uBorder")!.value.set(BORDER.x, BORDER.z, BORDER.r0, BORDER.r1); }, [fog]);
-  useFrame(() => {
+  const indoor = useRef(0);
+  useFrame((_, dt) => {
     const n = nightness(CUR);
+    // under a hall roof the outdoor haze (and the sun glare in it) mostly goes away
+    const r = G.eraT > 0.5 ? roofAt(camera.position.x, camera.position.z, "1915") : null;
+    indoor.current += ((r && camera.position.y < r.lo ? 1 : 0) - indoor.current) * (1 - Math.exp(-Math.min(dt, 0.1) * 5));
+    const ind = 1 - indoor.current * 0.88;
     fog.uniforms.get("uFogColor")!.value.set(CUR.fogColor);
-    fog.uniforms.get("uSunColor")!.value.set(CUR.skyGlow).multiplyScalar(THREE.MathUtils.smoothstep(CUR.sunElevation, -4, 0));
+    fog.uniforms.get("uSunColor")!.value.set(CUR.skyGlow).multiplyScalar(THREE.MathUtils.smoothstep(CUR.sunElevation, -4, 0) * ind);
     sunDirection(CUR, fog.uniforms.get("uSunDir")!.value);
-    fog.uniforms.get("uDensity")!.value = CUR.fogDensity;
+    fog.uniforms.get("uDensity")!.value = CUR.fogDensity * ind;
     fog.uniforms.get("uFalloff")!.value = CUR.fogFalloff;
     fog.uniforms.get("uExposure")!.value = CUR.exposure;
     // the haze matches the horizon so the edge reads as distance, not a wall
@@ -375,6 +384,7 @@ export default function Scene() {
       <Palaces />
       <FineArts />
       <Expo />
+      <Halls />
       <Life />
       <Marina />
       <Bridge />

@@ -11,6 +11,7 @@ const views = [
   ["avenue walk 1915", "/?era=1915", "walk:-200,38,-1.5708"],
   ["fly 1915", "/?era=1915", "fly:-48,150,0"],
   ["night 1915", "/?era=1915&time=night", null],
+  ["ford hall 1915", "/?era=1915&spot=ford-line", null],
   ["2026 street", "/?era=2026", null],
   ["fly 2026", "/?era=2026", "fly:-48,150,0"],
 ];

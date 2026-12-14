@@ -129,6 +129,51 @@
    "url": "https://test.opensfhistory.org/photo/wnp14.0382",
    "license": "see record",
    "pages": "photo record"
+  },
+  "perry": {
+   "title": "The Sculpture and Mural Decorations of the Exposition",
+   "author": "Stella G. S. Perry",
+   "year": 1915,
+   "url": "https://www.gutenberg.org/ebooks/6631",
+   "license": "Public domain (Project Gutenberg)",
+   "pages": "none (ebook)"
+  },
+  "cheney": {
+   "title": "An Art-Lover's Guide to the Exposition",
+   "author": "Sheldon Cheney",
+   "year": 1915,
+   "url": "https://www.gutenberg.org/ebooks/7411",
+   "license": "Public domain (Project Gutenberg)",
+   "pages": "none (ebook)"
+  },
+  "macomber_pg": {
+   "title": "The Jewel City (Project Gutenberg text)",
+   "author": "Ben Macomber",
+   "year": 1915,
+   "url": "https://www.gutenberg.org/ebooks/7348",
+   "license": "Public domain (Project Gutenberg)",
+   "pages": "none (ebook)"
+  },
+  "commons_aeroscope": {
+   "title": "Aeroscope Postcard from the Panama-Pacific Exposition",
+   "author": "unknown (1915 postcard)",
+   "year": 1915,
+   "url": "https://commons.wikimedia.org/wiki/File:Aeroscope_Postcard_from_the_Panama-Pacific_Exposition.jpg",
+   "license": "Public domain (Wikimedia Commons)"
+  },
+  "commons_pennsylvania": {
+   "title": "PPIE Pennsylvania State Building, postcard (recto)",
+   "author": "unknown (1915 postcard)",
+   "year": 1915,
+   "url": "https://commons.wikimedia.org/wiki/File:PPIE_Pennsylvania_State_Building_recto.jpg",
+   "license": "Public domain (Wikimedia Commons)"
+  },
+  "commons_konti": {
+   "title": "\"Column of Progress Frieze\" (1915), by Isidore Konti, from Perry's book",
+   "author": "Isidore Konti / Stella G. S. Perry",
+   "year": 1915,
+   "url": "https://commons.wikimedia.org/wiki/File:Perry_Column_of_Progress_panel_sculpturemuralso00panarich_0039.jpg",
+   "license": "Public domain (Wikimedia Commons)"
   }
  },
  "landmarks": {
@@ -1543,6 +1588,501 @@
       {
        "source": "wiki_ggb",
        "quote": "The bridge opened to the public on May 27, 1937"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "ford_line": {
+   "name": "Ford assembly line, Palace of Transportation",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "A working Ford factory inside the palace: a continuous stream of Model Ts was assembled and driven away under the visitors' eyes.",
+    "source": "macomber_pg",
+    "photo": null
+   },
+   "facts": {
+    "rate": {
+     "value": "one every ten minutes (Macomber) / one each hour (Blue Book)",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "The Ford Motor Car Company maintains a factory exhibit in which a continuous stream of Fords is assembled and driven away, one every ten minutes.",
+       "value": 6
+      },
+      {
+       "source": "blue_book",
+       "quote": "About one-third of the floor space is filled with automobile displays, which include a Ford assembling plant that turns out machines at the rate of one each hour.",
+       "value": 1
+      }
+     ],
+     "sources_agree": false
+    },
+    "floor_split": {
+     "value": "one third locomotives, one third motor cars",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "One third of the floor space is filled with steam and electric locomotives and modern cars."
+      }
+     ],
+     "sources_agree": true
+    },
+    "locomotives": {
+     "value": "the first Central Pacific locomotive beside a Mallet articulated engine",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "The first Central Pacific locomotive stands beside a Mallet Articulated engine,--an enormous contrast."
+      }
+     ],
+     "sources_agree": true
+    },
+    "aeroplanes": {
+     "value": 2,
+     "unit": "aeroplanes",
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "Two aeroplanes are the only representation in the palace.",
+       "value": 2
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "liberty_bell": {
+   "name": "The Liberty Bell, Pennsylvania Building",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "The Pennsylvania Building was built fireproof to house the Liberty Bell, which stood in its open loggia between two wings.",
+    "source": "macomber_pg",
+    "photo": "archive/pennsylvania-building.jpg"
+   },
+   "facts": {
+    "placement": {
+     "value": "in the loggia",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "Besides the Bell, which is placed in the loggia, its most striking feature is th"
+      },
+      {
+       "source": "perry",
+       "quote": "The Bell stands in a loggia between two wings, the architectural motif following that of Independence Hall."
+      }
+     ],
+     "sources_agree": true
+    },
+    "purpose": {
+     "value": "built to house the bell",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "Its plan was dictated by the necessity of a fireproof structure in which to house the Liberty Bell at the Exposition."
+      },
+      {
+       "source": "neuhaus",
+       "quote": "It was originally designed to hold the Liberty Bell."
+      }
+     ],
+     "sources_agree": true
+    },
+    "wreath": {
+     "value": "fresh flowers on the bell",
+     "unit": null,
+     "claims": [
+      {
+       "source": "blue_book",
+       "quote": "elles and of fresh (lowers combined crowning the hell at all times."
+      }
+     ],
+     "sources_agree": true
+    }
+   },
+   "note": "exact spot on the fair map not in our sources: placed with the state buildings west of the Palace of Fine Arts"
+  },
+  "the_zone": {
+   "name": "The Zone",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "Sixty-five acres of amusements at the east end, along a 3,000-foot avenue, seven city blocks, with the Aeroscope swinging riders over it.",
+    "source": "official_guide",
+    "photo": "archive/aeroscope.jpg"
+   },
+   "facts": {
+    "area": {
+     "value": 65,
+     "unit": "acres",
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "OIXTY-FIVE acres in the eastern part of the Exposition have been reserved for the Zone—the amusement or concessions dis¬ trict.",
+       "value": 65
+      }
+     ],
+     "sources_agree": true
+    },
+    "length": {
+     "value": 3000,
+     "unit": "ft",
+     "claims": [
+      {
+       "source": "blue_book",
+       "quote": "From the Avenue of Progress, near the Fillmore Street entrance, The Zone extends east for a distance of 3000 feet, equal to seven city blocks.",
+       "value": 3000
+      },
+      {
+       "source": "official_guide",
+       "quote": "Specifically the word “Zone’’ is used to designate only the 3,000-foot long main avenue.",
+       "value": 3000
+      }
+     ],
+     "sources_agree": true
+    },
+    "aeroscope": {
+     "value": "cabin lifted more than 250 ft and swung in a circle",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "The Aeroscope, a huge steel arm that lifts a double decked cabin more than two hundred and fifty feet above the ground and then swings it around in a great circle over the Zone, is one of the thrillers.",
+       "value": 250
+      }
+     ],
+     "sources_agree": true
+    },
+    "canal_model": {
+     "value": "working model, viewed from a 1,440 ft moving platform",
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "There was a large working model of the Canal with the ocean at each end, and around this people were transported on a moving platform, 1440 feet long and cleverly jointed for turning corners.",
+       "value": 1440
+      },
+      {
+       "source": "blue_book",
+       "quote": "Near the Pillmore Street enlranee to The Zone, the Panama Canal, a complete, correct, and faithful reproduction of the great achievement which the Exposition celebrates, is located in this building, which covers about live acres of ground."
+      }
+     ],
+     "sources_agree": true
+    },
+    "toyland": {
+     "value": "Toyland Grown Up, nearly twelve acres",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "There is Toyland Grown Up, a product of the astonishing genius of Frederic Thompson, creator of Luna Park, covering nearly twelve acres"
+      }
+     ],
+     "sources_agree": true
+    },
+    "concessions": {
+     "value": "Grand Canyon (Santa Fe), Panama Canal, Submarines, Toyland, Creation, Dreadnaught",
+     "unit": null,
+     "claims": [
+      {
+       "source": "official_guide",
+       "quote": "“Japan Beau¬ tiful, The Grand Canyon,’ a splendid spectacle presented by the Santa Fe Railways; “The Panama Canal,” a working model of the great canal at Panama; a reproduction of naval submarines under water; Frederick Thompson’s “Toyland” (grown-up)"
+      }
+     ],
+     "sources_agree": true
+    },
+    "scenic_railway": {
+     "value": "L. A. Thompson's Scenic Railway",
+     "unit": null,
+     "claims": [
+      {
+       "source": "blue_book",
+       "quote": "The entrance to the Scenic Railway, built by the L. A. Thompson Company"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "column_of_progress": {
+   "name": "Column of Progress",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "The north end of the main axis, on the Marina: a column after Trajan's, Konti's frieze of struggling humanity at its base and MacNeil's Adventurous Bowman on top.",
+    "source": "james",
+    "photo": "archive/column-of-progress-frieze.jpg"
+   },
+   "facts": {
+    "position": {
+     "value": "north end of the main cross axis, on the Marina",
+     "unit": null,
+     "claims": [
+      {
+       "source": "cheney",
+       "quote": "The main cross axis is terminated at the south by the Tower of Jewels and the Fountain of Energy, and at the north by the Column of Progress on the Marina."
+      }
+     ],
+     "sources_agree": true
+    },
+    "distance_from_tower": {
+     "value": 1200,
+     "unit": "ft (nearly)",
+     "claims": [
+      {
+       "source": "cheney",
+       "quote": "on its north and south axis, from the Tower of Jewels to the Column of Progress, it is nearly twelve hundred feet.",
+       "value": 1200
+      }
+     ],
+     "sources_agree": true
+    },
+    "prototype": {
+     "value": "Trajan's Column",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "The prototype of this column is seen in Trajan's Column in the Forum of Trajan or in the Column of Marcus Aurelius, in Rome."
+      }
+     ],
+     "sources_agree": true
+    },
+    "makers": {
+     "value": {
+      "architect": "Symmes Richardson",
+      "frieze": "Isidore Konti",
+      "bowman": "H. A. MacNeil"
+     },
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "Architect - Symmes Richardson, one of the junior partners of the firm of McKim, Meade and White of New York. The bas-reliefs at the base are by Isadore Konti of New York."
+      },
+      {
+       "source": "james",
+       "quote": "\"The Adventurous Bowman\" (by H. A. McNeil)"
+      }
+     ],
+     "sources_agree": true
+    }
+   },
+   "note": "no height in our sources: the column is modeled ~49 m to the bowman, scaled from the colortype and Blue Book plates"
+  },
+  "fountain_of_energy": {
+   "name": "Fountain of Energy",
+   "hero": true,
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "card": {
+    "text": "Calder's fountain closed the south end of the main axis: sea creatures for the oceans in the pool, and a rider on a globe on top.",
+    "source": "cheney",
+    "photo": "archive/fountain-of-energy.jpg"
+   },
+   "facts": {
+    "position": {
+     "value": "South Gardens, before the Tower of Jewels",
+     "unit": null,
+     "claims": [
+      {
+       "source": "cheney",
+       "quote": "The main cross axis is terminated at the south by the Tower of Jewels and the Fountain of Energy"
+      },
+      {
+       "source": "james",
+       "quote": "The South Gardens, besides having two great pools, at the end of which are the Mermaid Fountains by Arthur Putnam of San Francisco, have a most decorative fountain called the Fountain of Energy."
+      }
+     ],
+     "sources_agree": true
+    },
+    "pool_figures": {
+     "value": "the oceans as riders on sea creatures",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "The Atlantic Ocean, with coral in hair and seahorses in her hand, riding on the back of an helmeted fish, suggestive of armored cruisers, etc. 2. The North Atlantic, an Esquimaux riding"
+      }
+     ],
+     "sources_agree": true
+    },
+    "sculptor": {
+     "value": "A. Stirling Calder",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "\"The Fountain of Energy\" (by A. Stirling Calder)"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "nations_east_west": {
+   "name": "Nations of the East and West",
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "facts": {
+    "east": {
+     "value": "five mounted (horse, camel, elephant, camel, horse) and four on foot",
+     "unit": null,
+     "claims": [
+      {
+       "source": "cheney",
+       "quote": "The Nations of the East is made up of five mounted and four unmounted figures, all typical of the Orient. Reading from the spectator's left to right, the mounted figures are: 1. an Arab tribal chief on a horse; 2. a Mohammedan standard bearer on a camel; 3. the East Indian on his richly-caparisoned elephant; 4. another Mohammedan standard-bearer on a camel; 5. a Mongolian horseman."
+      }
+     ],
+     "sources_agree": true
+    },
+    "west": {
+     "value": "prairie schooner with the Mother of Tomorrow, the Spirit of Enterprise on top, riders either side",
+     "unit": null,
+     "claims": [
+      {
+       "source": "cheney",
+       "quote": "5. the Mother of Tomorrow, on the tongue of the ox-drawn prairie schooner"
+      },
+      {
+       "source": "cheney",
+       "quote": "On top of the prairie schooner the Spirit of Enterprise is represented by a spirited winged figure, with a boy at either hand."
+      }
+     ],
+     "sources_agree": true
+    },
+    "sculptors": {
+     "value": "Calder, Roth and Lentelli",
+     "unit": null,
+     "claims": [
+      {
+       "source": "james",
+       "quote": "\"The Nations of the Occident\" (by Calder, Roth and Lentelli)"
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "outdoor_sculpture": {
+   "name": "Outdoor sculpture",
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "facts": {
+    "end_of_the_trail": {
+     "value": "before the Court of Palms, at the opening on the Avenue of Palms",
+     "unit": null,
+     "claims": [
+      {
+       "source": "cheney",
+       "quote": "The only really important statue in the court is that which stands at the opening on the Avenue of Palms-called The End of the Trail."
+      },
+      {
+       "source": "james",
+       "quote": "In front of this Court is \"The End of the Trail,\" by James Earle Fraser."
+      }
+     ],
+     "sources_agree": true
+    },
+    "pioneer_mother": {
+     "value": "Fine Arts colonnade, facing the gallery entrance",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "Outside the rotunda, facing the main entrance to the gallery, is \"The Pioneer Mother,\" Charles Grafly, sculptor."
+      },
+      {
+       "source": "perry",
+       "quote": "The Pioneer Mother - Exhibit, Fine Arts Colonnade."
+      }
+     ],
+     "sources_agree": true
+    },
+    "el_dorado": {
+     "value": "in the colonnade west of the Tower of Jewels arch (Fountain of Youth to the east)",
+     "unit": null,
+     "claims": [
+      {
+       "source": "cheney",
+       "quote": "Within the colonnades to east and west of the main archway are respectively the Fountain of Youth and the Fountain of El Dorado."
+      },
+      {
+       "source": "cheney",
+       "quote": "The Fountain of El Dorado is on the other side of the archway, and is by Gertrude Vanderbilt Whitney."
+      }
+     ],
+     "sources_agree": true
+    }
+   }
+  },
+  "fair_events": {
+   "name": "Events",
+   "eras": [
+    "1915"
+   ],
+   "map_blob_ids": [],
+   "facts": {
+    "art_smith": {
+     "value": "loops and night flights trailing fire",
+     "unit": null,
+     "claims": [
+      {
+       "source": "macomber_pg",
+       "quote": "Smith thrills thousands in daily flights and skiey acrobatics, including crazy dips and loops, startling dashes to the earth and illuminated flights through the night air."
+      },
+      {
+       "source": "blue_book",
+       "quote": "Safety fireworks ol his own devising outlined his gyrations in smoke wreaths by day and a trail of fire in night"
+      }
+     ],
+     "sources_agree": true
+    },
+    "art_smith_crowds": {
+     "value": "crowds on the Marina waiting for him",
+     "unit": null,
+     "claims": [
+      {
+       "source": "blue_book",
+       "quote": "showing ;i portion of the Esplanade, with the. multitude which invariably awaited the start of the famous aviator, “Art” Smith"
+      }
+     ],
+     "sources_agree": true
+    },
+    "sousa_band": {
+     "value": "Sousa's Band played in the Court of Abundance",
+     "unit": null,
+     "claims": [
+      {
+       "source": "todd2",
+       "quote": "SOUSA's BAND IN THE COURT OF ABUNDANCE"
       }
      ],
      "sources_agree": true

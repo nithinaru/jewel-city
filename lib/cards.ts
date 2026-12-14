@@ -1,5 +1,6 @@
 import facts from "@/data/facts.json";
 import world from "./world.json";
+import { V3_SPOTS } from "./spots3";
 
 // which hero landmark you're standing near: within 25 m of its footprint shows the card, 32 m hides it
 const SHOW = 25, HIDE = 32;
@@ -11,6 +12,7 @@ const SHAPES: Record<string, Shape> = {
   palace_of_horticulture: { kind: "rect", x: world.horticulture.pos[0], z: world.horticulture.pos[1], hw: world.horticulture.size[0] / 2, hd: world.horticulture.size[1] / 2 },
   festival_hall: { kind: "rect", x: world.festivalHall.pos[0], z: world.festivalHall.pos[1], hw: 46, hd: 40 },
   court_of_the_universe: { kind: "circle", x: world.court.x, z: world.court.z, r: world.court.r + (60 * FT) / 2 },
+  ...V3_SPOTS,
 };
 
 function dist(s: Shape, x: number, z: number) {
@@ -30,10 +32,15 @@ function dist(s: Shape, x: number, z: number) {
   return inside ? -best : best;
 }
 
-type L = { name: string; eras: string[]; card?: { text: string; photo: string; then_now?: string } };
+type L = { name: string; eras: string[]; card?: { text: string; photo: string | null; source?: string; then_now?: string } };
+const SRC = facts.sources as unknown as Record<string, { title: string; author: string }>;
 const LM = facts.landmarks as unknown as Record<string, L>;
 export const CARD_IDS = Object.keys(SHAPES).filter((id) => LM[id]?.card);
-export const cardFor = (id: string) => ({ name: LM[id].name, ...LM[id].card! });
+export const cardFor = (id: string) => {
+  const c = LM[id].card!, s = c.source ? SRC[c.source] : undefined;
+  // cards without an archive photo still say where the line comes from
+  return { name: LM[id].name, ...c, cite: !c.photo && s ? `${s.author}, ${s.title}` : null };
+};
 
 // keeps the current card until you're clearly away from it, so it doesn't flicker at the edge
 export function nearestCard(x: number, z: number, era: string, current: string | null) {
