@@ -2,6 +2,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import * as THREE from "three";
+import { filmCharacter } from "@/lib/film";
 import { G, hooks, set, useGame } from "@/lib/game";
 import { nearestCard } from "@/lib/cards";
 import { BORDER, distance, inside, nearestSafe, resolve, solidAt, topAt } from "@/lib/colliders";
@@ -130,7 +131,14 @@ export default function Player() {
     const cam = state.camera as THREE.PerspectiveCamera;
     const t = Math.min(dt, 0.1);
     walker.root.visible = G.character && started;
-    if (!started || G.film) { G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0; return; } // film mode flies its own camera
+    if (G.film) { // film mode flies its own camera; the fairgoer follows lib/film.ts
+      G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0;
+      const c = filmCharacter(G.film.t);
+      walker.root.visible = !!c;
+      if (c) { walker.root.position.copy(c.pos); walker.root.rotation.y = c.yaw; walker.update(c.pose, c.speed, t, c.pitch); }
+      return;
+    }
+    if (!started) { G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0; return; }
     if (view) { // dev: a fixed camera for screenshots + the critic pass
       cam.position.set(view[0], view[1], view[2]); cam.lookAt(view[3], view[4], view[5]);
       walker.root.visible = false; G.camera.copy(cam.position); return;

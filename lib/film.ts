@@ -2,24 +2,28 @@ import * as THREE from "three";
 import type { TimeKey } from "./look";
 
 // ?film=1: a fixed 22 s shot for the launch video. everything on screen is a pure function of the film clock,
-// so ?film=1&t=12.5 gives the same frame every run. the camera stays at street height the whole way:
-// 2026 street at golden hour → the fair rises at 3 s → a walking-pace push up the garden toward the tower →
-// blue hour at 9 s, night at 12 s → beams + the lit tower → a slow tilt up to the crown
+// so ?film=1&t=12.5 gives the same frame every run:
+// low on a 2026 marina street at golden hour → the fair rises in a wave at 3 s → the fairgoer takes off at
+// 5.5 s and the camera chases the glide up over the south gardens → the fairgoer peels off and dives at 11 s
+// while the camera arcs round the tower → blue hour at 12 s, night at 15 s → it settles south-east of the
+// tower looking north-west: floodlit tower, the scintillator beams, the bay and the golden gate strait behind
 export const FILM_DURATION = 22;
 export const MORPH_AT = 3.0, MORPH_LEN = 2.4;
-const TIMES: [number, TimeKey, number][] = [[9, "blue", 2.2], [12, "night", 2.4]]; // [starts, look, blend s]
+export const TAKEOFF = 5.5, PEEL = 11;
+const TIMES: [number, TimeKey, number][] = [[12, "blue", 2.2], [15, "night", 2.6]]; // [starts, look, blend s]
 
-// [t, camera, look-at]. walks up the real street at x ≈ -44 (in 1915 the garden walk west of the main axis)
-// at ~2.2 m/s, eye height creeping from 1.7 to 4 m. it keeps 3.5 m off the garden lamp posts at x = -36.5
+// [t, camera, look-at]. starts on the street at x ≈ -44 (the garden walk west of the main axis in 1915)
 const KEYS: [number, [number, number, number], [number, number, number]][] = [
-  [0, [-44, 1.7, 198], [-16, 20, 0]],
-  [3, [-44, 1.75, 191], [-15, 22, 0]],
-  [6, [-43.5, 1.85, 184], [-14, 25, 0]],
-  [9, [-42, 2.0, 177], [-12, 29, 0]],
-  [12, [-40, 2.3, 170], [-10, 34, 0]],
-  [15, [-37.5, 2.8, 163], [-7, 46, 0]],
-  [18, [-35.5, 3.4, 157], [-3, 78, 0]],
-  [22, [-34, 4.0, 151], [0, 126, 0]],
+  [0, [-44, 1.7, 204], [-30, 12, 0]],
+  [2.5, [-44, 1.75, 198], [-28, 16, 0]],
+  [5.5, [-43, 2.2, 190], [-24, 22, 0]],
+  [7.5, [-43, 12, 172], [-16, 30, 40]],
+  [9.5, [-22, 30, 142], [0, 40, 20]],
+  [11.5, [8, 44, 128], [10, 50, 0]],
+  [14, [70, 58, 140], [0, 60, 0]],
+  [17, [150, 66, 160], [0, 70, 0]],
+  [19.5, [196, 70, 160], [0, 80, 0]],
+  [22, [215, 72, 158], [0, 88, -10]],
 ];
 const posCurve = new THREE.CatmullRomCurve3(KEYS.map((k) => new THREE.Vector3(...k[1])), false, "centripetal");
 const tgtCurve = new THREE.CatmullRomCurve3(KEYS.map((k) => new THREE.Vector3(...k[2])), false, "centripetal");
@@ -57,4 +61,31 @@ export function filmTime(t: number): { time: TimeKey; from: TimeKey; k: number; 
     settled = k >= 1 ? look : from;
   }
   return { time, from, k, settled };
+}
+
+// where the fairgoer is: walking ahead of the camera, then gliding up the same line a little in front of it,
+// then peeling off into a dive under the frame (gone by 13.5 s). null = not in the shot
+const AHEAD = 0.55;
+const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+export function filmCharacter(t: number) {
+  if (t > PEEL + 2.5) return null;
+  const at = (tt: number, out: THREE.Vector3) => { posCurve.getPoint(u(tt), out); return out; };
+  if (t < TAKEOFF) {
+    // a few meters ahead of the lens, on the ground, walking toward the tower
+    at(t + AHEAD * 2, tmpA); at(t + AHEAD * 2 + 0.2, tmpB);
+    const yaw = Math.atan2(tmpB.x - tmpA.x, tmpB.z - tmpA.z);
+    return { pos: new THREE.Vector3(tmpA.x + 0.6, 0, tmpA.z - 4.2), yaw, pose: "walk" as const, speed: 1.5, pitch: 0 };
+  }
+  const tt = Math.min(t, PEEL);
+  at(tt + AHEAD, tmpA); at(tt + AHEAD + 0.15, tmpB);
+  const dx = tmpB.x - tmpA.x, dy = tmpB.y - tmpA.y, dz = tmpB.z - tmpA.z;
+  const yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  const pos = new THREE.Vector3(tmpA.x + 0.6, tmpA.y - 1.6 * smooth((t - TAKEOFF) / 1.2), tmpA.z - 4.2 * (1 - smooth((t - TAKEOFF) / 1.5)));
+  if (t > PEEL) {
+    // carry on along the last heading, dropping into a dive
+    const k = t - PEEL, sp = Math.hypot(dx, dz) / 0.15;
+    pos.x += Math.sin(yaw) * sp * k * 0.8 - k * k * 6; pos.z += Math.cos(yaw) * sp * k * 0.8; pos.y -= k * k * 9;
+    return { pos, yaw: yaw - k * 0.4, pose: "glide" as const, speed: 14, pitch: -0.5 * smooth(k) };
+  }
+  return { pos, yaw, pose: (t < TAKEOFF + 0.4 ? "air" : "glide") as "air" | "glide", speed: 12, pitch };
 }
