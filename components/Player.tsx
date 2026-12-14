@@ -159,7 +159,7 @@ export default function Player() {
     if (G.film) { // film mode flies its own camera; the fairgoer follows lib/film.ts
       G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0;
       const c = filmCharacter(G.film.t);
-      walker.root.visible = !!c;
+      walker.root.visible = !!c; G.character = !!c;
       if (c) { walker.root.position.copy(c.pos); walker.root.rotation.y = c.yaw; walker.update(c.pose, c.speed, t, c.pitch); }
       placeShadow(lights().blob, c?.pos.x ?? 0, c?.pos.y ?? 0, c?.pos.z ?? 0, !!c);
       return;

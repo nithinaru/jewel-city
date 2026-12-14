@@ -22,9 +22,9 @@ Each one is a feature in `features.json` with a real browser test in `tests/`. v
 8. **Landmark cards.** Walking within ~25 m of a hero landmark (Tower of Jewels, Palace of Fine Arts, Palace of Horticulture, Festival Hall, Court of the Universe) shows its card: name, one sourced sentence from facts.json, an archival photo + credit. It hides when you walk away.
 9. **Phones.** On-screen joystick to walk, drag to look, a fly button (tap to take off, tap to land). Aim for 30+ fps on a recent iPhone; measured as a proxy on the M3 GPU at the phone's viewport, and checked by hand on a real iPhone.
 10. **Film mode.** `?film=1` plays a fixed 20-25 s shot, frame-for-frame the same every run:
-    - starts low on a 2026 Marina street at golden hour;
-    - the fair rises (morph to 1915) while the camera is still low;
-    - the fairgoer takes off and the camera chases the glide up over the fair toward the tower;
+    - opens low across the Palace of Fine Arts lagoon in the 2026 Marina at golden hour (the one building still standing);
+    - the same shot morphs to 1915: weathered concrete turns to fresh paint, the grown trees shrink back to the fair's plantings;
+    - the fairgoer walks to the water and takes off, and the camera chases the glide up over the lagoon and east over the palaces;
     - night falls;
     - ends on the floodlit tower and the beams, with the bay and the Golden Gate strait behind it.
 11. **Fast + light.** 60+ fps on the M3 walking and flying at the default 1440×900 window, 50+ at 1440p. Total download under 40 MB.

@@ -14,7 +14,7 @@ const onScreen = async (page: Page, x: number, y: number, z: number) => {
   return p.x > 0 && p.x < vp.width && p.y > 0 && p.y < vp.height;
 };
 
-test("?film=1: marina 2026 → the fair rises → take off and glide → night on the tower, bay behind; repeatable", async ({ page }, info) => {
+test("?film=1: palace of fine arts 2026 → same shot morphs to 1915 → take off and glide → night on the tower, bay behind; repeatable", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "filmed at desktop size");
   const errors = watchErrors(page);
 
@@ -28,17 +28,20 @@ test("?film=1: marina 2026 → the fair rises → take off and glide → night o
   await page.waitForTimeout(2000);
   expect((await state(page)).film!.t - s0.film!.t, "it plays").toBeGreaterThan(1);
 
-  // low in the 2026 marina at golden hour
+  // low across the fine arts lagoon in the 2026 marina at golden hour, the rotunda in frame
+  const ROT = [-624.5, 25, -131.9] as const;
   const start = await at(page, 0.5);
   expect(start.era).toBe("2026");
   expect(start.time).toBe("golden");
   expect(start.camera.y, "starts at street level").toBeLessThan(4);
+  expect(await onScreen(page, ...ROT), "palace of fine arts in the opening shot").toBe(true);
 
-  // the fair rises, still low
+  // the same shot, morphed to 1915: still low, still on the rotunda
   const risen = await at(page, 5.6);
   expect(risen.era, "morphed to 1915").toBe("1915");
   expect(risen.eraT).toBeGreaterThan(0.99);
   expect(risen.camera.y, "still low as the fair rises").toBeLessThan(4);
+  expect(await onScreen(page, ...ROT), "same building after the morph").toBe(true);
 
   // takes off and glides over the fair, with the fairgoer in the shot
   const fly = await at(page, 9.5);

@@ -67,7 +67,7 @@
   {
    "id": "f10",
    "title": "Film mode",
-   "criteria": "?film=1: fixed 20-25 s shot, same frame every run: low 2026 Marina at golden hour → fair rises → fairgoer takes off, camera chases the glide over the fair → night → floodlit tower + beams with the bay and the Gate strait behind",
+   "criteria": "?film=1: fixed 20-25 s shot, same frame every run: low across the Palace of Fine Arts lagoon in 2026 golden hour → the same shot morphs to 1915 → the fairgoer takes off, camera chases the glide over the fair → night → floodlit tower + beams with the bay and the Gate strait behind",
    "test": "tests/f10-film.spec.ts",
    "passes": false
   },

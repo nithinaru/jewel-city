@@ -12,7 +12,7 @@ export function resolveStart() {
   if (gridsBuilt()) pendingSpot = null;
   if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
 }
-import { FILM_DURATION, filmEra, filmTime } from "./film";
+import { FILM_DURATION, filmCharacter, filmEra, filmTime } from "./film";
 import { STATS } from "./stats";
 import { PERF } from "./perf";
 
@@ -100,7 +100,7 @@ if (typeof window !== "undefined") {
   const get = (k: string, f: () => unknown) => Object.defineProperty(jc, k, { get: f, enumerable: true });
   get("era", () => G.era); get("eraT", () => G.eraT); get("time", () => G.time); get("card", () => G.card);
   get("player", () => (hooks.project ? v3(G.player) : undefined)); get("yaw", () => G.yaw); get("camera", () => v3(G.camera));
-  get("character", () => G.character); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
+  get("character", () => G.character); get("filmChar", () => (G.film ? filmCharacter(G.film.t)?.pos.toArray() ?? null : null)); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
   get("border", () => ({ ...BORDER }));
   get("layers", () => ({ palaces: G.eraT, marina: 1 - G.eraT, bridge: 1 - G.eraT, fineArts: 1 }));
   get("model", () => STATS.model); get("pose", () => STATS.pose); get("lantern", () => STATS.lantern);
