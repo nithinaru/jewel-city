@@ -2,15 +2,23 @@ import { useSyncExternalStore } from "react";
 import * as THREE from "three";
 import type { TimeKey } from "./look";
 import { BORDER, setSolidEra } from "./colliders";
-import { findSpot } from "./spots";
+import { findSpot, SPOTS } from "./spots";
+
+let pendingSpot: string | null = null;
+export function resolveStart() {
+  const at = pendingSpot ? findSpot(pendingSpot) : null;
+  pendingSpot = null;
+  if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
+}
 import { FILM_DURATION, filmEra, filmTime } from "./film";
 
 // one mutable game state. per-frame stuff (player, camera) is mutated in place; things the ui shows go
 // through set() so react re-renders
 export type Era = "1915" | "2026";
 
-// where Play drops you: the west pool terrace in the south gardens, looking up at the tower
-export const START = { x: -30, z: 138.6, yaw: -0.214 };
+// where Play drops you: just inside the main (scott street) gate on the garden's main axis, the fountain of
+// energy ahead and the tower of jewels filling the sky behind it
+export const START = { x: 0, z: 192, yaw: 0 };
 // ?era=2026 with no spot: marina blvd by the green, houses on the left, the golden gate ahead (from inside the
 // district real house heights hide the bridge, so the green is where you actually see it)
 export const START_2026 = { x: -120, z: -368, yaw: 1.42 };
@@ -26,6 +34,7 @@ export const G = {
   yaw: START.yaw,
   pitch: 0.2, // camera looks a little up: the tower is tall
   speed: 0, // m/s, for the walk cycle
+  mode: "walk" as "walk" | "air" | "glide",
   camera: new THREE.Vector3(),
   character: true,
   sun: { elevation: 8, intensity: 15 },
@@ -38,7 +47,7 @@ export const G = {
 // what the server rendered: hydration has to match this before the url's state shows
 const SERVER = { ...G };
 
-type UiKey = "started" | "era" | "time" | "card" | "envTime";
+type UiKey = "started" | "era" | "time" | "card" | "envTime" | "mode";
 const subs = new Set<() => void>();
 export function set<K extends UiKey>(k: K, v: (typeof G)[K]) {
   if (G[k] === v) return;
@@ -66,9 +75,9 @@ if (typeof window !== "undefined") {
   const era = q.get("era"), spot = q.get("spot"), time = q.get("time");
   if (time === "blue" || time === "night") { G.time = time; G.envTime = time; }
   if (era === "2026") { G.era = "2026"; G.eraT = 0; setSolidEra("2026"); }
-  const at = spot ? findSpot(spot) : null;
-  if (at) { G.player.set(at.x, 0, at.z); G.yaw = at.yaw; }
-  else if (era === "2026") { G.player.set(START_2026.x, 0, START_2026.z); G.yaw = START_2026.yaw; }
+  // spots need the collision grid, which needs the world built: Scene calls resolveStart() once it is
+  pendingSpot = spot;
+  if (era === "2026") { G.player.set(START_2026.x, 0, START_2026.z); G.yaw = START_2026.yaw; }
   if (q.get("film") === "1") {
     const t = Math.min(FILM_DURATION, Math.max(0, Number(q.get("t") ?? 0) || 0));
     G.film = { t, duration: FILM_DURATION, paused: q.has("t") };
@@ -77,7 +86,7 @@ if (typeof window !== "undefined") {
     G.era = e.era; G.eraT = e.eraT; setSolidEra(e.era);
     G.time = tm.time; G.envTime = tm.settled;
   }
-  if (era === "1915" || era === "2026" || at || ["golden", "blue", "night"].includes(time ?? "")) G.started = true;
+  if (era === "1915" || era === "2026" || (spot && spot in SPOTS) || ["golden", "blue", "night"].includes(time ?? "")) G.started = true;
 }
 
 if (typeof window !== "undefined") {
@@ -89,6 +98,8 @@ if (typeof window !== "undefined") {
   get("character", () => G.character); get("sun", () => ({ ...G.sun })); get("lamps", () => G.lamps);
   get("border", () => ({ ...BORDER }));
   get("layers", () => ({ palaces: G.eraT, marina: 1 - G.eraT, bridge: 1 - G.eraT, fineArts: 1 }));
+  get("mode", () => G.mode); get("speed", () => G.speed); get("pitch", () => G.pitch);
+  get("locked", () => typeof document !== "undefined" && !!document.pointerLockElement);
   get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { t: G.film.t, duration: G.film.duration } : null));
   jc.teleport = (x: number, z: number, yaw: number) => hooks.teleport?.(x, z, yaw);
   jc.project = (x: number, y: number, z: number) => hooks.project?.(x, y, z);

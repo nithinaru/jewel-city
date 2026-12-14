@@ -49,7 +49,7 @@
 .btn:focus { outline: none; }
 .btn:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 3px; }
 .hint {
-  position: fixed; left: 50%; top: 22px; transform: translateX(-50%); z-index: 5; pointer-events: none;
+  position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 5; pointer-events: none;
   font: 300 12.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.06em; color: rgba(250, 244, 234, 0.8);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5); white-space: nowrap;
   transition: opacity 900ms ease;
@@ -57,7 +57,7 @@
 .gone { opacity: 0; }
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .desk { display: none; } }
-@media (max-width: 640px) { .hint { white-space: normal; text-align: center; width: calc(100vw - 150px); line-height: 1.4; left: 22px; transform: none; text-align: left; } }
+@media (max-width: 640px) { .hint { bottom: auto; top: calc(66px + env(safe-area-inset-top)); white-space: normal; text-align: center; width: calc(100vw - 150px); line-height: 1.4; left: 22px; transform: none; text-align: left; } }
 
 /* landmark card: bottom left, above the era label. slides up in, fades down out */
 .card {
@@ -115,3 +115,53 @@
 }
 .sources:hover { color: rgba(250, 244, 234, 0.95); }
 .sources:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 3px; border-radius: 4px; }
+
+/* the year switch: top center, the current year in big serif */
+.eraWrap { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 8px; }
+.eraSwitch {
+  display: flex; align-items: baseline; gap: 10px; padding: 7px 16px 8px; cursor: pointer;
+  background: rgba(20, 15, 10, 0.3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(250, 244, 234, 0.22); border-radius: 999px; color: rgba(250, 244, 234, 0.5);
+  font: 400 17px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: 0.02em;
+  transition: background 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+.eraSwitch:hover { background: rgba(20, 15, 10, 0.45); border-color: rgba(250, 244, 234, 0.4); }
+.eraSwitch:active { transform: scale(0.97); }
+.eraSwitch:focus { outline: none; }
+.eraSwitch:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 3px; }
+.eraOpt { transition: color 300ms ease, font-size 300ms ease; }
+.eraOn { color: #fbf3e4; font-size: 26px; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
+.eraArrow { font: 300 14px/1 -apple-system, system-ui, sans-serif; opacity: 0.7; }
+.eraKey { font: 500 10px/1 -apple-system, system-ui, sans-serif; color: rgba(250, 244, 234, 0.6); border: 1px solid rgba(250, 244, 234, 0.3); border-radius: 4px; padding: 3px 5px; }
+@media (pointer: coarse) { .eraKey { display: none; } .eraSwitch { font-size: 15px; padding: 6px 13px; } .eraOn { font-size: 22px; } }
+
+.lookPrompt {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 22px; cursor: pointer;
+  background: rgba(20, 15, 10, 0.32); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(250, 244, 234, 0.22); border-radius: 14px; color: #f6eee2;
+  font: 400 14px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.06em;
+}
+.lookSub { font-size: 11px; opacity: 0.6; letter-spacing: 0.08em; }
+.crosshair { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(255, 250, 240, 0.55); box-shadow: 0 0 4px rgba(0, 0, 0, 0.5); z-index: 4; pointer-events: none; }
+
+.settingsWrap { position: relative; }
+.settings {
+  position: absolute; right: 0; bottom: calc(100% + 8px); width: 260px; padding: 12px 14px;
+  background: rgba(22, 16, 10, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(250, 244, 234, 0.18); border-radius: 12px; color: #f6eee2;
+  font: 300 12.5px/1.3 -apple-system, system-ui, sans-serif;
+}
+.setRow { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; }
+.setRow span:first-child { grid-column: 1 / -1; letter-spacing: 0.04em; }
+.setRow input { accent-color: #f3e6cf; width: 100%; }
+.setVal { font-variant-numeric: tabular-nums; opacity: 0.75; }
+
+.touchActions { position: fixed; right: 20px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 6; display: flex; align-items: flex-end; gap: 14px; }
+.round {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; touch-action: none;
+  color: rgba(250, 244, 234, 0.95); background: rgba(20, 15, 10, 0.32); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(250, 244, 234, 0.28);
+}
+.roundBig { width: 72px; height: 72px; }
+.roundOn { background: rgba(243, 230, 207, 0.85); color: #1c140c; }

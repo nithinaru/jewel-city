@@ -4,6 +4,7 @@ import { ERA, ERA_GLSL, tagEra } from "@/lib/era";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { addTrunks, trunksDone } from "@/lib/colliders";
+import { registerSolid } from "@/lib/solid";
 import { MAT, NOISE_GLSL, PAL, U } from "@/lib/materials";
 import { cypress, leafMaterial, leafyTree } from "@/lib/trees";
 import world from "@/lib/world.json";
@@ -289,6 +290,10 @@ function buildGardens() {
   return root;
 }
 
+let gardensGroup: THREE.Group | null = null;
+const getGardens = () => (gardensGroup ??= tagEra(buildGardens(), "1915") as THREE.Group);
+registerSolid("1915", getGardens);
+
 export default function Gardens() {
   const { layout, gardens, poolGeo } = useMemo(() => {
     const [fx, fz] = GARDEN.fountain;
@@ -307,7 +312,7 @@ export default function Gardens() {
     const uvs = new Float32Array((arr.length / 3) * 2);
     for (let i = 0; i < arr.length / 3; i++) { uvs[i * 2] = arr[i * 3] / 50; uvs[i * 2 + 1] = arr[i * 3 + 1] / 50; }
     merged.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-    return { layout: paintLayout(), gardens: tagEra(buildGardens(), "1915"), poolGeo: merged };
+    return { layout: paintLayout(), gardens: getGardens(), poolGeo: merged };
   }, []);
   const ground = useMemo(() => groundMaterial(layout), [layout]);
   return (

@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { tagEra } from "@/lib/era";
+import { registerSolid } from "@/lib/solid";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { MAT } from "@/lib/materials";
@@ -207,25 +208,27 @@ export function buildTower() {
   const t = 3.2; // wall thickness for the arch faces
 
   // --- base block: big arch through north-south, smaller arches east-west
-  b.box(M.stone, 0, 0, 0, W + 2.4, 1.6, W + 2.4); // plinth
+  // a low step all round (the arch passage is at grade: you walk straight through it)
+  const P = 0.24;
+  b.box(M.stone, 0, 0, 0, W + 2.4, P, W + 2.4);
   for (const sgn of [1, -1]) {
-    b.archWall(M.stone, 0, 1.6, sgn * (W / 2 - t / 2), W, H - 1.6, t, [{ cx: 0, w: archW, h: archH - 1.6 }]);
-    b.archWall(M.stone, sgn * (W / 2 - t / 2), 1.6, 0, W - 2 * t, H - 1.6, t, [{ cx: 0, w: 9.5, h: 17 }], Math.PI / 2);
+    b.archWall(M.stone, 0, P, sgn * (W / 2 - t / 2), W, H - P, t, [{ cx: 0, w: archW, h: archH - P }]);
+    b.archWall(M.stone, sgn * (W / 2 - t / 2), P, 0, W - 2 * t, H - P, t, [{ cx: 0, w: 9.5, h: 17 }], Math.PI / 2);
   }
   // fill the corners (solid piers) and the passage
   const pierW = (W - archW) / 2;
   for (const sx of [1, -1]) {
-    b.box(M.stone, sx * (archW / 2 + pierW / 2), 1.6, 0, pierW, H - 1.6, W - 2 * t);
+    b.box(M.stone, sx * (archW / 2 + pierW / 2), P, 0, pierW - 0.02, H - P, W - 2 * t - 0.02);
   }
-  b.box(M.stone, 0, archH, 0, archW, H - archH, W - 2 * t);
+  b.box(M.stone, 0, archH, 0, archW, H - archH, W - 2 * t - 0.02);
   b.vault(M.core, 0, archH - archW / 2, 0, archW / 2 - 0.05, W - 2 * t);
-  for (const sx of [1, -1]) b.box(M.core, sx * (archW / 2 - 0.05), 1.6, 0, 0.1, archH - archW / 2 - 1.6, W - 2 * t);
-  // coupled columns either side of the big arch, both faces
+  for (const sx of [1, -1]) b.box(M.core, sx * (archW / 2 - 0.05), P, 0, 0.1, archH - archW / 2 - P, W - 2 * t);
+  // coupled columns either side of the big arch, both faces: pedestal, shaft, burnt orange capital
   for (const sz of [1, -1]) for (const sx of [1, -1]) for (const off of [1.6, 4.1]) {
     const x = sx * (archW / 2 + off + 0.6), z = sz * (W / 2 + 0.9);
-    b.box(M.trim, x, 1.6, z, 2.2, 2.2, 2.2);
-    b.cyl(M.trim, x, 3.8, z, 0.78, 0.86, 28.5, 14);
-    b.box(M.burnt, x, 32.3, z, 2.0, 1.4, 2.0); // burnt orange capitals
+    b.box(M.trim, x, P, z, 2.2, 3.56 - P, 2.2);
+    b.cyl(M.trim, x, 3.56, z, 0.78, 0.86, 28.74, 14);
+    b.box(M.burnt, x, 32.3, z, 2.0, 1.4, 2.0);
   }
   // entablature, frieze, cornice, attic
   b.box(M.trim, 0, 33.7, 0, W + 2.2, 2.0, W + 2.2);
@@ -247,19 +250,19 @@ export function buildTower() {
   const wingLen = 48, wingD = 14;
   for (const sx of [1, -1]) {
     const cx = sx * (W / 2 + wingLen / 2);
-    b.box(M.trim, cx, 0, 0, wingLen, 1.0, wingD + 1.5);
+    b.box(M.trim, cx, 0, 0, wingLen, 0.24, wingD + 1.5); // a step, so you can walk in among the columns
     for (let k = 0; k < 14; k++) for (const sz of [1, -1]) {
       const x = cx - wingLen / 2 + 1.7 + k * ((wingLen - 3.4) / 13);
-      b.cyl(M.trim, x, 1.0, sz * wingD / 2, 0.55, 0.6, 11.5, 12);
+      b.cyl(M.trim, x, 0.24, sz * wingD / 2, 0.55, 0.62, 12.26, 12);
       b.box(M.burnt, x, 12.5, sz * wingD / 2, 1.5, 0.8, 1.5);
     }
     b.box(M.stone, cx, 13.3, 0, wingLen, 2.2, wingD + 1.8);
     b.box(M.trim, cx, 15.5, 0, wingLen + 0.6, 0.6, wingD + 2.6);
     b.box(M.roof, cx, 16.1, 0, wingLen - 1, 0.5, wingD - 1);
-    b.box(M.recess, cx, 1.0, -wingD / 2 + 0.6, wingLen - 2, 12.3, 0.3); // back wall (court side) in pastel pink
+    b.box(M.recess, cx, 0.24, -wingD / 2 + 0.6, wingLen - 2, 13.06, 0.3); // back wall (court side) in pastel pink
     for (let k = 0; k < 13; k++) { // lit arched doors in the back wall, one per bay
       const x = cx - wingLen / 2 + 1.7 + (k + 0.5) * ((wingLen - 3.4) / 13);
-      b.add(windowGlow, archPane(2.0, 6.2), x, 2.2, -wingD / 2 + 0.78);
+      b.add(windowGlow, archPane(2.0, 6.2), x, 1.0, -wingD / 2 + 0.79);
     }
   }
   return b;
@@ -356,7 +359,11 @@ export function gemPoints(target: number) {
   return { points: out, available: n };
 }
 
+let towerGroup: THREE.Group | null = null;
+export const getTower = () => (towerGroup ??= tagEra(buildTower().group(), "1915") as THREE.Group);
+registerSolid("1915", getTower);
+
 export default function Tower() {
-  const group = useMemo(() => tagEra(buildTower().group(), "1915"), []);
+  const group = useMemo(getTower, []);
   return <primitive object={group} />;
 }

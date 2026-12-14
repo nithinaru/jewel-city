@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { eraUp } from "@/lib/era";
 import { G } from "@/lib/game";
 import * as THREE from "three";
+import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { NOISE_GLSL, U } from "@/lib/materials";
 
@@ -20,15 +21,15 @@ const shader = {
     uFlood: U.uFlood,
     uSky: { value: new THREE.Color("#f5d5a2") },
   },
-  vertexShader: /* glsl */ `
+  vertexShader: logDepthVert(/* glsl */ `
     uniform mat4 textureMatrix;
     varying vec4 vUv; varying vec3 vWPos;
     void main(){
       vUv = textureMatrix * vec4(position, 1.0);
       vWPos = (modelMatrix * vec4(position, 1.0)).xyz;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }`,
-  fragmentShader: /* glsl */ `
+    }`),
+  fragmentShader: logDepthFrag(/* glsl */ `
     uniform sampler2D tDiffuse; uniform vec3 uDeep; uniform float uTime; uniform vec3 uSky;
     varying vec4 vUv; varying vec3 vWPos;
     ${NOISE_GLSL}
@@ -46,7 +47,7 @@ const shader = {
       float sheen = smoothstep(0.08, 0.3, length(w)) * 0.18;
       vec3 col = mix(uDeep, refl * 0.72 + uSky * sheen, clamp(fres + 0.15, 0.0, 1.0));
       gl_FragColor = vec4(col, 1.0);
-    }`,
+    }`),
 };
 
 export const waterSky = shader.uniforms.uSky;

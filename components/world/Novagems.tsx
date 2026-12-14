@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { ERA, ERA_GLSL } from "@/lib/era";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
 import facts from "@/data/facts.json";
 import { gemPoints } from "./Tower";
 import { U } from "@/lib/materials";
@@ -124,7 +125,7 @@ export default function Novagems() {
     }
     geo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phase, 1));
     geo.setAttribute("aTint", new THREE.InstancedBufferAttribute(tint, 3));
-    const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { ...gemUniforms, ...ERA, uTime: U.uTime, uFlood: U.uFlood, uFloodColor: U.uFloodColor } });
+    const mat = new THREE.ShaderMaterial({ vertexShader: logDepthVert(vert), fragmentShader: logDepthFrag(frag), uniforms: { ...gemUniforms, ...ERA, uTime: U.uTime, uFlood: U.uFlood, uFloodColor: U.uFloodColor } });
     const m = new THREE.InstancedMesh(geo, mat, COUNT);
     const mtx = new THREE.Matrix4();
     for (let i = 0; i < COUNT; i++) {

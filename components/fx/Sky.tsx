@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import * as THREE from "three";
+import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
 import { NOISE_GLSL } from "@/lib/materials";
 
 // sky dome: horizon -> zenith gradient, a warm glow around the sun and a haze band that matches the fog,
@@ -56,8 +57,18 @@ const frag = /* glsl */ `
   }
 `;
 
+// the sky alone, for baking environment maps (own uniforms so the live sky isn't touched)
+export function skyScene(u: typeof skyUniforms) {
+  const scene = new THREE.Scene();
+  const mat = new THREE.ShaderMaterial({ vertexShader: logDepthVert(vert), fragmentShader: logDepthFrag(frag), uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat);
+  m.scale.setScalar(40000); m.frustumCulled = false;
+  scene.add(m);
+  return scene;
+}
+
 export default function Sky() {
-  const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, fog: false }), []);
+  const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: logDepthVert(vert), fragmentShader: logDepthFrag(frag), uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, fog: false }), []);
   return (
     <mesh material={mat} renderOrder={-10} frustumCulled={false} scale={40000}>
       <sphereGeometry args={[1, 48, 24]} />

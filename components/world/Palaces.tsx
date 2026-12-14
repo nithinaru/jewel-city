@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { tagEra } from "@/lib/era";
+import { registerSolid } from "@/lib/solid";
 import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { MAT } from "@/lib/materials";
@@ -201,12 +202,19 @@ export function buildPalaces() {
 }
 
 // the palace of fine arts is the one building that's still there in 2026, so it never morphs
+// built once, shared by the renderer and the collision grid
+let fineArtsGroup: THREE.Group | null = null, palacesGroup: THREE.Group | null = null;
+export const getFineArts = () => (fineArtsGroup ??= (() => { const b = new Builder(); fineArts(b, mats()); return b.group(); })());
+export const getPalaces = () => (palacesGroup ??= tagEra(buildPalaces().group(), "1915") as THREE.Group);
+registerSolid("both", getFineArts);
+registerSolid("1915", getPalaces);
+
 export function FineArts() {
-  const group = useMemo(() => { const b = new Builder(); fineArts(b, mats()); return b.group(); }, []);
+  const group = useMemo(getFineArts, []);
   return <primitive object={group} />;
 }
 
 export default function Palaces() {
-  const group = useMemo(() => tagEra(buildPalaces().group(), "1915"), []);
+  const group = useMemo(getPalaces, []);
   return <primitive object={group} />;
 }

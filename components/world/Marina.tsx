@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import marina from "@/lib/marina.json";
 import { patchMorph, tagEra } from "@/lib/era";
+import { registerSolid } from "@/lib/solid";
 import { NOISE_GLSL, U } from "@/lib/materials";
 import { leafMaterial, leafyTree } from "@/lib/trees";
 
@@ -242,9 +243,13 @@ function streetTrees() {
   return g;
 }
 
+let houses: THREE.Mesh | null = null;
+const getHouses = () => (houses ??= new THREE.Mesh(build(), material()));
+registerSolid("2026", getHouses);
+
 export default function Marina() {
   const { mesh, trees } = useMemo(() => {
-    const m = new THREE.Mesh(build(), material());
+    const m = getHouses();
     m.castShadow = true; m.receiveShadow = true;
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = (s) => patchMorph(s, "2026");

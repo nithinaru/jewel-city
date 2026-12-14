@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { input } from "@/lib/input";
+import { input, lockPointer, onInputChange, setSensitivity } from "@/lib/input";
+import { stopGlide, takeOff } from "./Player";
 import { G, set, toggleEra, useGame } from "@/lib/game";
 import { nextTime, TIME_LABEL } from "@/lib/look";
 import { cardFor } from "@/lib/cards";
@@ -17,8 +18,8 @@ function Hint() {
   useEffect(() => { const id = setTimeout(() => setShow(false), 5000); return () => clearTimeout(id); }, []);
   return (
     <div className={`${styles.hint} ${show ? "" : styles.gone}`} aria-hidden={!show}>
-      <span className={styles.desk}>WASD walk · Shift run · drag to look · E 1915/2026 · T time of day</span>
-      <span className={styles.touch}>Joystick to walk · drag to look</span>
+      <span className={styles.desk}>WASD move · Shift sprint · Space jump · F fly · E 1915 ⇄ 2026 · T time · M map</span>
+      <span className={styles.touch}>Joystick to walk · drag to look · ✈ to fly</span>
     </div>
   );
 }
@@ -86,12 +87,78 @@ function Card() {
   );
 }
 
+// the year, big, with a two-way switch: click either year (or press E)
+function EraSwitch({ era }: { era: "1915" | "2026" }) {
+  const other = era === "1915" ? "2026" : "1915";
+  return (
+    <div className={styles.eraWrap}>
+      <button className={styles.eraSwitch} onClick={toggleEra} aria-label={`Change era to ${other} (E)`} title="1915 ⇄ 2026 (E)" data-era={era}>
+        <span className={`${styles.eraOpt} ${era === "1915" ? styles.eraOn : ""}`}>1915</span>
+        <span className={styles.eraArrow} aria-hidden="true">⇄</span>
+        <span className={`${styles.eraOpt} ${era === "2026" ? styles.eraOn : ""}`}>2026</span>
+      </button>
+      <span className={styles.eraKey} aria-hidden="true">E</span>
+    </div>
+  );
+}
+
+const useLocked = () => useSyncExternalStore(onInputChange, () => input.locked, () => false);
+const useSens = () => useSyncExternalStore(onInputChange, () => input.sens, () => 1);
+
+// desktop: click into the scene to look around (pointer lock). shown whenever the mouse isn't captured
+function LookPrompt() {
+  const locked = useLocked();
+  if (locked) return <div className={styles.crosshair} aria-hidden="true" />;
+  return (
+    <button className={styles.lookPrompt} onClick={lockPointer} data-testid="look-prompt">
+      Click to look around <span className={styles.lookSub}>Esc to let go</span>
+    </button>
+  );
+}
+
+function Settings() {
+  const [open, setOpen] = useState(false);
+  const sens = useSens();
+  return (
+    <div className={styles.settingsWrap}>
+      {open && (
+        <div className={styles.settings} role="dialog" aria-label="Settings">
+          <label className={styles.setRow}>
+            <span>Mouse sensitivity</span>
+            <input type="range" min={0.2} max={3} step={0.05} value={sens} onChange={(e) => setSensitivity(Number(e.target.value))} aria-label="Mouse sensitivity" />
+            <span className={styles.setVal}>{sens.toFixed(2)}×</span>
+          </label>
+        </div>
+      )}
+      <button className={styles.btn} onClick={() => setOpen((o) => !o)} aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>
+      </button>
+    </div>
+  );
+}
+
+// phones: jump + fly next to the right thumb
+function TouchActions({ mode }: { mode: string }) {
+  return (
+    <div className={styles.touchActions}>
+      <button className={styles.round} aria-label="Jump" onPointerDown={(e) => { e.preventDefault(); input.pressed.add("Space"); }}>
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <button className={`${styles.round} ${styles.roundBig} ${mode === "glide" ? styles.roundOn : ""}`} aria-label={mode === "glide" ? "Stop flying" : "Fly"} data-testid="fly-button"
+        onPointerDown={(e) => { e.preventDefault(); if (mode === "glide") stopGlide(); else takeOff(); }}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2.5 13.5 21 6l-4.5 13-4-5.2-6 1.7 3.6-3.6-7.6 1.6Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+      </button>
+    </div>
+  );
+}
+
 export default function Hud() {
   const started = useGame((g) => g.started);
   const era = useGame((g) => g.era);
   const time = useGame((g) => g.time);
   const touch = useTouch();
   const film = useGame((g) => g.film !== null);
+  const mode = useGame((g) => g.mode);
 
   useEffect(() => {
     if (!started) return;
@@ -120,22 +187,29 @@ export default function Hud() {
   if (film) return null; // clean frames for recording
   return (
     <>
+      <EraSwitch era={era} />
       <div className={`${styles.corner} ${touch ? styles.cornerTouch : ""}`}>
         <span className={styles.era} data-testid="era-label">{era}</span>
         <span className={styles.dot}>·</span>
         <span data-testid="time-label">{TIME_LABEL[time]}</span>
+        {mode === "glide" && <><span className={styles.dot}>·</span><span>Flying</span></>}
       </div>
       <Link href="/sources" className={styles.sources}>Sources</Link>
       <div className={styles.buttons}>
-        <button className={styles.btn} onClick={toggleEra} aria-label={`Change era to ${era === "1915" ? "2026" : "1915"} (E)`} title="1915 / 2026 (E)">
-          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 7h10.5l-2.6-2.6M16 13H5.5l2.6 2.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>{era === "1915" ? "2026" : "1915"}</span>
-        </button>
+        {!touch && (
+          <button className={styles.btn} onClick={() => (mode === "glide" ? stopGlide() : takeOff())} aria-label={mode === "glide" ? "Stop flying (F)" : "Fly (F)"} title="Fly (F)">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M2.5 13.5 21 6l-4.5 13-4-5.2-6 1.7 3.6-3.6-7.6 1.6Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+            <span>{mode === "glide" ? "Land" : "Fly"}</span>
+          </button>
+        )}
         <button className={styles.btn} onClick={cycleTime} aria-label="Change time of day (T)" title="Time of day (T)">
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3.2a6.8 6.8 0 1 0 6.8 6.8A5.2 5.2 0 0 1 10 3.2Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
           <span>Time</span>
         </button>
+        {!touch && <Settings />}
       </div>
+      {!touch && <LookPrompt />}
+      {touch && <TouchActions mode={mode} />}
       {touch && <Joystick />}
       <Card />
       <Hint />

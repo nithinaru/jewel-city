@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import * as THREE from "three";
+import { logDepthFrag, logDepthVert } from "@/lib/logdepth";
 import { NOISE_GLSL, U } from "@/lib/materials";
 import world from "@/lib/world.json";
 import { TOWER } from "./Tower";
@@ -141,7 +142,7 @@ export default function Beams() {
       merged.setAttribute(nm, new THREE.BufferAttribute(arr, size));
     }
     const mat = new THREE.ShaderMaterial({
-      vertexShader: vert, fragmentShader: frag, uniforms: { ...beamUniforms, uTime: U.uTime },
+      vertexShader: logDepthVert(vert), fragmentShader: logDepthFrag(frag), uniforms: { ...beamUniforms, uTime: U.uTime },
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide,
     });
     const m = new THREE.Mesh(merged, mat);

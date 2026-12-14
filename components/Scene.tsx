@@ -1,13 +1,12 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { LOOKS, lerpLook, sunDirection, type Look, type TimeKey } from "@/lib/look";
 import { U } from "@/lib/materials";
-import Sky, { skyUniforms } from "./fx/Sky";
+import Sky, { skyScene, skyUniforms } from "./fx/Sky";
 import { GradeEffect, HeightFogEffect } from "./fx/effects";
 import Tower from "./world/Tower";
 import Novagems, { gemUniforms } from "./world/Novagems";
@@ -15,14 +14,14 @@ import Palaces, { FineArts, windowGlow } from "./world/Palaces";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
-import { setSolidEra } from "@/lib/colliders";
+import { buildGrids, setSolidEra } from "@/lib/colliders";
 import { MORPH_AT, filmEra, filmShot, filmTime } from "@/lib/film";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
 import { waterSky } from "./world/Water";
 import Player from "./Player";
-import { G, set, useGame } from "@/lib/game";
+import { G, resolveStart, set, useGame } from "@/lib/game";
 import { BORDER } from "@/lib/colliders";
 
 // the hero spot: street level in the south gardens, looking up at the tower of jewels
@@ -128,7 +127,16 @@ function EraDirector() {
     }
     ERA.uEraT.value = G.eraT;
     ERA.uEraTo.value = MORPH.to;
+    // first frames: draw both eras with culling off so every buffer is uploaded and every shader (incl. the
+    // shadow ones) is compiled before anyone presses E
     const warm = MORPH.warm++ < 4;
+    if (MORPH.warm === 1 || MORPH.warm === 5) scene.traverse((o) => {
+      let p: THREE.Object3D | null = o, era = false;
+      while (p) { if (p.userData.jcEra) { era = true; break; } p = p.parent; }
+      if (!era) return;
+      if (MORPH.warm === 1) { o.userData.jcCull = o.frustumCulled; o.frustumCulled = false; }
+      else if (o.userData.jcCull !== undefined) o.frustumCulled = o.userData.jcCull;
+    });
     scene.traverse((o) => {
       const era = o.userData.jcEra as string | undefined;
       if (!era || o.type !== "Group" && !(o as THREE.Mesh).isMesh) return;
@@ -164,6 +172,31 @@ function TimeDirector() {
   return null;
 }
 
+// all three environment maps baked once at load: switching time only swaps a texture (no re-render, no hitch)
+function EnvMaps({ envTime }: { envTime: TimeKey }) {
+  const { gl, scene } = useThree();
+  const maps = useMemo(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const u = { uSunDir: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uSunI: { value: 1 }, uGain: { value: 1 } };
+    const sky = skyScene(u);
+    const out = {} as Record<TimeKey, THREE.Texture>;
+    for (const t of ["golden", "blue", "night"] as TimeKey[]) {
+      const l = LOOKS[t];
+      sunDirection(l, u.uSunDir.value);
+      u.uZenith.value.set(l.skyZenith); u.uHorizon.value.set(l.skyHorizon); u.uGlow.value.set(l.skyGlow); u.uFog.value.set(l.fogColor);
+      u.uSunI.value = THREE.MathUtils.smoothstep(l.sunElevation, -3, 1); u.uGain.value = l.skyGain;
+      out[t] = pm.fromScene(sky, 0, 1, 100000).texture;
+    }
+    pm.dispose();
+    return out;
+  }, [gl]);
+  useEffect(() => {
+    scene.environment = maps[envTime];
+    scene.environmentIntensity = envTime === "night" ? 0.3 : envTime === "blue" ? 0.6 : 1.0;
+  }, [scene, maps, envTime]);
+  return null;
+}
+
 function Lighting() {
   const sun = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
@@ -171,11 +204,12 @@ function Lighting() {
   const { scene } = useThree();
   const center = useMemo(() => new THREE.Vector3(-10, 0, 30), []);
   const dir = useMemo(() => new THREE.Vector3(), []);
+  const [rightV, upV, focus, UPV] = useMemo(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)], []);
   useEffect(() => {
     const l = sun.current!;
     l.target.position.copy(center); scene.add(l.target);
     const c = l.shadow.camera as THREE.OrthographicCamera;
-    c.left = -230; c.right = 230; c.top = 230; c.bottom = -230; c.near = 100; c.far = 2200;
+    c.left = -200; c.right = 200; c.top = 200; c.bottom = -200; c.near = 500; c.far = 1400;
     c.updateProjectionMatrix();
     l.shadow.bias = -0.0003; l.shadow.normalBias = 0.5; l.shadow.radius = 4;
   }, [center, scene]);
@@ -183,9 +217,21 @@ function Lighting() {
     const l = sun.current!, h = hemi.current!;
     // below the horizon the sun light just fades; keep its direction above ground so shadows don't flip
     sunDirection({ ...CUR, sunElevation: Math.max(CUR.sunElevation, 2) }, dir);
-    l.position.copy(center).addScaledVector(dir, 900);
     l.color.set(CUR.sunColor); l.intensity = CUR.sunIntensity;
-    l.castShadow = CUR.sunIntensity > 0.05;
+    // never toggle castShadow: changing the shadow-light count recompiles every shader (the night hitch).
+    // at night the map just stops updating
+    const lit = CUR.sunIntensity > 0.05;
+    if (lit && !l.shadow.autoUpdate) l.shadow.needsUpdate = true;
+    l.shadow.autoUpdate = lit;
+    // the shadow box follows you (snapped to whole shadow texels so edges don't crawl)
+    const c = l.shadow.camera as THREE.OrthographicCamera, texel = (c.right - c.left) / l.shadow.mapSize.x;
+    rightV.crossVectors(dir, UPV).normalize(); upV.crossVectors(rightV, dir).normalize();
+    const px = G.started ? G.player.x : -10, pz = G.started ? G.player.z : 30;
+    focus.set(px, 0, pz);
+    const a = Math.round(focus.dot(rightV) / texel) * texel - focus.dot(rightV), bb = Math.round(focus.dot(upV) / texel) * texel - focus.dot(upV);
+    focus.addScaledVector(rightV, a).addScaledVector(upV, bb);
+    l.target.position.copy(focus);
+    l.position.copy(focus).addScaledVector(dir, 900);
     h.color.set(CUR.ambient); h.groundColor.set(nightness(CUR) > 0.5 ? "#5a4130" : "#6b5a3e"); h.intensity = CUR.ambientIntensity;
     for (const p of lamps.current) if (p) p.intensity = CUR.lamps * 260 * G.eraT; // the 1915 garden lamps
   }, -1);
@@ -257,14 +303,19 @@ function Ticker() {
 }
 
 export default function Scene() {
-  useState(() => { snapLook(G.time); applyLook(CUR); return G.time; }); // lib/game.ts already read ?time / ?film
+  useState(() => { snapLook(G.time); applyLook(CUR); resolveStart(); return G.time; }); // lib/game.ts already read ?time / ?film
+  // both eras' collision grids, off the critical path (a ?spot= link already built the one it needed)
+  useEffect(() => {
+    const id = setTimeout(() => { const t0 = performance.now(); buildGrids(); console.info(`[jc] collision grids ${(performance.now() - t0).toFixed(0)} ms`); }, 50);
+    return () => clearTimeout(id);
+  }, []);
   const envTime = useGame((g) => g.envTime);
   useEffect(() => () => { delete document.body.dataset.ready; }, []);
   return (
     <Canvas
       shadows="soft"
       dpr={[1, 2]}
-      gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.SRGBColorSpace, stencil: false }}
+      gl={{ antialias: false, logarithmicDepthBuffer: true, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.SRGBColorSpace, stencil: false }}
       camera={{ fov: 52, near: 0.5, far: 90000, position: [0, 2, 100] }}
     >
       <FilmDirector />
@@ -274,9 +325,7 @@ export default function Scene() {
       <Player />
       <Ticker />
       <Lighting />
-      <Environment key={envTime} resolution={128} frames={1} near={1} far={100000} environmentIntensity={envTime === "night" ? 0.3 : envTime === "blue" ? 0.6 : 1.0}>
-        <Sky />
-      </Environment>
+      <EnvMaps envTime={envTime} />
       <Sky />
       <Context />
       <Gardens />
