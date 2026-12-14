@@ -24,9 +24,9 @@ Each one is a feature in `features.json` with a real browser test in `tests/`.
 10. **Film mode.** `?film=1` plays a fixed 20-25 s camera move with no character, frame-for-frame the same every run:
     - starts at street level at golden hour in 2026;
     - morphs to 1915;
-    - rises up past the Tower of Jewels;
+    - stays low the whole way (eye height to ~4 m, no aerial), a walking-pace push up the garden toward the Tower of Jewels;
     - night falls;
-    - ends wide on the beams over the bay.
+    - ends on the beams and the lit tower, tilting up to the crown.
 11. **Fast + light.** 50+ fps on an M3 MacBook at 1440p while walking. Total download under 25 MB.
 12. **Sources.** A small corner link opens a sources page listing every source and image credit from facts.json.
 

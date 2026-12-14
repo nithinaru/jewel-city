@@ -94,4 +94,6 @@ Gotcha: Gardens' rnd() is 0..1, Tower's is centered. mixing them up crashed the 
 - Perf: first try at the crowns cost 10 fps (48 at 1440p). Cut lobe detail: 57.7 fps in 1915, 60 in 2026.
 - Reviewer pass: nothing broken, zero console errors. Fixed its main note (weak 2026 default): START_2026 moved onto the Marina Blvd sidewalk, bay-window houses left, bridge right of the walker. Its "film freezes after 14 s" note was wrong (14 s and 21 s frames differ).
 - Deployed: https://jewel-city.vercel.app (vercel --prod; `.vercelignore` keeps data/raw and the screenshots out of the upload). README written, "why I built it" left as a placeholder for Nithin.
-- Still open: f10 test + SPEC bullets need Nithin's OK to match the low film. Repo still private.
+- f10 passes: Nithin okayed matching the test + SPEC film bullets + f10 criteria to the low film (camera stays under 6 m, ends closer to the tower with the crown in frame, night, 48 beams). features.json relocked.
+- 12 of 12 pass, check.sh green. Heads up: f11 desktop walked at 50.2 fps on this run, right at the 50 line.
+- Still open: repo still private.

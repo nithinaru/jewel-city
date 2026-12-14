@@ -67,9 +67,9 @@
     {
       "id": "f10",
       "title": "Film mode",
-      "criteria": "?film=1 plays a fixed 20-25 s move, no character: street level golden 2026 → morph to 1915 → rise past the tower → night → wide on the beams over the bay; same frames every run",
+      "criteria": "?film=1 plays a fixed 20-25 s move, no character: street level golden 2026 → morph to 1915 → low walking-pace push toward the tower (no aerial) → night → beams + lit tower, tilt up to the crown; same frames every run",
       "test": "tests/f10-film.spec.ts",
-      "passes": false
+      "passes": true
     },
     {
       "id": "f11",

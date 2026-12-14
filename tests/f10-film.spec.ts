@@ -9,7 +9,7 @@ async function at(page: Page, t: number) {
   return state(page);
 }
 
-test("?film=1 plays a fixed, repeatable 20-25 s camera move", async ({ page }, info) => {
+test("?film=1 plays a fixed, repeatable 20-25 s low camera move", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "filmed at desktop size");
   const errors = watchErrors(page);
 
@@ -32,16 +32,24 @@ test("?film=1 plays a fixed, repeatable 20-25 s camera move", async ({ page }, i
   const mid = await at(page, 9);
   expect(mid.era, "morphed to 1915").toBe("1915");
 
+  // stays low the whole way: no aerial, just a walking-height push toward the tower
+  let maxY = 0;
+  for (const t of [3, 6, 9, 12, 15, 18]) maxY = Math.max(maxY, (await at(page, t)).camera.y);
+  expect(maxY, "stays near street level").toBeLessThan(6);
+
   const end = await at(page, start.film!.duration - 0.05);
   expect(end.era).toBe("1915");
   expect(end.time, "night has fallen").toBe("night");
-  expect(end.camera.y, "ends up high and wide").toBeGreaterThan(60);
+  expect(end.camera.y, "ends low, not aerial").toBeLessThan(6);
   expect(end.beams).toBe(48);
-
-  // risen past the tower somewhere in the middle
-  let maxY = 0;
-  for (const t of [11, 13, 15]) maxY = Math.max(maxY, (await at(page, t)).camera.y);
-  expect(maxY, "rises up past the tower").toBeGreaterThan(40);
+  // closer to the tower (origin) than at the start, tilted up so the crown is in frame
+  expect(Math.hypot(end.camera.x, end.camera.z), "pushed in toward the tower").toBeLessThan(Math.hypot(start.camera.x, start.camera.z) - 20);
+  const vp = page.viewportSize()!;
+  const crown = await page.evaluate(() => (window as unknown as { __jc: { project: (x: number, y: number, z: number) => { x: number; y: number } } }).__jc.project(0, 120, 0));
+  expect(crown.x, "tower crown on screen").toBeGreaterThan(0);
+  expect(crown.x).toBeLessThan(vp.width);
+  expect(crown.y, "tower crown on screen").toBeGreaterThan(0);
+  expect(crown.y).toBeLessThan(vp.height);
 
   // deterministic: same frame on two separate loads
   await at(page, 12.5);
