@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1c140c"/><path d="M13 27V12h6v15M12 12l4-8 4 8M14.5 8h3" fill="none" stroke="#f3e6cf" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="4.2" r="1.2" fill="#e8b85a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f2a"/><stop offset="1" stop-color="#2a1d45"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3d6" stop-opacity=".8"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="url(#sky)"/>
+  <path d="M16 7 L1 0 L6 0 Z M16 7 L31 0 L26 0 Z" fill="url(#beam)"/>
+  <path d="M7.5 30V18h17v12z M10 18v-6h12v6z M12.2 12V8h7.6v4z M14 8V5.8h4V8z" fill="#f4e4c2"/>
+  <path d="M13.3 30v-5.6a2.7 2.7 0 0 1 5.4 0V30z" fill="#2a1d45"/>
+  <rect x="7.5" y="18" width="17" height="1.4" fill="#d9a54f"/>
+  <circle cx="16" cy="4" r="2" fill="#f0b84a"/>
+</svg>

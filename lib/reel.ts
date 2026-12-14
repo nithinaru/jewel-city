@@ -14,7 +14,8 @@ export type ReelShot = {
   morph?: { at: number; len: number }; // press E mid-shot: the wave starts under the camera
   who?: { keys: [number, V3][]; pose: Pose; speed: number; bank?: number; poses?: [number, Pose][] }; // the fairgoer's path
   chase?: { back: number; up: number; side?: number; look?: number; lookUp?: number }; // camera rides behind the fairgoer
-  lights?: { at: number; len: number; to: number }; // searchlights switch on mid-shot (0 before, ramps to `to`)
+  lights?: { at: number; len: number; to: number };
+  look?: { ambientIntensity?: number; exposure?: number; skyHorizon?: string }; // per-shot lift, e.g. so a night shot reads as a thumbnail // searchlights switch on mid-shot (0 before, ramps to `to`)
   clock?: number; // offsets the world clock (boats, art smith) so the shot catches the right moment
 };
 
@@ -111,7 +112,7 @@ export const SHOTS: Record<string, ReelShot> = {
   morph: { dur: 3.4, era: "1915", time: "golden", fov: 50, morph: { at: 0.6, len: 2.4 }, cam: [[0, [-80, 45, 260], [0, 25, 0]], [3.4, [-60, 45, 245], [0, 25, 0]]] },
   // 2026: walk up to the palace of fine arts, the one building that survived
   // hook: the marina today, the fair rises around the palace of fine arts, then the 48 searchlights come on
-  rise: { dur: 3.4, era: "2026", time: "night", fov: 50, morph: { at: 0.25, len: 1.7 }, lights: { at: 2.0, len: 0.5, to: 1.0 },
+  rise: { dur: 3.4, era: "2026", time: "night", fov: 50, look: { ambientIntensity: 0.65, exposure: 1.2 }, morph: { at: 0.25, len: 1.7 }, lights: { at: 2.0, len: 0.5, to: 1.0 },
     cam: [[0, [-880, 150, 130], [-250, 75, -250]], [3.4, [-850, 135, 70], [-200, 85, -280]]] },
   end: { dur: 3.6, era: "2026", time: "golden", fov: 50, cam: [[0, [-521, 1.7, -12], [-624, 21, -132]], [3.6, [-526.5, 4.6, -22.5], [-624, 24, -132]]],
     who: { keys: [[0, [-523.6, 0, -16.5]], [3.6, [-527, 0, -21]]], pose: "walk", speed: 1.4 } },

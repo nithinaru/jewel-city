@@ -8,6 +8,7 @@ let REEL: ReelShot | null = null;
 export function setReel(s: ReelShot | null) { REEL = s; }
 export const reelFov = () => REEL?.fov ?? 55;
 export const reelClock = () => REEL?.clock ?? 0;
+export const reelLook = () => REEL?.look;
 export const reelLightsNow = (t: number) => (REEL ? reelLights(REEL, t) : undefined);
 
 // ?film=1: a fixed 24 s shot for the launch video. everything on screen is a pure function of the film clock,
