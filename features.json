@@ -112,6 +112,13 @@
    "criteria": "CC0 PBR textures as KTX2 on buildings + ground; beaux-arts kit detail; 2026 streets with paint, crosswalks, streetlights, parked cars; moving bay with boats per era, headland fog, the Fine Arts lagoon; Pacific Heights + the hills + 2026 skyline behind",
    "test": "tests/f16-world.spec.ts",
    "passes": false
+  },
+  {
+   "id": "f17",
+   "name": "Buttons show their keys",
+   "criteria": "bottom-right buttons wear their keys ([E] era, [T] Time, [F] Fly, [M] Map, [H] Help); keys work anytime incl. while the mouse is locked; clicking still works and doesn't keep focus; a controls card shows on first spawn, fades after a few seconds, and [H] brings it back",
+   "test": "tests/f17-keys.spec.ts",
+   "passes": false
   }
  ]
 }

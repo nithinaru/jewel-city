@@ -8,19 +8,41 @@ import { nextTime, TIME_LABEL } from "@/lib/look";
 import { cardFor } from "@/lib/cards";
 import credits from "@/lib/credits.json";
 import styles from "./hud.module.css";
-import Minimap from "./Minimap";
+import Minimap, { openMap } from "./Minimap";
 import { PERF } from "@/lib/perf";
 
 const CREDITS = credits as Record<string, { caption: string; book: string; via: string }>;
 
 const cycleTime = () => set("time", nextTime(G.time));
 
+// controls card: shows on first spawn, fades after a few seconds. [H] brings it back (or hides it)
+const HINT_MS = 7000;
 function Hint() {
   const [show, setShow] = useState(true);
-  useEffect(() => { const id = setTimeout(() => setShow(false), 5000); return () => clearTimeout(id); }, []);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const arm = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setShow(false), HINT_MS); };
+    arm();
+    const key = (e: KeyboardEvent) => {
+      if (e.code !== "KeyH" || e.repeat || e.target instanceof HTMLInputElement) return;
+      setShow((v) => { if (!v) arm(); return !v; });
+    };
+    window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("keydown", key); if (timer.current) clearTimeout(timer.current); };
+  }, []);
+  const rows: [string, string][] = [
+    ["WASD", "walk"], ["Shift", "sprint"], ["Space", "jump · twice to glide"], ["F", "fly / land"],
+    ["A / D", "bank (flying)"], ["W / S", "dive / climb"], ["E", "1915 ⇄ 2026"], ["T", "time of day"],
+    ["M", "map + fast travel"], ["P", "fps"], ["H", "this help"],
+  ];
   return (
-    <div className={`${styles.hint} ${show ? "" : styles.gone}`} aria-hidden={!show}>
-      <span className={styles.desk}>WASD move · Shift sprint · Space jump · F fly · E 1915 ⇄ 2026 · T time · M map</span>
+    <div className={`${styles.hint} ${show ? "" : styles.gone}`} aria-hidden={!show} data-testid="hint" data-show={show ? "1" : "0"}>
+      <div className={styles.desk}>
+        <div className={styles.hintGrid}>
+          {rows.map(([k, v]) => (<div key={k} className={styles.hintRow}><kbd className={styles.kbd}>{k}</kbd><span>{v}</span></div>))}
+        </div>
+        <div className={styles.hintFoot}>Click the scene to look around · Esc to let go</div>
+      </div>
       <span className={styles.touch}>Joystick to walk · drag to look · ✈ to fly</span>
     </div>
   );
@@ -189,6 +211,11 @@ function SpeedLines({ on }: { on: boolean }) {
   return <canvas ref={ref} className={styles.speed} aria-hidden="true" />;
 }
 
+// a little keycap on each corner button, so nobody has to press esc to find out what it does
+const Key = ({ k }: { k: string }) => <kbd className={styles.btnKey} aria-hidden="true">{k}</kbd>;
+// buttons shouldn't keep focus after a click, or the next Space press would click them again
+const noFocus = (e: React.PointerEvent) => { if (e.pointerType === "mouse") e.preventDefault(); };
+
 // [P]: fps + what the gpu drew last frame + the render scale auto quality picked
 function FpsMeter() {
   const [on, setOn] = useState(false);
@@ -255,16 +282,25 @@ export default function Hud() {
       </div>
       <Link href="/sources" className={styles.sources}>Sources</Link>
       <div className={styles.buttons}>
+        <button className={styles.btn} onPointerDown={noFocus} onClick={toggleEra} aria-label={`Switch to ${era === "1915" ? "2026" : "1915"} (E)`} title="1915 ⇄ 2026 (E)" data-testid="btn-era">
+          {!touch && <Key k="E" />}<span>{era === "1915" ? "2026" : "1915"}</span>
+        </button>
+        <button className={styles.btn} onPointerDown={noFocus} onClick={cycleTime} aria-label="Change time of day (T)" title="Time of day (T)" data-testid="btn-time">
+          {!touch && <Key k="T" />}<span>Time</span>
+        </button>
         {!touch && (
-          <button className={styles.btn} onClick={() => (mode === "glide" ? stopGlide() : takeOff())} aria-label={mode === "glide" ? "Stop flying (F)" : "Fly (F)"} title="Fly (F)">
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M2.5 13.5 21 6l-4.5 13-4-5.2-6 1.7 3.6-3.6-7.6 1.6Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
-            <span>{mode === "glide" ? "Land" : "Fly"}</span>
+          <button className={styles.btn} onPointerDown={noFocus} onClick={() => (mode === "glide" ? stopGlide() : takeOff())} aria-label={mode === "glide" ? "Stop flying (F)" : "Fly (F)"} title="Fly (F)" data-testid="btn-fly">
+            <Key k="F" /><span>{mode === "glide" ? "Land" : "Fly"}</span>
           </button>
         )}
-        <button className={styles.btn} onClick={cycleTime} aria-label="Change time of day (T)" title="Time of day (T)">
-          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3.2a6.8 6.8 0 1 0 6.8 6.8A5.2 5.2 0 0 1 10 3.2Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
-          <span>Time</span>
+        <button className={styles.btn} onPointerDown={noFocus} onClick={openMap} aria-label="Open map (M)" title="Map (M)" data-testid="btn-map">
+          {!touch && <Key k="M" />}<span>Map</span>
         </button>
+        {!touch && (
+          <button className={styles.btn} onPointerDown={noFocus} onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyH" }))} aria-label="Show controls (H)" title="Controls (H)" data-testid="btn-help">
+            <Key k="H" /><span>Help</span>
+          </button>
+        )}
         {!touch && <Settings />}
       </div>
       {!touch && <LookPrompt />}

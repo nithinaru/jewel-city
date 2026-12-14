@@ -34,6 +34,8 @@ Each one is a feature in `features.json` with a real browser test in `tests/`. v
 15. **Character.** A real rigged, animated human (X Bot from the three.js examples, Mixamo rig) dressed for 1915 in code: idle, walk, run and a glide pose. At night a lantern in their hand lights the ground around them.
 16. **Detail + realism.** CC0 PBR textures (Poly Haven) shipped as KTX2: travertine/plaster on the buildings (triplanar albedo detail, normal, roughness), grass, cinnamon sand, paving, asphalt, sidewalk on the ground. Beaux-arts kit pieces (ribbed domes on windowed drums with lanterns, engaged columns, keystones, stepped cornices, urns). 2026 streets from the real road centerlines with lane paint, crosswalks, curbs, streetlights and parked cars. The bay moves (swell + chop), with boats per era (2026 sailboats + ferries, 1915 steamers + schooners), fog rolling over the Marin Headlands and through the Gate, the Palace of Fine Arts lagoon in both eras, and the city behind: Pacific Heights, Russian/Nob/Telegraph Hill, the Presidio, and in 2026 the downtown skyline.
 
+17. **Keys on the buttons.** Each bottom-right button shows its key: [E] 1915/2026, [T] Time, [F] Fly, [M] Map, [H] Help. The keys work anytime, even with the mouse locked; clicking works when it isn't. A controls card shows on first spawn, fades after a few seconds, and [H] brings it back.
+
 ## Test hooks
 Tests read state from `window.__jc`. It's read-only state plus `teleport` and `project` for setup. It never fakes rendering. Pixel checks use real screenshots.
 - `era` "1915"|"2026"

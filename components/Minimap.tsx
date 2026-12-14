@@ -97,6 +97,10 @@ export function travelTo(id: string) {
   if (at) hooks.teleport?.(at.x, at.z, at.yaw);
 }
 
+// the hud's [M] Map button opens it from outside
+let openFull: (() => void) | null = null;
+export const openMap = () => openFull?.();
+
 export default function Minimap() {
   const era = useGame((g) => g.era);
   const [full, setFull] = useState(false);
@@ -114,6 +118,7 @@ export default function Minimap() {
     return () => window.removeEventListener("keydown", key);
   }, []);
   useEffect(() => { (window as unknown as { __jcMap?: boolean }).__jcMap = full; }, [full]);
+  useEffect(() => { openFull = () => { unlockPointer(); setFull(true); }; return () => { openFull = null; }; }, []);
 
   // the minimap: round, heading up, zooms out when you fly
   useEffect(() => {

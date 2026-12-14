@@ -49,14 +49,24 @@
 .btn:focus { outline: none; }
 .btn:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 3px; }
 .hint {
-  position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 5; pointer-events: none;
-  font: 300 12.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.06em; color: rgba(250, 244, 234, 0.8);
+  position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 5; pointer-events: none;
+  font: 300 12.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.04em; color: rgba(250, 244, 234, 0.88);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5); white-space: nowrap;
-  transition: opacity 900ms ease;
+  transition: opacity 700ms ease;
 }
+.hint .desk { display: block; padding: 14px 18px 12px; background: rgba(20, 15, 10, 0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(250, 244, 234, 0.16); border-radius: 14px; }
+.hintGrid { display: grid; grid-template-columns: repeat(3, auto); gap: 9px 22px; }
+.hintRow { display: flex; align-items: center; gap: 8px; }
+.hintFoot { margin-top: 11px; font-size: 11px; opacity: 0.6; text-align: center; }
+.kbd, .btnKey {
+  font: 500 10px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.02em; text-transform: none;
+  color: rgba(250, 244, 234, 0.95); border: 1px solid rgba(250, 244, 234, 0.35); border-bottom-width: 2px;
+  border-radius: 4px; padding: 3px 5px 2px; min-width: 18px; text-align: center; background: rgba(250, 244, 234, 0.06);
+}
+.btnKey { padding: 2px 4px 1px; min-width: 14px; opacity: 0.85; }
 .gone { opacity: 0; }
 .touch { display: none; }
-@media (pointer: coarse) { .touch { display: inline; } .desk { display: none; } }
+@media (pointer: coarse) { .touch { display: inline; } .desk, .hint .desk { display: none; } }
 @media (max-width: 640px) { .hint { bottom: auto; top: calc(66px + env(safe-area-inset-top)); white-space: normal; text-align: center; width: calc(100vw - 156px); line-height: 1.4; left: 138px; transform: none; text-align: left; } }
 
 /* landmark card: bottom left, above the era label. slides up in, fades down out */
