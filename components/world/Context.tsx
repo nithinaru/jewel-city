@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { MAT } from "@/lib/materials";
 import world from "@/lib/world.json";
 
-// marin headlands, alcatraz, angel island etc. as soft low-poly silhouettes. the haze does the rest.
+// marin headlands, alcatraz, angel island etc. as soft low-poly silhouettes. the water lives in Bay.tsx
 function hill(r: number, h: number, seed: number) {
   const g = new THREE.CircleGeometry(1, 64, 0, Math.PI * 2);
   // turn the disc into a dome-ish landform with ridges
@@ -32,10 +32,6 @@ export default function Context() {
       m.receiveShadow = false; m.castShadow = false;
       grp.add(m);
     });
-    // the bay: dark water past the marina, lit by the sky
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(40000, 20000), new THREE.MeshStandardMaterial({ color: "#4a5f6e", roughness: 0.12, metalness: 0.6 }));
-    water.rotation.x = -Math.PI / 2; water.position.set(0, -0.6, -440 - 10000);
-    grp.add(water);
     return grp;
   }, []);
   return <primitive object={group} />;

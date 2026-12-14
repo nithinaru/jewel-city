@@ -20,6 +20,9 @@ import { MORPH_AT, filmEra, filmShot, filmTime } from "@/lib/film";
 import Gardens, { lampGlobe } from "./world/Gardens";
 import Beams, { beamUniforms, sourceGlow } from "./world/Beams";
 import Context from "./world/Context";
+import Heights from "./world/Heights";
+import Bay from "./world/Bay";
+import Streets from "./world/Streets";
 import { waterSky } from "./world/Water";
 import Player from "./Player";
 import { G, resolveStart, set, useGame } from "@/lib/game";
@@ -283,7 +286,7 @@ function Post() {
   });
   return (
     <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType} enableNormalPass={false}>
-      <N8AO ref={ao as never} aoRadius={4.5} distanceFalloff={0.8} intensity={2.6} quality="high" halfRes={big} color="#1a1410" />
+      <N8AO ref={ao as never} aoRadius={4.5} distanceFalloff={0.8} intensity={2.6} quality={big ? "medium" : "high"} halfRes={big} color="#1a1410" />
       <primitive object={fog} />
       <Bloom ref={bloom as never} luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={0.5} mipmapBlur radius={0.75} />
       <ToneMapping mode={tm === "agx" ? ToneMappingMode.AGX : ToneMappingMode.ACES_FILMIC} />
@@ -331,6 +334,9 @@ export default function Scene() {
       <EnvMaps envTime={envTime} />
       <Sky />
       <Context />
+      <Heights />
+      <Bay />
+      <Streets />
       <Gardens />
       <Palaces />
       <FineArts />

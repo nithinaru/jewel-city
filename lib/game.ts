@@ -65,6 +65,7 @@ export const toggleEra = () => set("era", G.era === "1915" ? "2026" : "1915");
 // test + debug hook (see SPEC.md "Test hooks"). read-only views plus teleport/project for setup
 type Hooks = {
   teleport?: (x: number, z: number, yaw: number) => void;
+  view?: (v: number[] | null) => void;
   project?: (x: number, y: number, z: number) => { x: number; y: number };
   inside?: (x: number, z: number) => boolean;
 };
@@ -103,6 +104,7 @@ if (typeof window !== "undefined") {
   get("beams", () => G.beams); get("gems", () => G.gems); get("film", () => (G.film ? { t: G.film.t, duration: G.film.duration } : null));
   jc.teleport = (x: number, z: number, yaw: number) => hooks.teleport?.(x, z, yaw);
   jc.project = (x: number, y: number, z: number) => hooks.project?.(x, y, z);
+  jc.view = (...v: number[]) => hooks.view?.(v.length ? v : null);
   jc.inside = (x: number, z: number) => hooks.inside?.(x, z) ?? false;
   (window as unknown as { __jc: unknown }).__jc = jc;
 }

@@ -54,6 +54,8 @@ function clampBorder(x: number, z: number, b: ReturnType<typeof border>, t: numb
   return [x, z];
 }
 
+let view: number[] | null = null;
+
 export function takeOff() {
   if (G.mode === "glide") return;
   const p = G.pitch;
@@ -116,6 +118,7 @@ export default function Player() {
       return { x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height };
     };
     hooks.inside = inside;
+    hooks.view = (v) => { view = v; };
     hooks.teleport = (x, z, yaw) => {
       G.player.set(x, 0, z); G.yaw = yaw; S.heading = yaw; S.vel.set(0, 0); S.vy = 0; S.snap = true; S.rescue = null;
       if (G.mode !== "walk") set("mode", "walk");
@@ -128,6 +131,10 @@ export default function Player() {
     const t = Math.min(dt, 0.1);
     walker.root.visible = G.character && started;
     if (!started || G.film) { G.camera.copy(cam.position); lantern.intensity = 0; rim.intensity = 0; return; } // film mode flies its own camera
+    if (view) { // dev: a fixed camera for screenshots + the critic pass
+      cam.position.set(view[0], view[1], view[2]); cam.lookAt(view[3], view[4], view[5]);
+      walker.root.visible = false; G.camera.copy(cam.position); return;
+    }
 
     // --- look: mouse (pointer lock) or touch drag
     const flying = G.mode === "glide";
@@ -268,9 +275,7 @@ export default function Player() {
     const d = S.camDist;
     cam.position.set(S.target.x + bx * d, Math.max(0.35, camY(d)), S.target.z + bz * d);
     cam.lookAt(S.target.x - bx * 8, S.target.y + 0.2 + Math.tan(G.pitch) * 8 * (flying ? 1 : 0.9), S.target.z - bz * 8);
-    // tighter depth range near the ground, looser up high (less z-fighting far away)
-    const near = THREE.MathUtils.clamp(cam.position.y * 0.04, 0.25, 4);
-    if (Math.abs(cam.near - near) > 0.02) { cam.near = near; cam.updateProjectionMatrix(); }
+    // near stays fixed: the post effects read it once at startup, and the log depth buffer keeps far stuff clean
     G.camera.copy(cam.position);
     // camera jammed right up against the walker: hide them rather than fill the screen with a coat
     walker.root.visible = G.character && d > 1.15;

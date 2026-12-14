@@ -52,7 +52,8 @@ const fogFrag = /* glsl */ `
     float rad = length(wp.xz - uBorder.xy);
     float edge = smoothstep(uBorder.z - 90.0, uBorder.w - 30.0, rad) * smoothstep(4.0, 34.0, dist); // the walker stays crisp
     edge *= 1.0 - smoothstep(1.0, 26.0, wp.y) * smoothstep(uBorder.w + 300.0, uBorder.w + 900.0, rad); // bridge + headlands stand clear
-    col = mix(col, uHaze, edge * 0.96);
+    // the city behind (hills, houses, downtown) only goes hazy, the flat ground still melts away
+    col = mix(col, uHaze, edge * mix(0.96, 0.4, smoothstep(2.0, 24.0, wp.y)));
     outputColor = vec4(col * uExposure, inputColor.a);
   }
 `;

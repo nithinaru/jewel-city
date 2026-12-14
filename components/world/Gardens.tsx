@@ -8,6 +8,7 @@ import { registerSolid } from "@/lib/solid";
 import { MAT, NOISE_GLSL, U } from "@/lib/materials";
 import { TEX } from "@/lib/textures";
 import roads from "@/lib/roads.json";
+import { streetProps } from "@/lib/streets";
 import { cypress, leafMaterial, leafyTree } from "@/lib/trees";
 import world from "@/lib/world.json";
 import Water from "./Water";
@@ -133,12 +134,32 @@ function paintStreets() {
   return tex;
 }
 
+// where the 2026 streetlights throw their light on the ground: soft pools painted at the real lamp heads
+function paintLampPools() {
+  const px = 1, W = Math.round(RECT26.w / px), H = Math.round(RECT26.h / px);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "lighter";
+  for (const l of streetProps().lamps) {
+    // the head hangs ~1.85 m out over the street
+    const x = (l.x + Math.sin(l.a) * 1.85 - RECT26.x0) / px, z = (l.z + Math.cos(l.a) * 1.85 - RECT26.z0) / px;
+    const r = 11 / px, grd = g.createRadialGradient(x, z, 0, x, z, r);
+    grd.addColorStop(0, "rgba(255,255,255,0.85)"); grd.addColorStop(0.45, "rgba(255,255,255,0.35)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd; g.fillRect(x - r, z - r, r * 2, r * 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.flipY = false; tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
 function groundMaterial(layout: THREE.Texture, streets: THREE.Texture) {
+  const pools = paintLampPools();
   const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, ERA, {
       uLayout: { value: layout }, uRect: { value: new THREE.Vector4(RECT.x0, RECT.z0, RECT.w, RECT.h) },
-      uStreets: { value: streets }, uRect26: { value: new THREE.Vector4(RECT26.x0, RECT26.z0, RECT26.w, RECT26.h) },
+      uStreets: { value: streets }, uPools: { value: pools }, uRect26: { value: new THREE.Vector4(RECT26.x0, RECT26.z0, RECT26.w, RECT26.h) },
       uPofa: { value: new THREE.Vector2(world.fineArts.rotunda[0], world.fineArts.rotunda[1]) },
       tGrassD: TEX.grass.diff, tGrassN: TEX.grass.nor, tSandD: TEX.sand.diff, tSandN: TEX.sand.nor,
       tPaveD: TEX.paving.diff, tPaveN: TEX.paving.nor, tAsphD: TEX.asphalt.diff, tAsphN: TEX.asphalt.nor,
@@ -149,7 +170,7 @@ function groundMaterial(layout: THREE.Texture, streets: THREE.Texture) {
       .replace("#include <project_vertex>", "#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vWPos; uniform sampler2D uLayout; uniform vec4 uRect; uniform sampler2D uStreets; uniform vec4 uRect26;
+        varying vec3 vWPos; uniform sampler2D uLayout; uniform vec4 uRect; uniform sampler2D uStreets; uniform sampler2D uPools; uniform vec4 uRect26;
         uniform float uFlood; uniform vec2 uPofa; float jcCity = 0.0;
         uniform sampler2D tGrassD, tGrassN, tSandD, tSandN, tPaveD, tPaveN, tAsphD, tAsphN, tWalkD, tWalkN;
         vec3 jcNt = vec3(0.0); float jcRough = 0.9;
@@ -160,7 +181,8 @@ function groundMaterial(layout: THREE.Texture, streets: THREE.Texture) {
           if (wgt < 0.003) return vec3(0.0);
           vec2 uv = vWPos.xz / sc;
           vec2 uv2 = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz / (sc * 2.7) + 0.37;
-          vec3 c = mix(texture2D(d, uv).rgb, texture2D(d, uv2).rgb, macro * 0.6);
+          vec3 c = texture2D(d, uv).rgb;
+          if (macro > 0.01) c = mix(c, texture2D(d, uv2).rgb, macro * 0.6);
           vec3 t = texture2D(n, uv).xyz * 2.0 - 1.0;
           nrm += t * wgt;
           return c * wgt;
@@ -190,6 +212,7 @@ function groundMaterial(layout: THREE.Texture, streets: THREE.Texture) {
           vec2 suv = (vWPos.xz - uRect26.xy) / uRect26.zw;
           vec3 st = texture2D(uStreets, suv).rgb;
           float green = max(smoothstep(-330.0, -350.0, vWPos.z), smoothstep(190.0, 150.0, length(vWPos.xz - uPofa)));
+          green = max(green, smoothstep(-880.0, -960.0, vWPos.x)); // crissy field + the presidio edge
           float road = st.r, curb = st.b * (1.0 - st.r);
           green *= clamp(1.0 - road - curb, 0.0, 1.0);
           float walk = max(0.0, 1.0 - road - curb - green);
@@ -204,13 +227,18 @@ function groundMaterial(layout: THREE.Texture, streets: THREE.Texture) {
           diffuseColor.rgb = c1915 + c;
           jcRough = mix(jcRough, mix(0.9, mix(0.75, 0.6, paint), road), now);
           pave *= old;
-          // pools of street light every ~35 m at night, along the streets
-          vec2 lc = fract(vWPos.xz / 35.0) - 0.5;
-          jcCity = now * (0.05 + 0.3 * smoothstep(0.32, 0.0, length(lc))) * (green > 0.5 ? 0.3 : 1.0);
+          // light pools under the real streetlights
+          jcCity = now * (0.03 + 0.55 * texture2D(uPools, suv).r);
         }
+        // a strip of beach where the land meets the bay
+        float beach = smoothstep(-424.0, -436.0, vWPos.z);
+        vec3 bsand = texture2D(tSandD, vWPos.xz / 2.6).rgb * vec3(1.15, 1.02, 0.85);
+        diffuseColor.rgb = mix(diffuseColor.rgb, bsand, beach);
+        jcRough = mix(jcRough, 0.95, beach);
         `)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
         roughnessFactor = clamp(jcRough, 0.45, 1.0);`)
+      .replace("#include <dithering_fragment>", "#include <dithering_fragment>")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         { vec3 nW = normalize(vec3(jcNt.x * 0.9, 1.0, jcNt.y * 0.9)); normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz); }`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>

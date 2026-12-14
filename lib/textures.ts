@@ -33,15 +33,19 @@ export function loadTextures(gl: THREE.WebGLRenderer) {
 export const TRIPLANAR_GLSL = /* glsl */ `
 vec3 jcTriW(vec3 n){ vec3 w = pow(abs(n), vec3(4.0)); return w / (w.x + w.y + w.z); }
 vec3 jcTri(sampler2D t, vec3 p, vec3 w){
-  return texture2D(t, p.zy).rgb * w.x + texture2D(t, p.xz).rgb * w.y + texture2D(t, p.xy).rgb * w.z;
+  // most faces look down one axis: skip the projections that add nothing
+  vec3 c = vec3(0.0);
+  if (w.x > 0.02) c += texture2D(t, p.zy).rgb * w.x;
+  if (w.y > 0.02) c += texture2D(t, p.xz).rgb * w.y;
+  if (w.z > 0.02) c += texture2D(t, p.xy).rgb * w.z;
+  return c / max(w.x * step(0.02, w.x) + w.y * step(0.02, w.y) + w.z * step(0.02, w.z), 1e-3);
 }
 // whiteout-blended triplanar normal, returned in world space
 vec3 jcTriN(sampler2D t, vec3 p, vec3 n, vec3 w, float k){
-  vec3 tx = texture2D(t, p.zy).xyz * 2.0 - 1.0, ty = texture2D(t, p.xz).xyz * 2.0 - 1.0, tz = texture2D(t, p.xy).xyz * 2.0 - 1.0;
-  tx.xy *= k; ty.xy *= k; tz.xy *= k;
-  tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
-  ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
-  tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
-  return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+  vec3 r = vec3(0.0);
+  if (w.x > 0.02) { vec3 tx = texture2D(t, p.zy).xyz * 2.0 - 1.0; tx.xy *= k; tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x); r += tx.zyx * w.x; }
+  if (w.y > 0.02) { vec3 ty = texture2D(t, p.xz).xyz * 2.0 - 1.0; ty.xy *= k; ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y); r += ty.xzy * w.y; }
+  if (w.z > 0.02) { vec3 tz = texture2D(t, p.xy).xyz * 2.0 - 1.0; tz.xy *= k; tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z); r += tz.xyz * w.z; }
+  return normalize(r + n * 1e-4);
 }
 `;
