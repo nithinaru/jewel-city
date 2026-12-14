@@ -1,0 +1,47 @@
+import * as THREE from "three";
+import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+
+// cc0 pbr sets from poly haven, ktx2 (basis) so they stay compressed on the gpu. each set's albedo is used as
+// a detail layer on top of the palette color (the guérin colors stay), plus its normal + roughness.
+export const SETS = ["plaster", "blocks", "paving", "sand", "grass", "asphalt", "sidewalk"] as const;
+export type TexSet = (typeof SETS)[number];
+type Slot = { value: THREE.Texture };
+export const TEX = {} as Record<TexSet, { diff: Slot; nor: Slot; rough: Slot }>;
+
+// 1x1 stand-ins so shaders compile and look right before the real ones arrive (no recompiles on swap)
+const flat = (r: number, g: number, b: number) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
+const GREY = flat(128, 128, 128), NORMAL = flat(128, 128, 255), ROUGH = flat(200, 200, 200);
+for (const s of SETS) TEX[s] = { diff: { value: GREY }, nor: { value: NORMAL }, rough: { value: ROUGH } };
+
+let started = false;
+export function loadTextures(gl: THREE.WebGLRenderer) {
+  if (started) return;
+  started = true;
+  const loader = new KTX2Loader().setTranscoderPath("/basis/").detectSupport(gl);
+  for (const s of SETS) for (const k of ["diff", "nor", "rough"] as const) {
+    loader.load(`/tex/${s}_${k}.ktx2`, (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      t.colorSpace = k === "diff" ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      TEX[s][k].value = t;
+    }, undefined, (e) => console.warn(`[jc] texture ${s}_${k} failed`, e));
+  }
+}
+
+// triplanar sampling for buildings: world-space projection, so no uvs needed and nothing stretches.
+// the detail is the albedo divided by its own average, so it only adds grain + weathering, never hue
+export const TRIPLANAR_GLSL = /* glsl */ `
+vec3 jcTriW(vec3 n){ vec3 w = pow(abs(n), vec3(4.0)); return w / (w.x + w.y + w.z); }
+vec3 jcTri(sampler2D t, vec3 p, vec3 w){
+  return texture2D(t, p.zy).rgb * w.x + texture2D(t, p.xz).rgb * w.y + texture2D(t, p.xy).rgb * w.z;
+}
+// whiteout-blended triplanar normal, returned in world space
+vec3 jcTriN(sampler2D t, vec3 p, vec3 n, vec3 w, float k){
+  vec3 tx = texture2D(t, p.zy).xyz * 2.0 - 1.0, ty = texture2D(t, p.xz).xyz * 2.0 - 1.0, tz = texture2D(t, p.xy).xyz * 2.0 - 1.0;
+  tx.xy *= k; ty.xy *= k; tz.xy *= k;
+  tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
+  ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
+  tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+  return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+}
+`;

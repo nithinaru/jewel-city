@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { LOOKS, lerpLook, sunDirection, type Look, type TimeKey } from "@/lib/look";
 import { U } from "@/lib/materials";
+import { loadTextures } from "@/lib/textures";
 import Sky, { skyScene, skyUniforms } from "./fx/Sky";
 import { GradeEffect, HeightFogEffect } from "./fx/effects";
 import Tower from "./world/Tower";
@@ -175,6 +176,7 @@ function TimeDirector() {
 // all three environment maps baked once at load: switching time only swaps a texture (no re-render, no hitch)
 function EnvMaps({ envTime }: { envTime: TimeKey }) {
   const gl = useThree((s) => s.gl), get = useThree((s) => s.get);
+  useEffect(() => loadTextures(gl), [gl]);
   const maps = useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
     const u = { uSunDir: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uSunI: { value: 1 }, uGain: { value: 1 } };

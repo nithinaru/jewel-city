@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { TEX, TRIPLANAR_GLSL, type TexSet } from "./textures";
 
 // uniforms shared by every patched material, so one write changes the whole world
 export const U = {
@@ -31,6 +32,10 @@ export type Finish = {
   emissive?: string;
   emissiveIntensity?: number;
   side?: THREE.Side;
+  tex?: TexSet; // pbr detail set (triplanar)
+  texScale?: number; // meters per texture tile
+  texAmt?: number; // how strongly the albedo detail shows, 0..1
+  texN?: number; // normal strength
 };
 
 const cache = new Map<string, THREE.MeshStandardMaterial>();
@@ -45,27 +50,41 @@ export function finish(f: Finish): THREE.MeshStandardMaterial {
   });
   const grain = f.grain ?? 0.08, scale = f.grainScale ?? 0.6, courses = f.courses ?? 0;
   const flood = f.flood ?? 0, recess = f.recess ?? 0, contact = f.contact ?? 0.25;
+  const tex = f.tex, ts = (f.texScale ?? 2.5).toFixed(3), ta = (f.texAmt ?? 0.6).toFixed(3), tn = (f.texN ?? 0.9).toFixed(3);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
+    if (tex) Object.assign(s.uniforms, { uTexD: TEX[tex].diff, uTexN: TEX[tex].nor, uTexR: TEX[tex].rough });
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos; varying vec3 vWNorm;")
       .replace("#include <project_vertex>", `#include <project_vertex>
         vec4 jcW = vec4(transformed, 1.0);
+        vec3 jcNo = objectNormal;
         #ifdef USE_INSTANCING
           jcW = instanceMatrix * jcW;
+          jcNo = mat3(instanceMatrix) * jcNo;
         #endif
-        vWPos = (modelMatrix * jcW).xyz;`);
+        vWPos = (modelMatrix * jcW).xyz;
+        vWNorm = normalize(mat3(modelMatrix) * jcNo);`);
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vWPos;
+        varying vec3 vWPos; varying vec3 vWNorm;
         uniform float uTime; uniform float uFlood; uniform vec3 uFloodColor; uniform vec3 uRecessColor;
+        ${tex ? "uniform sampler2D uTexD; uniform sampler2D uTexN; uniform sampler2D uTexR;" + TRIPLANAR_GLSL : ""}
         ${NOISE_GLSL}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
+        ${tex ? `vec3 jcTw = jcTriW(vWNorm); vec3 jcP = vWPos / ${ts};
+        vec3 jcD = jcTri(uTexD, jcP, jcTw);
+        float jcAvg = max(dot(textureLod(uTexD, vec2(0.5), 12.0).rgb, vec3(0.333)), 0.05);
+        diffuseColor.rgb *= mix(1.0, dot(jcD, vec3(0.333)) / jcAvg, ${ta});` : ""}
         float jcG = jcFbm(vWPos * ${scale.toFixed(3)});
         diffuseColor.rgb *= mix(1.0 - ${grain.toFixed(3)}, 1.0 + ${grain.toFixed(3)}, jcG);
         ${courses > 0 ? `float jcC = abs(fract(vWPos.y / ${courses.toFixed(3)}) - 0.5);
         diffuseColor.rgb *= mix(0.93, 1.0, smoothstep(0.0, 0.035, 0.5 - jcC));` : ""}
         diffuseColor.rgb *= mix(1.0 - ${contact.toFixed(3)}, 1.0, smoothstep(0.0, 2.2, vWPos.y));`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+        ${tex ? "roughnessFactor = clamp(roughnessFactor * (0.55 + 0.9 * jcTri(uTexR, jcP, jcTw).g), 0.04, 1.0);" : ""}`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        ${tex ? `{ vec3 jcNW = jcTriN(uTexN, jcP, normalize(vWNorm) * (gl_FrontFacing ? 1.0 : -1.0), jcTw, ${tn}); normal = normalize((viewMatrix * vec4(jcNW, 0.0)).xyz); }` : ""}`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         {
           vec3 jcN = inverseTransformDirection(normal, viewMatrix);
@@ -113,31 +132,31 @@ export const PAL = {
 };
 
 export const MAT = {
-  travertine: () => finish({ color: PAL.travertine, grain: 0.07, grainScale: 0.45, courses: 1.25, flood: 0.85 }),
-  travertinePlain: () => finish({ color: PAL.travertine, grain: 0.06, grainScale: 0.5, flood: 0.85 }),
-  tower: () => finish({ color: PAL.travertine, grain: 0.06, grainScale: 0.5, courses: 1.1, flood: 1.6, contact: 0.2 }),
-  towerTrim: () => finish({ color: "#e8dcc0", grain: 0.04, flood: 1.7 }),
-  recess: () => finish({ color: PAL.pink, grain: 0.05, flood: 0.25, recess: 0.22 }),
-  shadowBlue: () => finish({ color: PAL.ultramarine, grain: 0.04, flood: 0.1, recess: 0.15 }),
-  burnt: () => finish({ color: PAL.burntOrange, roughness: 0.6, grain: 0.05, flood: 0.8 }),
-  domeGold: () => finish({ color: PAL.domeGold, roughness: 0.5, metalness: 0.1, grain: 0.04, flood: 0.7 }),
+  travertine: () => finish({ color: PAL.travertine, grain: 0.07, grainScale: 0.45, courses: 1.25, flood: 0.85, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
+  travertinePlain: () => finish({ color: PAL.travertine, grain: 0.06, grainScale: 0.5, flood: 0.85, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
+  tower: () => finish({ color: PAL.travertine, grain: 0.06, grainScale: 0.5, courses: 1.1, flood: 1.6, contact: 0.2, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
+  towerTrim: () => finish({ color: "#e8dcc0", grain: 0.04, flood: 1.7, tex: "plaster", texScale: 2.0, texAmt: 0.5 }),
+  recess: () => finish({ color: PAL.pink, grain: 0.05, flood: 0.25, recess: 0.22, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
+  shadowBlue: () => finish({ color: PAL.ultramarine, grain: 0.04, flood: 0.1, recess: 0.15, tex: "plaster", texScale: 2.0, texAmt: 0.35 }),
+  burnt: () => finish({ color: PAL.burntOrange, roughness: 0.6, grain: 0.05, flood: 0.8, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  domeGold: () => finish({ color: PAL.domeGold, roughness: 0.5, metalness: 0.1, grain: 0.04, flood: 0.7, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
   roof: () => finish({ color: PAL.roofRed, roughness: 0.8, grain: 0.12, grainScale: 1.2, flood: 0.25 }),
   glass: () => finish({ color: PAL.glassGreen, roughness: 0.25, metalness: 0.2, grain: 0.05, flood: 0.4 }),
-  copper: () => finish({ color: PAL.copperGreen, roughness: 0.5, metalness: 0.15, grain: 0.06, flood: 0.6 }),
-  turquoise: () => finish({ color: PAL.turquoise, roughness: 0.6, grain: 0.04, flood: 0.9 }),
-  pink: () => finish({ color: PAL.pink, grain: 0.06, courses: 1.25, flood: 0.55 }),
+  copper: () => finish({ color: PAL.copperGreen, roughness: 0.5, metalness: 0.15, grain: 0.06, flood: 0.6, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  turquoise: () => finish({ color: PAL.turquoise, roughness: 0.6, grain: 0.04, flood: 0.9, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  pink: () => finish({ color: PAL.pink, grain: 0.06, courses: 1.25, flood: 0.55, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
   // tower-only finishes: flood > 1.2 puts them on the roof searchlights, not the low wall floods
-  towerCore: () => finish({ color: "#c9b18c", grain: 0.05, flood: 1.25, contact: 0.1 }),
-  towerGold: () => finish({ color: PAL.domeGold, roughness: 0.4, metalness: 0.3, grain: 0.04, flood: 1.5 }),
+  towerCore: () => finish({ color: "#c9b18c", grain: 0.05, flood: 1.25, contact: 0.1, tex: "plaster", texScale: 2.6, texAmt: 0.7 }),
+  towerGold: () => finish({ color: PAL.domeGold, roughness: 0.4, metalness: 0.3, grain: 0.04, flood: 1.5, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
   // the plates' red + green accents on the tower, red pointed domes, terracotta sculpture
-  towerRed: () => finish({ color: "#a8382c", roughness: 0.7, grain: 0.06, flood: 1.3 }),
-  towerGreen: () => finish({ color: "#4f8460", roughness: 0.7, grain: 0.06, flood: 1.3 }),
-  towerRedDome: () => finish({ color: "#b3452f", roughness: 0.6, grain: 0.08, flood: 1.35 }),
-  towerSculpt: () => finish({ color: "#b07658", roughness: 0.75, grain: 0.12, grainScale: 2, flood: 1.3 }),
+  towerRed: () => finish({ color: "#a8382c", roughness: 0.7, grain: 0.06, flood: 1.3, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  towerGreen: () => finish({ color: "#4f8460", roughness: 0.7, grain: 0.06, flood: 1.3, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  towerRedDome: () => finish({ color: "#b3452f", roughness: 0.6, grain: 0.08, flood: 1.35, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  towerSculpt: () => finish({ color: "#b07658", roughness: 0.75, grain: 0.12, grainScale: 2, flood: 1.3, tex: "plaster", texScale: 1.2, texAmt: 0.5 }),
   // palace domes: green + red like the night colortype; flood > 1.2 so they read lit up high
-  domeGreen: () => finish({ color: "#6f9b68", roughness: 0.55, metalness: 0.1, grain: 0.05, flood: 1.25 }),
-  domeRed: () => finish({ color: "#a9533b", roughness: 0.6, grain: 0.06, flood: 1.25 }),
-  statue: () => finish({ color: "#b8873f", roughness: 0.55, metalness: 0.2, grain: 0.1, grainScale: 2, flood: 1.2 }),
+  domeGreen: () => finish({ color: "#6f9b68", roughness: 0.55, metalness: 0.1, grain: 0.05, flood: 1.25, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  domeRed: () => finish({ color: "#a9533b", roughness: 0.6, grain: 0.06, flood: 1.25, tex: "plaster", texScale: 2.0, texAmt: 0.4, texN: 0.6 }),
+  statue: () => finish({ color: "#b8873f", roughness: 0.55, metalness: 0.2, grain: 0.1, grainScale: 2, flood: 1.2, tex: "plaster", texScale: 1.2, texAmt: 0.4 }),
   lamp: () => finish({ color: PAL.lampGreen, roughness: 0.5, metalness: 0.3, grain: 0.05 }),
   cypress: () => finish({ color: PAL.cypress, roughness: 0.95, grain: 0.25, grainScale: 1.8, contact: 0.1 }),
   foliage: () => finish({ color: PAL.palm, roughness: 0.9, grain: 0.22, grainScale: 2.2, contact: 0.1, side: THREE.DoubleSide, flood: 1.0 }),

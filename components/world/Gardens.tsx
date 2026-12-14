@@ -5,7 +5,9 @@ import * as THREE from "three";
 import { Builder } from "@/lib/builder";
 import { addTrunks, trunksDone } from "@/lib/colliders";
 import { registerSolid } from "@/lib/solid";
-import { MAT, NOISE_GLSL, PAL, U } from "@/lib/materials";
+import { MAT, NOISE_GLSL, U } from "@/lib/materials";
+import { TEX } from "@/lib/textures";
+import roads from "@/lib/roads.json";
 import { cypress, leafMaterial, leafyTree } from "@/lib/trees";
 import world from "@/lib/world.json";
 import Water from "./Water";
@@ -59,64 +61,164 @@ export function paintLayout(px = RECT.px, pal = { LAWN: "#ff0000", SAND: "#00ff0
   rect(ASPH, -600, -440, 640, -410);
   if (!texture) return c;
   const tex = new THREE.CanvasTexture(c);
+  tex.flipY = false; // row 0 is z0: sample it as painted
   tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
   return tex;
 }
 
-function groundMaterial(layout: THREE.Texture) {
+// 2026 street layout, painted from the real road centerlines: r = asphalt, g = paint (128 white, 255 yellow),
+// b = curb. everything else in the district is sidewalk / yards (lawns come from the green mask)
+const RECT26 = { x0: -900, z0: -640, w: 1700, h: 1400, px: 0.5 };
+function paintStreets() {
+  const W = Math.round(RECT26.w / RECT26.px), H = Math.round(RECT26.h / RECT26.px);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  const X = (x: number) => (x - RECT26.x0) / RECT26.px, Z = (z: number) => (z - RECT26.z0) / RECT26.px, S = (m: number) => m / RECT26.px;
+  const R = (roads as unknown as { r: number[][] }).r;
+  const WIDTH = [16, 12, 10, 6]; // curb to curb, meters
+  const path = (r: number[]) => { g.beginPath(); for (let i = 1; i < r.length; i += 2) (i === 1 ? g.moveTo : g.lineTo).call(g, X(r[i]), Z(r[i + 1])); };
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.globalCompositeOperation = "lighter";
+  for (const r of R) { path(r); g.strokeStyle = "#0000ff"; g.lineWidth = S(WIDTH[r[0]] + 0.7); g.stroke(); }
+  g.globalCompositeOperation = "source-over";
+  // asphalt over the curb (keeps the blue ring at the edge); r on, b off
+  for (const r of R) { path(r); g.strokeStyle = "#ff0000"; g.lineWidth = S(WIDTH[r[0]]); g.stroke(); }
+  // paint: double yellow down major + tertiary streets, dashed white lane lines on the majors
+  g.lineCap = "butt";
+  for (const r of R) {
+    if (r[0] > 1) continue;
+    path(r); g.setLineDash([]); g.strokeStyle = "#ffff00"; g.lineWidth = Math.max(1, S(0.35)); g.stroke();
+    if (r[0] === 0) {
+      // lane lines a lane-width either side: offset copies of the polyline
+      for (const off of [-3.6, 3.6]) {
+        g.beginPath();
+        for (let i = 1; i < r.length; i += 2) {
+          const j = Math.min(i, r.length - 4), dx = r[j + 2] - r[j], dz = r[j + 3] - r[j + 1], L = Math.hypot(dx, dz) || 1;
+          const x = r[i] - (dz / L) * off, z = r[i + 1] + (dx / L) * off;
+          (i === 1 ? g.moveTo : g.lineTo).call(g, X(x), Z(z));
+        }
+        g.setLineDash([S(3), S(9)]); g.strokeStyle = "#ff8000"; g.lineWidth = Math.max(1, S(0.2)); g.stroke();
+      }
+    }
+  }
+  g.setLineDash([]);
+  // crosswalks: zebra stripes across every street where three or more meet
+  const ends = new Map<string, { x: number; z: number; dirs: [number, number, number][] }>();
+  for (const r of R) {
+    const n = r.length;
+    for (const [i, j] of [[1, 3], [n - 2, n - 4]]) {
+      const x = r[i], z = r[i + 1], k = Math.round(x / 3) + "," + Math.round(z / 3);
+      const dx = r[j] - x, dz = r[j + 1] - z, L = Math.hypot(dx, dz) || 1;
+      if (!ends.has(k)) ends.set(k, { x, z, dirs: [] });
+      ends.get(k)!.dirs.push([dx / L, dz / L, WIDTH[r[0]]]);
+    }
+  }
+  g.fillStyle = "#ff8000";
+  for (const e of ends.values()) {
+    if (e.dirs.length < 3) continue;
+    for (const [dx, dz, w] of e.dirs) {
+      if (w < 9) continue;
+      const cx = e.x + dx * (w * 0.5 + 3.5), cz = e.z + dz * (w * 0.5 + 3.5);
+      g.save(); g.translate(X(cx), Z(cz)); g.rotate(Math.atan2(dz, dx));
+      for (let k = -w / 2 + 0.6; k < w / 2 - 0.4; k += 1.2) g.fillRect(S(-1.5), S(k), S(3), S(0.6));
+      g.restore();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.flipY = false;
+  tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8;
+  tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  return tex;
+}
+
+function groundMaterial(layout: THREE.Texture, streets: THREE.Texture) {
   const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95 });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, ERA, { uLayout: { value: layout }, uRect: { value: new THREE.Vector4(RECT.x0, RECT.z0, RECT.w, RECT.h) }, uPofa: { value: new THREE.Vector2(world.fineArts.rotunda[0], world.fineArts.rotunda[1]) } });
+    Object.assign(s.uniforms, U, ERA, {
+      uLayout: { value: layout }, uRect: { value: new THREE.Vector4(RECT.x0, RECT.z0, RECT.w, RECT.h) },
+      uStreets: { value: streets }, uRect26: { value: new THREE.Vector4(RECT26.x0, RECT26.z0, RECT26.w, RECT26.h) },
+      uPofa: { value: new THREE.Vector2(world.fineArts.rotunda[0], world.fineArts.rotunda[1]) },
+      tGrassD: TEX.grass.diff, tGrassN: TEX.grass.nor, tSandD: TEX.sand.diff, tSandN: TEX.sand.nor,
+      tPaveD: TEX.paving.diff, tPaveN: TEX.paving.nor, tAsphD: TEX.asphalt.diff, tAsphN: TEX.asphalt.nor,
+      tWalkD: TEX.sidewalk.diff, tWalkN: TEX.sidewalk.nor,
+    });
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vWPos; uniform sampler2D uLayout; uniform vec4 uRect; uniform float uFlood; uniform vec2 uPofa; float jcCity = 0.0;
+        varying vec3 vWPos; uniform sampler2D uLayout; uniform vec4 uRect; uniform sampler2D uStreets; uniform vec4 uRect26;
+        uniform float uFlood; uniform vec2 uPofa; float jcCity = 0.0;
+        uniform sampler2D tGrassD, tGrassN, tSandD, tSandN, tPaveD, tPaveN, tAsphD, tAsphN, tWalkD, tWalkN;
+        vec3 jcNt = vec3(0.0); float jcRough = 0.9;
         ${NOISE_GLSL}
-        ${ERA_GLSL}`)
+        ${ERA_GLSL}
+        // a ground texture, sampled twice at different scales + rotations and blended by noise so it doesn't tile
+        vec3 jcG(sampler2D d, sampler2D n, float sc, float wgt, float macro, inout vec3 nrm){
+          if (wgt < 0.003) return vec3(0.0);
+          vec2 uv = vWPos.xz / sc;
+          vec2 uv2 = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz / (sc * 2.7) + 0.37;
+          vec3 c = mix(texture2D(d, uv).rgb, texture2D(d, uv2).rgb, macro * 0.6);
+          vec3 t = texture2D(n, uv).xyz * 2.0 - 1.0;
+          nrm += t * wgt;
+          return c * wgt;
+        }`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec2 luv = (vWPos.xz - uRect.xy) / uRect.zw;
         vec3 w = texture2D(uLayout, luv).rgb;
         if (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0) w = vec3(0.0, 1.0, 0.0);
-        // break up the edges a little
         float e = jcNoise(vWPos * 0.9) - 0.5;
-        w = clamp(w + e * 0.25, 0.0, 1.0);
+        w = clamp(w + e * 0.18, 0.0, 1.0);
         float pave = clamp(1.0 - w.r - w.g - w.b, 0.0, 1.0);
-        float n1 = jcFbm(vWPos * 0.35), n2 = jcNoise(vWPos * 7.0), n3 = jcFbm(vWPos * 0.04);
-        vec3 lawn = ${hex(PAL.lawn)} * mix(0.78, 1.18, n1) * mix(0.9, 1.08, n3);
-        lawn *= mix(0.94, 1.04, step(0.5, fract(vWPos.x / 4.0))); // mowing stripes
-        vec3 sand = ${hex(PAL.sand)} * mix(0.86, 1.1, n2 * 0.6 + n1 * 0.4);
-        vec3 asph = ${hex(PAL.asphalt)} * mix(0.85, 1.1, n2 * 0.5 + n3 * 0.5);
-        vec2 slab = abs(fract(vWPos.xz / 1.6) - 0.5);
-        float joint = smoothstep(0.47, 0.5, max(slab.x, slab.y));
-        vec3 pav = ${hex(PAL.travertineShade)} * mix(0.9, 1.05, n1) * (1.0 - joint * 0.18);
-        diffuseColor.rgb = lawn * w.r + sand * w.g + asph * w.b + pav * pave;
-        // 2026: concrete sidewalks + asphalt streets between the blocks, marina green and the fine arts lawns
+        float n1 = jcFbm(vWPos * 0.35), n3 = jcFbm(vWPos * 0.04);
+        float macro = smoothstep(0.3, 0.7, jcNoise(vWPos * 0.07));
         float now = jcEraUp(vWPos.xz, 1.0);
+        float old = 1.0 - now;
+        // 1915: lawns, cinnamon sand walks, stone paving, asphalt avenues (tinted toward the guérin palette)
+        vec3 lawn = jcG(tGrassD, tGrassN, 3.0, w.r * old, macro, jcNt) * vec3(0.78, 0.9, 0.62) * mix(0.85, 1.12, n3);
+        lawn *= mix(0.95, 1.04, step(0.5, fract(vWPos.x / 4.0))); // mowing stripes
+        vec3 sand = jcG(tSandD, tSandN, 2.2, w.g * old, macro, jcNt) * vec3(1.18, 0.82, 0.62);
+        vec3 asph = jcG(tAsphD, tAsphN, 4.0, w.b * old, macro, jcNt) * vec3(1.05, 1.0, 0.95);
+        vec3 pav = jcG(tPaveD, tPaveN, 3.2, pave * old, macro, jcNt) * vec3(1.08, 1.0, 0.86);
+        vec3 c1915 = lawn + sand + asph + pav;
+        jcRough = 0.97 * (w.r + w.g) + 0.85 * w.b + 0.7 * pave;
+        diffuseColor.rgb = c1915;
+        // 2026: real streets (asphalt, paint, curbs), sidewalks everywhere else, the marina green + fine arts lawns
         if (now > 0.0) {
-          vec3 street = ${hex(PAL.asphalt)} * mix(0.78, 1.0, n2 * 0.4 + n3 * 0.6);
-          vec3 walk = vec3(0.62, 0.6, 0.56) * mix(0.88, 1.04, n1) * (1.0 - joint * 0.12);
-          vec3 city = mix(street, walk, smoothstep(0.45, 0.6, jcNoise(vWPos * 0.05)));
-          float green = max(smoothstep(-300.0, -340.0, vWPos.z), smoothstep(190.0, 150.0, length(vWPos.xz - uPofa)));
-          city = mix(city, lawn, green);
-          diffuseColor.rgb = mix(diffuseColor.rgb, city, now);
-          pave *= 1.0 - now;
-          // pools of street light every ~35 m at night
+          vec2 suv = (vWPos.xz - uRect26.xy) / uRect26.zw;
+          vec3 st = texture2D(uStreets, suv).rgb;
+          float green = max(smoothstep(-330.0, -350.0, vWPos.z), smoothstep(190.0, 150.0, length(vWPos.xz - uPofa)));
+          float road = st.r, curb = st.b * (1.0 - st.r);
+          green *= clamp(1.0 - road - curb, 0.0, 1.0);
+          float walk = max(0.0, 1.0 - road - curb - green);
+          vec3 c = jcG(tAsphD, tAsphN, 5.0, road * now, macro, jcNt) * 0.85;
+          c += jcG(tWalkD, tWalkN, 2.0, walk * now, macro, jcNt) * vec3(0.95, 0.94, 0.92);
+          c += vec3(0.74, 0.72, 0.68) * curb * now;
+          c += jcG(tGrassD, tGrassN, 3.0, green * now, macro, jcNt) * vec3(0.8, 0.92, 0.62);
+          // paint on the asphalt: white lanes + crosswalks (g ~ 0.5), double yellow center (g ~ 1)
+          float paint = smoothstep(0.3, 0.45, st.g) * road;
+          vec3 paintC = st.g > 0.75 ? vec3(0.85, 0.66, 0.2) : vec3(0.86, 0.86, 0.82);
+          c = mix(c, paintC * mix(0.8, 1.0, n1), paint * now);
+          diffuseColor.rgb = c1915 + c;
+          jcRough = mix(jcRough, mix(0.9, mix(0.75, 0.6, paint), road), now);
+          pave *= old;
+          // pools of street light every ~35 m at night, along the streets
           vec2 lc = fract(vWPos.xz / 35.0) - 0.5;
           jcCity = now * (0.05 + 0.3 * smoothstep(0.32, 0.0, length(lc))) * (green > 0.5 ? 0.3 : 1.0);
         }
         `)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(0.98 * (w.r + w.g) + 0.8 * w.b + 0.75 * pave, 0.5, 1.0);`)
+        roughnessFactor = clamp(jcRough, 0.45, 1.0);`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        { vec3 nW = normalize(vec3(jcNt.x * 0.9, 1.0, jcNt.y * 0.9)); normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz); }`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        totalEmissiveRadiance += diffuseColor.rgb * uFlood * 0.05 * (pave + w.g);
+        totalEmissiveRadiance += diffuseColor.rgb * uFlood * 0.05 * (pave + w.g * old);
         totalEmissiveRadiance += vec3(1.0, 0.76, 0.5) * uFlood * jcCity * 0.9;`);
   };
   return m;
 }
-function hex(c: string) { const k = new THREE.Color(c); return `vec3(${k.r.toFixed(4)}, ${k.g.toFixed(4)}, ${k.b.toFixed(4)})`; }
 
 export const lampGlobe = new THREE.MeshStandardMaterial({ color: "#f6ecd6", emissive: "#ffcf8a", emissiveIntensity: 0, roughness: 0.3 });
 lampGlobe.userData.jcSolo = true;
@@ -318,7 +420,7 @@ export default function Gardens() {
     merged.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
     return { layout: paintLayout() as THREE.CanvasTexture, gardens: getGardens(), poolGeo: merged };
   }, []);
-  const ground = useMemo(() => groundMaterial(layout), [layout]);
+  const ground = useMemo(() => groundMaterial(layout, paintStreets()), [layout]);
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, 1177.5]} receiveShadow material={ground}>
