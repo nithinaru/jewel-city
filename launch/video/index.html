@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #0a0806; --ink: #f6efe2; --font-display: "EB Garamond", serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-display); }
+      #ground { position: absolute; inset: 0; background: var(--ground); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .scene video, .scene img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      #poster-move { position: absolute; inset: 0; }
+      #line { position: absolute; left: 0; right: 0; top: 836px; text-align: center; z-index: 5; }
+      #line-text { display: inline-block; color: var(--ink); font-size: 54px; font-weight: 400; letter-spacing: 0.01em;
+        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+    </style>
+  </head>
+  <body>
+    <!-- jewel city launch reel. shots are frame-stepped renders from the live site (launch/render.mjs).
+         the 1915 poster pushes in and dissolves into our render from the same angle, then hard cuts. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="32.6" data-width="1920" data-height="1080">
+      <div id="ground"></div>
+      <div id="sc-poster-art" class="scene" style="z-index:3">
+        <div id="poster-move" class="clip" data-start="0" data-duration="2.0" data-track-index="1">
+          <img id="poster-img" src="assets/poster-1915-16x9.jpg" alt="The Jewel City, San Francisco 1915 poster" />
+        </div>
+      </div>
+      <div id="sc-poster" class="scene" style="z-index:2">
+        <video id="v-poster" class="clip" src="assets/shots/poster.mp4" data-start="1.2" data-duration="1.8" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-sun" class="scene" style="z-index:1">
+        <video id="v-sun" class="clip" src="assets/shots/sun.mp4" data-start="3.0" data-duration="2.4" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-palaces" class="scene" style="z-index:1">
+        <video id="v-palaces" class="clip" src="assets/shots/palaces.mp4" data-start="5.4" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-pofa" class="scene" style="z-index:1">
+        <video id="v-pofa" class="clip" src="assets/shots/pofa.mp4" data-start="7.6" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-crowd" class="scene" style="z-index:1">
+        <video id="v-crowd" class="clip" src="assets/shots/crowd.mp4" data-start="9.8" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-ford" class="scene" style="z-index:1">
+        <video id="v-ford" class="clip" src="assets/shots/ford.mp4" data-start="12.0" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-arch" class="scene" style="z-index:1">
+        <video id="v-arch" class="clip" src="assets/shots/arch.mp4" data-start="14.2" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-band" class="scene" style="z-index:1">
+        <video id="v-band" class="clip" src="assets/shots/band.mp4" data-start="16.4" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-flight" class="scene" style="z-index:1">
+        <video id="v-flight" class="clip" src="assets/shots/flight.mp4" data-start="18.6" data-duration="3.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-night" class="scene" style="z-index:1">
+        <video id="v-night" class="clip" src="assets/shots/night.mp4" data-start="21.8" data-duration="2.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-smith" class="scene" style="z-index:1">
+        <video id="v-smith" class="clip" src="assets/shots/smith.mp4" data-start="24.0" data-duration="2.0" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-morph" class="scene" style="z-index:1">
+        <video id="v-morph" class="clip" src="assets/shots/morph.mp4" data-start="26.0" data-duration="3.2" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="sc-end" class="scene" style="z-index:1">
+        <video id="v-end" class="clip" src="assets/shots/end.mp4" data-start="29.2" data-duration="3.4" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="line" class="clip" data-start="29.9" data-duration="2.7" data-track-index="2">
+        <span id="line-text">The only building from the 1915 fair still standing.</span>
+      </div>
+    </div>
+    <script>
+      // one shader transition, where it helps: the painted poster melts into the rendered fair
+      window.__hf = window.__hf || {};
+      window.__hf.transitions = [
+        { time: 1.2, duration: 0.8, ease: "power2.inOut", fromScene: "sc-poster-art", toScene: "sc-poster", shader: "domain-warp" },
+      ];
+      const tl = gsap.timeline({ paused: true });
+      // slow push toward the tower across the poster hold + dissolve
+      tl.fromTo("#poster-img", { scale: 1, transformOrigin: "30% 45%" }, { scale: 1.12, duration: 2.0, ease: "none" }, 0);
+      // the line blurs in a beat into the last shot, then holds dead still
+      tl.fromTo("#line-text", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 29.9);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

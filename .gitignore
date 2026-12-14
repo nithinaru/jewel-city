@@ -14,3 +14,8 @@ tsconfig.tsbuildinfo
 shots/look-c*
 shots/look-*
 launch/frames/
+.agents/
+skills-lock.json
+launch/clips/
+launch/video/assets/shots/
+launch/video/.hyperframes/
