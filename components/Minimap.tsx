@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { G, hooks, useGame, type Era } from "@/lib/game";
 import { landmarksFor } from "@/lib/cards";
 import { findSpot } from "@/lib/spots";
-import { grid, SHORE } from "@/lib/solid";
+import { grid, onGridsBuilt, SHORE } from "@/lib/solid";
 import { unlockPointer } from "@/lib/input";
 import { paintLayout, LAYOUT_RECT } from "./world/Gardens";
 import marina from "@/lib/marina.json";
@@ -74,7 +74,9 @@ function paint(era: Era) {
 }
 
 const cache: Partial<Record<Era, HTMLCanvasElement>> = {};
+// painted without buildings until the grids exist, then repainted once they do
 const mapFor = (era: Era) => (cache[era] ??= paint(era));
+onGridsBuilt(() => { delete cache["1915"]; delete cache["2026"]; });
 
 // a little gold pin per landmark (doesn't rotate)
 function pin(g: CanvasRenderingContext2D, x: number, y: number, s: number) {

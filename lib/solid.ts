@@ -177,11 +177,22 @@ function makeGrid(era: SolidEra): Grid {
 let solidEra: SolidEra = "1915";
 export const setSolidEra = (e: SolidEra) => { solidEra = e; };
 export const getSolidEra = () => solidEra;
+// nothing gets built until the scene says every source is registered: an early caller (the minimap mounts
+// before the 3d chunk) gets an empty grid, not cached, instead of a half-built one that sticks
+let ready = false;
+const EMPTY: Grid = { x0: 0, z0: 0, nx: 0, nz: 0, wall: new Uint8Array(0), reach: new Uint8Array(0), hgt: new Uint8Array(0) };
+const listeners = new Set<() => void>();
+export const onGridsBuilt = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 export function grid(era: SolidEra = solidEra) {
+  if (!ready) return EMPTY;
   return (grids[era] ??= makeGrid(era));
 }
 // build both up front (title screen) so an era switch never waits on it
-export function buildGrids() { grid("1915"); grid("2026"); }
+export function buildGrids() {
+  ready = true;
+  grid("1915"); grid("2026");
+  for (const fn of listeners) fn();
+}
 export const gridsBuilt = () => !!grids["1915"] && !!grids["2026"];
 
 // cell lookups. outside the grid: open ground, or the bay north of the shore
