@@ -58,7 +58,9 @@ Built with Next.js, React Three Fiber, three.js and postprocessing.
 ## Credits
 
 - Books and plates: Juliet James, *Palaces and Courts of the Exposition*. Eugen Neuhaus, *The Art of the Exposition*. Ben Macomber, *The Jewel City*. Frank Morton Todd, *The Story of the Exposition*. The PPIE Company's *Official Guide*, *Blue Book* and *Colortypes*. All via the Internet Archive and Project Gutenberg.
-- Lighting history: John Winthrop Hammond, and Gray Brechin on FoundSF.
+- Card photos: five hand-tinted plates cropped from *Colortypes of the Panama-Pacific International Exposition* (Robert A. Reid, 1915), scanned by the Internet Archive. Not in copyright.
+- Lighting history: John Winthrop Hammond (*Men and Volts*, 1941, via the Museum of the City of San Francisco), and Gray Brechin on FoundSF (CC BY-NC-SA 3.0).
+- Golden Gate Bridge and Palace of Fine Arts facts: Wikipedia contributors, CC BY-SA 4.0.
 - Maps: the Museum of the City of San Francisco and the US Geological Survey.
 - 2026 buildings and streets: © Overture Maps Foundation (includes OpenStreetMap data, ODbL).
 - The full list, with what each source was used for, is on the `/sources` page.
