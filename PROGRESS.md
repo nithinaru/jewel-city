@@ -53,7 +53,6 @@ Shipped in this order (add-on brief): perf → living expo + Palace of Fine Arts
 - **Buttons**: bottom-right buttons wear their keys ([E] 2026/1915, [T] Time, [F] Fly, [M] Map, [H] Help). Keys work while the mouse is locked. Buttons don't keep focus, so Space won't re-click them. A controls card shows on spawn, fades after 7 s, [H] toggles it.
 
 Weird stuff / honest notes:
-- Subagents: `Agent` calls were blocked in auto mode because the context-mode plugin rewrites them, so it was all done in one thread.
 - Cars in 2026 are procedural merged meshes, not CC0 models (one draw call per tile was worth more than the look).
 - The Sun fountains' 18 m shaft height is my estimate from photos, nothing in the sources gives a number.
 - No KTX2 yet: textures are generated on the GPU from canvas noise at load (a few MB), so there's nothing big to compress. If real photo textures go in later, they should be KTX2.
