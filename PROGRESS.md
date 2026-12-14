@@ -1,5 +1,22 @@
 # Progress
 
+## v2 (2026-12-13): where it stands
+Live: https://jewel-city.vercel.app (every push to master deploys).
+
+Shipped in this order (add-on brief): perf → living expo + Palace of Fine Arts → film moment → flying → buttons.
+- **Perf**: see the table below. After the expo + PoFA went in it's still 58.8-60 fps in every view.
+- **Living expo (1915 only)** (`components/world/Expo.tsx`): ~3,100 fairgoers in period clothes (standing, seated on benches, ~520 walking loops, animated in the vertex shader so it costs nothing on the CPU), benches, striped kiosks, carts, urns, flower beds, red flagpoles with ochre/cadmium banners (colors from Ben Macomber's book via facts.json), bunting, 12 signs in 1915 lettering, the Court of the Universe colonnade with Calder's 90 Jeweled Star figures and Weinman's two Sun fountains, the Fadgl auto train (one parked, one running the avenue). All instanced, tiled and distance-culled.
+- **Palace of Fine Arts** (`components/world/FineArts.tsx`): the second hero. Arched rotunda + ribbed dome to 160.5 ft, paired columns, Zimm's attic reliefs, the colonnade with Ulric Ellerhusen's weeping women on the flower boxes, the Pompeian-red curved gallery, lagoon with a real mirror. 2026 ages it in the shader (rain streaks, grime, moss) and swaps in grown-up cypress/willow/eucalyptus. Info card has a "then vs now" line. `?spot=palace-of-fine-arts` is a framed shot from across the lagoon. New facts in facts.json (Maybeck, the 1964-74 concrete recast, 2009 retrofit, 160.5 vs 162 ft logged as a disagreement).
+- **Film** (`?film=1`, 24 s): opens on the PoFA across the lagoon in 2026, the same shot morphs to 1915, the fairgoer takes off at 7 s, the camera chases the glide east over the palaces, night at 18.5 s, ends on the floodlit tower + beams with the bay behind.
+- **Flying**: A/D bank-turn, W dives (speeds up), S climbs (slows), eases back to a shallow glide when you let go, walker + horizon roll into turns, camera trails and drops back with speed, fov widens up to +18°, wind streaks over ~22 m/s, landing dip into walking.
+- **Buttons**: bottom-right buttons wear their keys ([E] 2026/1915, [T] Time, [F] Fly, [M] Map, [H] Help). Keys work while the mouse is locked. Buttons don't keep focus, so Space won't re-click them. A controls card shows on spawn, fades after 7 s, [H] toggles it.
+
+Weird stuff / honest notes:
+- Subagents: `Agent` calls were blocked in auto mode because the context-mode plugin rewrites them, so it was all done in one thread.
+- Cars in 2026 are procedural merged meshes, not CC0 models (one draw call per tile was worth more than the look).
+- The Sun fountains' 18 m shaft height is my estimate from photos, nothing in the sources gives a number.
+- No KTX2 yet: textures are generated on the GPU from canvas noise at load (a few MB), so there's nothing big to compress. If real photo textures go in later, they should be KTX2.
+
 ## Performance pass (v2 add-on brief, top priority)
 Measured with `node scripts/dev/perf.mjs` on a prod build, M3 Pro, real Metal GPU, 1512×945 @2x (a MacBook screen). fps is rAF rate (capped at 60).
 
@@ -11,6 +28,19 @@ Measured with `node scripts/dev/perf.mjs` on a prod build, M3 Pro, real Metal GP
 | night 1915 | 42.3 | 224 | 3.66M | 60 | 516 | 1.73M | 1.67x |
 | 2026 street | 36.5 | 128 | 6.96M | 60 | 166 | 0.51M | 1.67x |
 | flying 2026 | 40.4 | 133 | 6.73M | 60 | 225 | 0.93M | 1.8x |
+
+After the living expo + Palace of Fine Arts went in (same machine, same views):
+
+| view | fps | draws | tris |
+|---|---|---|---|
+| spawn 1915 | 60 | 644 | 2.42M |
+| walking the avenue 1915 | 58.8 | 1061 | 3.65M |
+| flying 1915 | 60 | 763 | 3.20M |
+| night 1915 | 60 | 642 | 2.42M |
+| 2026 street | 60 | 183 | 0.61M |
+| flying 2026 | 60 | 454 | 1.43M |
+
+Phone proxy (390×844 @3x): 60 fps in all six, 129-899 draws, 0.48-3.34M tris.
 
 Phone viewport (390×844 @3x, M3 as proxy): 60 fps everywhere at 2x scale, 0.45-2.1M tris.
 Before, the canvas rendered at a fixed 2x (3024×1890). After, auto quality picks the scale.

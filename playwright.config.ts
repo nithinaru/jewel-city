@@ -22,7 +22,7 @@ export default defineConfig({
     timeout: 300_000,
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel: "chromium" } }, // full chromium: the headless shell has no pointer lock
     { name: "mobile", use: { ...devices["iPhone 15"], browserName: "chromium" } },
   ],
 });

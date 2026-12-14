@@ -35,8 +35,8 @@ export function qualityTick(dt: number, busy: boolean): number | null {
   const f = PERF.fps;
   let next = Q.dpr;
   if (f < 50) next = Q.dpr * Math.max(0.7, f / 58);
-  else if (f < 55) next = Q.dpr * 0.92;
-  else if (f > 58.5) { if (++Q.good >= 3) { next = Q.dpr * 1.08; Q.good = 0; } }
+  else if (f < 57) next = Q.dpr * 0.92; // step down a little before it gets visibly rough
+  else if (f > 59) { if (++Q.good >= 3) { next = Q.dpr * 1.08; Q.good = 0; } }
   else Q.good = 0;
   next = Math.round(Math.max(Q.min, Math.min(Q.max, next)) * 100) / 100;
   if (Math.abs(next - Q.dpr) < 0.02) return null;

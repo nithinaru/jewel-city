@@ -39,6 +39,7 @@ export function bindInput(el: HTMLElement) {
   const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
   const down = (e: KeyboardEvent) => {
     if (typing(e)) return;
+    if (e.code === "Escape") unlockPointer(); // browsers do this too, but not every one fires it for synthetic keys
     if (!e.repeat) input.pressed.add(e.code);
     input.keys.add(e.code);
     if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();

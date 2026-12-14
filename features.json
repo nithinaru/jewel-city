@@ -13,14 +13,14 @@
    "title": "Walk, run, look; smooth third-person camera",
    "criteria": "Click locks the pointer (mouse look, sensitivity setting, Esc releases), no drag-to-look on desktop; brisk 4+ m/s walk, ~2x Shift sprint, quick accel, no slide; the camera follows smoothly and never ends up inside a building",
    "test": "tests/f2-walk.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f3",
    "title": "Solid buildings + soft world border",
    "criteria": "Collision from real geometry per era: can't walk through buildings, the Tower of Jewels arch is walkable and its piers solid; soft border: haze, slowdown, steered back, never stops dead",
    "test": "tests/f3-collision.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f4",
@@ -41,7 +41,7 @@
    "title": "Era morph 1915 ↔ 2026",
    "criteria": "E / the 1915 ⇄ 2026 switch morphs the world in 2-3 s as a wave, no frame over 100 ms on era or time switches, collision swaps with the era and you're moved out of any new wall; Fine Arts in both eras, bridge 2026 only",
    "test": "tests/f6-era.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f7",
@@ -62,63 +62,63 @@
    "title": "Phone controls",
    "criteria": "Phones: joystick walks, drag looks, fly button takes off and lands, 30+ fps proxy at phone viewport",
    "test": "tests/f9-mobile.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f10",
    "title": "Film mode",
    "criteria": "?film=1: fixed 20-25 s shot, same frame every run: low across the Palace of Fine Arts lagoon in 2026 golden hour → the same shot morphs to 1915 → the fairgoer takes off, camera chases the glide over the fair → night → floodlit tower + beams with the bay and the Gate strait behind",
    "test": "tests/f10-film.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f11",
    "title": "Fast + light",
    "criteria": "60+ fps walking and flying at 1440x900 on the M3, 50+ at 1440p; total download under 40 MB",
    "test": "tests/f11-perf.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f12",
    "title": "Sources page",
    "criteria": "Sources page lists every source + archive photo credit from facts.json and every 3D asset / texture with its license",
    "test": "tests/f12-sources.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f13",
    "title": "Elytra-style glide",
    "criteria": "F or a double jump takes off; looking down dives and gains speed, pulling up climbs and loses it; F again or ground contact lands you",
    "test": "tests/f13-glide.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f14",
    "title": "GTA-style minimap + full map with fast travel",
    "criteria": "Round minimap that turns with your heading (footprints, paths, bay, landmark pins, arrow); M or tap opens the full map; clicking a landmark fast-travels there; both eras",
    "test": "tests/f14-map.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f15",
    "title": "Rigged 1915 fairgoer + night lantern",
    "criteria": "Rigged, animated human dressed for 1915 with idle / walk / run / glide; at night a lantern lights the ground around them; credited on /sources",
    "test": "tests/f15-character.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f16",
    "title": "Detail + realism: textures, kit, streets, bay, city",
    "criteria": "CC0 PBR textures as KTX2 on buildings + ground; beaux-arts kit detail; 2026 streets with paint, crosswalks, streetlights, parked cars; moving bay with boats per era, headland fog, the Fine Arts lagoon; Pacific Heights + the hills + 2026 skyline behind",
    "test": "tests/f16-world.spec.ts",
-   "passes": false
+   "passes": true
   },
   {
    "id": "f17",
    "name": "Buttons show their keys",
    "criteria": "bottom-right buttons wear their keys ([E] era, [T] Time, [F] Fly, [M] Map, [H] Help); keys work anytime incl. while the mouse is locked; clicking still works and doesn't keep focus; a controls card shows on first spawn, fades after a few seconds, and [H] brings it back",
    "test": "tests/f17-keys.spec.ts",
-   "passes": false
+   "passes": true
   }
  ]
 }

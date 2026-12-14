@@ -184,15 +184,18 @@ function SpeedLines({ on }: { on: boolean }) {
   useEffect(() => {
     if (!on) return;
     const c = ref.current!, g = c.getContext("2d")!;
-    let raf = 0, last = performance.now();
+    let raf = 0, last = performance.now(), hidden = false;
     const lines = Array.from({ length: 70 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), v: 0.6 + Math.random() * 0.8, w: 0.6 + Math.random() * 1.2 }));
     const draw = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-      if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       const k = Math.min(1, Math.max(0, (G.speed - 22) / 30)); // fades in from ~22 m/s
-      if (k > 0.01) {
+      // nothing to draw: hide the layer so the compositor skips it, and don't touch the canvas
+      const idle = k <= 0.01;
+      if (idle !== hidden) { hidden = idle; c.style.display = idle ? "none" : "block"; }
+      if (!idle) {
+        const dpr = Math.min(1.5, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+        if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
         const cx = W / 2, cy = H * 0.46, R = Math.hypot(W, H) * 0.6;
         for (const l of lines) {
           l.r += dt * l.v * (0.6 + k * 1.6);
@@ -206,7 +209,7 @@ function SpeedLines({ on }: { on: boolean }) {
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); g.clearRect(0, 0, c.width, c.height); };
+    return () => { cancelAnimationFrame(raf); g.clearRect(0, 0, c.width, c.height); c.style.display = "none"; };
   }, [on]);
   return <canvas ref={ref} className={styles.speed} aria-hidden="true" />;
 }

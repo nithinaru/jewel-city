@@ -33,7 +33,7 @@ test("can't walk through buildings or off the world, the tower arch is walkable;
   await page.waitForTimeout(500);
   await page.keyboard.down("KeyW");
   let throughInside = false;
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 40; i++) { // ~42 m at a 4.6 m/s walk
     await page.waitForTimeout(250);
     const s = await state(page);
     if (await inside(page, s.player.x, s.player.z)) throughInside = true;

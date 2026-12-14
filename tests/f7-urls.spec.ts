@@ -14,7 +14,9 @@ test("?era, ?time and ?spot load that state directly", async ({ page }) => {
   await expect(page.getByTestId("era-label")).toContainText("2026");
   await expect(page.getByTestId("time-label")).toContainText(/night/i);
   const pofa = LANDMARKS.palace_of_fine_arts;
-  expect(dist2d(s.player, pofa), "standing at the palace of fine arts").toBeLessThan(pofa.r + 60);
+  // the framed shot is from the far shore of the lagoon (all water within ~110 m of the rotunda)
+  expect(dist2d(s.player, pofa), "standing at the palace of fine arts").toBeLessThan(pofa.r + 110);
+  expect(await inside(page, s.player.x, s.player.z), "on dry ground").toBe(false);
 
   await page.goto("/?time=blue");
   await waitReady(page);
@@ -26,7 +28,8 @@ test("?era, ?time and ?spot load that state directly", async ({ page }) => {
     await page.goto(`/?spot=${id}`);
     await waitReady(page);
     s = await state(page);
-    expect(dist2d(s.player, l), `?spot=${id} lands nearby`).toBeLessThan(l.r + 60);
+    const slack = id === "palace_of_fine_arts" ? 110 : 60; // its framed shot is across the lagoon
+    expect(dist2d(s.player, l), `?spot=${id} lands nearby`).toBeLessThan(l.r + slack);
     expect(await inside(page, s.player.x, s.player.z), `?spot=${id} not inside a building`).toBe(false);
   }
   expect(errors).toEqual([]);
