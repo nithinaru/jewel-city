@@ -53,7 +53,10 @@ export function bindInput(el: HTMLElement) {
     if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return;
     input.look.dx += e.movementX; input.look.dy += e.movementY;
   };
-  const click = (e: MouseEvent) => { if (e.button === 0) lockPointer(); };
+  // a click grabs the mouse, a drag doesn't (it'd feel like the page stole your cursor mid-gesture)
+  let downX = 0, downY = 0;
+  const md = (e: MouseEvent) => { downX = e.clientX; downY = e.clientY; };
+  const click = (e: MouseEvent) => { if (e.button === 0 && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) lockPointer(); };
   const lockChange = () => { input.locked = document.pointerLockElement === el; if (!input.locked) input.keys.clear(); emit(); };
   let drag: number | null = null, lx = 0, ly = 0;
   const pd = (e: PointerEvent) => { if (e.pointerType === "mouse" || drag !== null) return; drag = e.pointerId; lx = e.clientX; ly = e.clientY; };
@@ -67,6 +70,7 @@ export function bindInput(el: HTMLElement) {
   window.addEventListener("keyup", up);
   window.addEventListener("blur", blur);
   window.addEventListener("mousemove", mm);
+  el.addEventListener("mousedown", md);
   el.addEventListener("click", click);
   document.addEventListener("pointerlockchange", lockChange);
   el.addEventListener("pointerdown", pd);
@@ -80,6 +84,7 @@ export function bindInput(el: HTMLElement) {
     window.removeEventListener("keyup", up);
     window.removeEventListener("blur", blur);
     window.removeEventListener("mousemove", mm);
+    el.removeEventListener("mousedown", md);
     el.removeEventListener("click", click);
     document.removeEventListener("pointerlockchange", lockChange);
     el.removeEventListener("pointerdown", pd);
