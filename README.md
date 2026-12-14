@@ -1,6 +1,6 @@
 # Jewel City, 1915
 
-**Live: LIVE_URL**
+**Live: https://jewel-city.vercel.app**
 
 Walk around San Francisco's 1915 world's fair at full size in your browser. Press E and the fair sinks into the ground while today's Marina district rises in its place.
 
