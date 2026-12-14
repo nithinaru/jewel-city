@@ -57,7 +57,7 @@
 .gone { opacity: 0; }
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .desk { display: none; } }
-@media (max-width: 640px) { .hint { bottom: auto; top: calc(66px + env(safe-area-inset-top)); white-space: normal; text-align: center; width: calc(100vw - 150px); line-height: 1.4; left: 22px; transform: none; text-align: left; } }
+@media (max-width: 640px) { .hint { bottom: auto; top: calc(66px + env(safe-area-inset-top)); white-space: normal; text-align: center; width: calc(100vw - 156px); line-height: 1.4; left: 138px; transform: none; text-align: left; } }
 
 /* landmark card: bottom left, above the era label. slides up in, fades down out */
 .card {
@@ -104,7 +104,7 @@
 .stick:active .knob { transition: none; }
 .cornerTouch { bottom: calc(160px + env(safe-area-inset-bottom)); }
 @media (max-width: 640px) {
-  .card { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+  .card { bottom: auto; top: calc(134px + env(safe-area-inset-top)); }
 }
 
 .sources {

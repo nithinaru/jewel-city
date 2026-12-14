@@ -174,7 +174,7 @@ function TimeDirector() {
 
 // all three environment maps baked once at load: switching time only swaps a texture (no re-render, no hitch)
 function EnvMaps({ envTime }: { envTime: TimeKey }) {
-  const { gl, scene } = useThree();
+  const gl = useThree((s) => s.gl), get = useThree((s) => s.get);
   const maps = useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
     const u = { uSunDir: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uSunI: { value: 1 }, uGain: { value: 1 } };
@@ -191,9 +191,10 @@ function EnvMaps({ envTime }: { envTime: TimeKey }) {
     return out;
   }, [gl]);
   useEffect(() => {
+    const scene = get().scene;
     scene.environment = maps[envTime];
     scene.environmentIntensity = envTime === "night" ? 0.3 : envTime === "blue" ? 0.6 : 1.0;
-  }, [scene, maps, envTime]);
+  }, [get, maps, envTime]);
   return null;
 }
 

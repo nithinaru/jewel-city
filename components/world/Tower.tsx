@@ -364,6 +364,6 @@ export const getTower = () => (towerGroup ??= tagEra(buildTower().group(), "1915
 registerSolid("1915", getTower);
 
 export default function Tower() {
-  const group = useMemo(getTower, []);
+  const group = useMemo(() => getTower(), []);
   return <primitive object={group} />;
 }

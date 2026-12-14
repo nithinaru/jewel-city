@@ -8,6 +8,7 @@ import { nextTime, TIME_LABEL } from "@/lib/look";
 import { cardFor } from "@/lib/cards";
 import credits from "@/lib/credits.json";
 import styles from "./hud.module.css";
+import Minimap from "./Minimap";
 
 const CREDITS = credits as Record<string, { caption: string; book: string; via: string }>;
 
@@ -187,6 +188,7 @@ export default function Hud() {
   if (film) return null; // clean frames for recording
   return (
     <>
+      <Minimap />
       <EraSwitch era={era} />
       <div className={`${styles.corner} ${touch ? styles.cornerTouch : ""}`}>
         <span className={styles.era} data-testid="era-label">{era}</span>

@@ -210,11 +210,11 @@ registerSolid("both", getFineArts);
 registerSolid("1915", getPalaces);
 
 export function FineArts() {
-  const group = useMemo(getFineArts, []);
+  const group = useMemo(() => getFineArts(), []);
   return <primitive object={group} />;
 }
 
 export default function Palaces() {
-  const group = useMemo(getPalaces, []);
+  const group = useMemo(() => getPalaces(), []);
   return <primitive object={group} />;
 }

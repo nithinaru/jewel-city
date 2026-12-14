@@ -1,0 +1,35 @@
+/* minimap: round, top left, heading up */
+.mini {
+  position: fixed; left: 18px; top: calc(16px + env(safe-area-inset-top)); z-index: 6;
+  width: 180px; height: 180px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: none;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.mini:focus { outline: none; }
+.mini:focus-visible { outline: 1.5px solid rgba(246, 238, 226, 0.75); outline-offset: 3px; }
+.miniCanvas { width: 100%; height: 100%; display: block; border-radius: 50%; opacity: 0.94; }
+.miniKey {
+  position: absolute; right: 6px; bottom: 6px; font: 500 10px/1 -apple-system, system-ui, sans-serif; color: rgba(250, 244, 234, 0.75);
+  border: 1px solid rgba(250, 244, 234, 0.3); border-radius: 4px; padding: 3px 5px; background: rgba(20, 15, 10, 0.5);
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .mini { width: 112px; height: 112px; left: 12px; top: calc(12px + env(safe-area-inset-top)); }
+  .miniKey { display: none; }
+}
+
+/* the big map: full screen, north up, landmark pins you can click to travel */
+.full { position: fixed; inset: 0; z-index: 20; background: rgba(10, 8, 6, 0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: default; }
+.fullCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fullTitle {
+  position: absolute; left: 50%; top: calc(18px + env(safe-area-inset-top)); transform: translateX(-50%); text-align: center; pointer-events: none;
+  font: 400 22px/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #f6eee2; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+.fullTitle span { display: block; margin-top: 6px; font: 300 12px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.06em; opacity: 0.7; }
+.pin {
+  position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px;
+  border: 1px solid rgba(250, 244, 234, 0.3); border-radius: 999px; background: rgba(20, 15, 10, 0.72); color: #f6eee2; cursor: pointer;
+  font: 400 12.5px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.03em; white-space: nowrap;
+  transition: background 140ms ease, transform 140ms ease;
+}
+.pin:hover { background: rgba(60, 44, 24, 0.92); transform: translate(-50%, -50%) scale(1.04); }
+.pinDot { width: 10px; height: 10px; background: #e8b85a; transform: rotate(45deg); border: 1.5px solid rgba(20, 14, 8, 0.85); }
+.pinName { pointer-events: none; }

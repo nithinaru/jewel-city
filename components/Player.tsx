@@ -1,6 +1,6 @@
 "use client";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import * as THREE from "three";
 import { G, hooks, set, useGame } from "@/lib/game";
 import { nearestCard } from "@/lib/cards";
@@ -75,7 +75,7 @@ export function stopGlide() {
 function glideTick(boosting: boolean) {
   const p = THREE.MathUtils.clamp(G.pitch, -1.45, 1.45);
   const v = S.gv;
-  const lx = -Math.sin(G.yaw) * Math.cos(p), ly = Math.sin(p), lz = -Math.cos(G.yaw) * Math.cos(p);
+  const lx = -Math.sin(G.yaw) * Math.cos(p), lz = -Math.cos(G.yaw) * Math.cos(p);
   const mcPitch = -p; // minecraft's pitch is positive looking down
   const hLook = Math.cos(p), hVel = Math.hypot(v.x, v.z);
   const cp = Math.cos(mcPitch) ** 2;
@@ -93,20 +93,21 @@ function glideTick(boosting: boolean) {
   }
 }
 
+// a warm lantern light that follows you (readable at night, nothing by day) + a soft rim from behind.
+// module singletons: three objects we mutate every frame don't belong in react state
+let L: { walker: ReturnType<typeof getWalker>; lantern: THREE.PointLight; rim: THREE.PointLight } | null = null;
+const lights = () => (L ??= { walker: getWalker(), lantern: new THREE.PointLight("#ffcf96", 0, 12, 1.5), rim: new THREE.PointLight("#ffd7a8", 0, 6, 2) });
+
 export default function Player() {
   const started = useGame((g) => g.started);
   const { camera, size, gl, scene } = useThree();
-  const walker = useMemo(() => getWalker(), []);
-  // a warm lantern light that follows you: readable at night, nothing by day
-  const lantern = useMemo(() => {
-    const l = new THREE.PointLight("#ffcf96", 0, 12, 1.5);
-    l.castShadow = false;
-    return l;
-  }, []);
-  const rim = useMemo(() => new THREE.PointLight("#ffd7a8", 0, 6, 2), []);
 
   useEffect(() => bindInput(gl.domElement), [gl]);
-  useEffect(() => { scene.add(lantern, rim); return () => { scene.remove(lantern, rim); }; }, [scene, lantern, rim]);
+  useEffect(() => {
+    const { walker, lantern, rim } = lights();
+    scene.add(walker.root, lantern, rim);
+    return () => { scene.remove(walker.root, lantern, rim); };
+  }, [scene]);
 
   useEffect(() => {
     const v = new THREE.Vector3();
@@ -122,6 +123,7 @@ export default function Player() {
   }, [camera, size]);
 
   useFrame((state, dt) => {
+    const { walker, lantern, rim } = lights();
     const cam = state.camera as THREE.PerspectiveCamera;
     const t = Math.min(dt, 0.1);
     walker.root.visible = G.character && started;
@@ -274,5 +276,5 @@ export default function Player() {
     walker.root.visible = G.character && d > 1.15;
   });
 
-  return <primitive object={walker.root} />;
+  return null;
 }

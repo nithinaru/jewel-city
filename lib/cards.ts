@@ -46,3 +46,12 @@ export function nearestCard(x: number, z: number, era: string, current: string |
   }
   return best;
 }
+
+// hero landmarks that exist in an era, with a point to put a map pin on
+export function landmarksFor(era: string) {
+  return Object.keys(SHAPES).filter((id) => LM[id]?.eras.includes(era)).map((id) => {
+    const s = SHAPES[id];
+    const c = s.kind === "poly" ? { x: s.pts.reduce((a, p) => a + p[0], 0) / s.pts.length, z: s.pts.reduce((a, p) => a + p[1], 0) / s.pts.length } : { x: s.x, z: s.z };
+    return { id, name: LM[id].name, ...c };
+  });
+}

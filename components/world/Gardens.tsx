@@ -24,15 +24,18 @@ const POOL_GAP = 30; // half-gap between the fountain center and the inner pool 
 // ground material map, painted on a canvas: r = lawn, g = cinnamon sand, b = asphalt, black = paving
 const RECT = { x0: -900, z0: -900, w: 1800, h: 1500, px: 0.5 };
 
-function paintLayout() {
-  const W = Math.round(RECT.w / RECT.px), H = Math.round(RECT.h / RECT.px);
+// pal/px: the minimap paints the same layout in its own colors
+export const LAYOUT_RECT = RECT;
+export function paintLayout(px = RECT.px, pal = { LAWN: "#ff0000", SAND: "#00ff00", ASPH: "#0000ff", PAVE: "#000000", BASE: "#8c7300" }, texture = true): THREE.CanvasTexture | HTMLCanvasElement {
+  const RP = { ...RECT, px };
+  const W = Math.round(RECT.w / RP.px), H = Math.round(RECT.h / RP.px);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d")!;
-  const X = (x: number) => (x - RECT.x0) / RECT.px, Z = (z: number) => (z - RECT.z0) / RECT.px, S = (m: number) => m / RECT.px;
+  const X = (x: number) => (x - RP.x0) / RP.px, Z = (z: number) => (z - RP.z0) / RP.px, S = (m: number) => m / RP.px;
   const rect = (col: string, x0: number, z0: number, x1: number, z1: number) => { g.fillStyle = col; g.fillRect(X(Math.min(x0, x1)), Z(Math.min(z0, z1)), S(Math.abs(x1 - x0)), S(Math.abs(z1 - z0))); };
-  const LAWN = "#ff0000", SAND = "#00ff00", ASPH = "#0000ff", PAVE = "#000000";
+  const { LAWN, SAND, ASPH, PAVE } = pal;
   // base: dusty grass + sand past the fair (it melts into the haze out there), lawns across the fair
-  g.fillStyle = "#8c7300"; g.fillRect(0, 0, W, H);
+  g.fillStyle = pal.BASE; g.fillRect(0, 0, W, H);
   rect(LAWN, -700, -520, 700, 330);
   // avenues around and between the palaces (paved with asphalt)
   rect(ASPH, -520, -400, 620, GARDEN.avenue[1]);
@@ -54,6 +57,7 @@ function paintLayout() {
   rect(PAVE, -40, FZ - 4, 40, GARDEN.avenue[1] + 4);
   // the esplanade along the marina
   rect(ASPH, -600, -440, 640, -410);
+  if (!texture) return c;
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
@@ -312,7 +316,7 @@ export default function Gardens() {
     const uvs = new Float32Array((arr.length / 3) * 2);
     for (let i = 0; i < arr.length / 3; i++) { uvs[i * 2] = arr[i * 3] / 50; uvs[i * 2 + 1] = arr[i * 3 + 1] / 50; }
     merged.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-    return { layout: paintLayout(), gardens: getGardens(), poolGeo: merged };
+    return { layout: paintLayout() as THREE.CanvasTexture, gardens: getGardens(), poolGeo: merged };
   }, []);
   const ground = useMemo(() => groundMaterial(layout), [layout]);
   return (

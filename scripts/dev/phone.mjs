@@ -1,0 +1,15 @@
+import { chromium, devices } from "@playwright/test";
+const b = await chromium.launch({ channel: "chromium", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const ctx = await b.newContext({ ...devices["iPhone 15"] });
+const p = await ctx.newPage();
+p.on("pageerror", (e) => console.log("pageerror", e.message));
+p.on("console", (m) => m.type() === "error" && console.log("err", m.text()));
+await p.goto("http://localhost:3100/");
+await p.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 90000 });
+await p.getByRole("button", { name: /play/i }).tap();
+await p.waitForTimeout(1500);
+await p.getByTestId("fly-button").tap();
+await p.waitForTimeout(2500);
+console.log(await p.evaluate(() => JSON.stringify({ mode: window.__jc.mode, y: window.__jc.player.y })));
+await p.screenshot({ path: "shots/v2-phone.png" });
+await b.close();

@@ -281,7 +281,7 @@ export function safeAt(x: number, z: number, era: SolidEra = solidEra) {
 export function nearestSafe(x: number, z: number, era: SolidEra = solidEra, maxR = 400): { x: number; z: number } | null {
   if (safeAt(x, z, era)) return { x, z };
   const g = grid(era);
-  let i0 = Math.floor((x - g.x0) / CELL), j0 = Math.floor((z - g.z0) / CELL);
+  const i0 = Math.floor((x - g.x0) / CELL); let j0 = Math.floor((z - g.z0) / CELL);
   if (i0 < 0 || j0 < 0 || i0 >= g.nx || j0 >= g.nz) { // outside the grid: only the bay can be in the way
     return { x, z: Math.max(z, SHORE + 2) };
   }
