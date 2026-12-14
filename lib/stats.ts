@@ -15,4 +15,5 @@ export const STATS = {
   life: { gulls: 0, pigeons: 0 }, // Life.tsx: birds placed
   props: 0, // benches, kiosks, carts, planters, beds, flagpoles
   hall: { people: 0, cars: 0 }, // Halls.tsx: the palace of transportation interior
+  gallery: { rooms: 0, paintings: 0, people: 0 }, // Gallery.tsx: the fine arts galleries
 };

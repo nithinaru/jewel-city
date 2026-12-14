@@ -230,7 +230,7 @@ function signPlane(i: number, w: number) {
 }
 
 // skylights by day, arc lamps by night (set per frame from the time of day)
-const sky = new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#fff4dc", emissiveIntensity: 1.2, roughness: 1 });
+export const sky = new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#fff4dc", emissiveIntensity: 1.2, roughness: 1 });
 const lamp = new THREE.MeshStandardMaterial({ color: "#2a2620", emissive: "#ffd9a0", emissiveIntensity: 0.4, roughness: 0.5 });
 sky.userData.jcSolo = lamp.userData.jcSolo = true;
 
@@ -397,7 +397,7 @@ export default function Halls() {
   useFrame(({ camera }) => {
     // the inside only shows through the portals: from up high or far off it's just draw calls
     const c = camera.position, dx = Math.max(0, Math.abs(c.x - TP.x) - TP.w / 2), dz = Math.max(0, Math.abs(c.z - TP.z) - TP.d / 2);
-    parts.group.visible = c.y < CEIL + 6 && Math.hypot(dx, dz) < 160;
+    build().group.visible = c.y < CEIL + 6 && Math.hypot(dx, dz) < 160;
     const n = U.uFlood.value;
     sky.emissiveIntensity = 1.25 * (1 - n) + 0.05;
     lamp.emissiveIntensity = 0.5 + n * 3.0;

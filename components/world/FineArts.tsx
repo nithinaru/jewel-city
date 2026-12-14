@@ -43,7 +43,7 @@ function place(g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0,
 }
 // a draped standing figure, 1 m tall (scale it). faces +z
 let STAND: THREE.BufferGeometry | null = null;
-function standing() {
+export function standing() {
   if (STAND) return STAND;
   const robe = new THREE.LatheGeometry([[0.001, 0], [0.17, 0], [0.15, 0.2], [0.12, 0.45], [0.11, 0.6], [0.001, 0.62]].map(([r, h]) => new THREE.Vector2(r, h)), 9);
   const parts = [
@@ -236,16 +236,54 @@ function colonnade(b: Builder, mt: Record<keyof typeof M, THREE.Material>) {
 
 // the gallery: the curved exhibition hall behind (pompeian red in 1915), pilasters and a cornice on its
 // lagoon face, three entrance portals with figures in the niches
+// the lagoon face as a smooth curve, and the three entrance portals on it (the gallery inside is Gallery.tsx)
+export const GALLERY_CURVE = new THREE.CatmullRomCurve3(INNER.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
+export const GALLERY_CEIL = 8;
+export function galleryPortals() {
+  const curve = GALLERY_CURVE, L = curve.getLength(), n = Math.floor(L / 8.5), out: { x: number; z: number; nx: number; nz: number; u: number }[] = [];
+  for (let i = 4; i <= n; i += 9) {
+    const u = i / n, p = curve.getPointAt(u), tg = curve.getTangentAt(u);
+    let nx = -tg.z, nz = tg.x;
+    if (nx * (LAGOON_SIDE[0] - p.x) + nz * (LAGOON_SIDE[1] - p.z) < 0) { nx = -nx; nz = -nz; }
+    if (Math.hypot(p.x - RX, p.z - RZ) < R_OUT + 2) continue;
+    out.push({ x: p.x, z: p.z, nx, nz, u }); // n points out of the gallery, toward the lagoon
+  }
+  return out;
+}
+
 function gallery(b: Builder, mt: Record<keyof typeof M, THREE.Material>) {
   const ring = world.fineArts.ring as [number, number][];
   const s = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const g = new THREE.ExtrudeGeometry(s, { depth: 16.5, bevelEnabled: false });
-  g.rotateX(-Math.PI / 2);
-  b.add(mt.red, g);
+  // hollow: a wall along every edge of the footprint, broken where the portals open onto the lagoon
+  const doors = galleryPortals();
+  let area = 0;
+  for (let i = 0; i < ring.length - 1; i++) area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+  const inward = area > 0 ? 1 : -1;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [ax, az] = ring[i], [bx, bz] = ring[i + 1], L = Math.hypot(bx - ax, bz - az);
+    if (L < 0.5) continue;
+    const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * inward, nz = ux * inward;
+    const cuts: [number, number][] = [];
+    for (const d of doors) {
+      const t = (d.x - ax) * ux + (d.z - az) * uz, off = Math.abs((d.x - ax) * nx + (d.z - az) * nz);
+      if (t > 2.5 && t < L - 2.5 && off < 2.5) cuts.push([t - 2.2, t + 2.2]);
+    }
+    let t0 = -0.45;
+    const ry = Math.atan2(-uz, ux);
+    const seg = (a0: number, a1: number, y = 0, h = 16.5) => {
+      const m = (a0 + a1) / 2;
+      b.add(mt.red, new THREE.BoxGeometry(a1 - a0, h, 0.9), ax + ux * m + nx * 0.45, y + h / 2, az + uz * m + nz * 0.45, ry);
+    };
+    for (const [c0, c1] of cuts.sort((p, q) => p[0] - q[0])) { seg(t0, c0); seg(c0, c1, 7.5, 9); t0 = c1; }
+    seg(t0, L + 0.45);
+  }
+  const ceil = new THREE.ShapeGeometry(new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, z))));
+  ceil.rotateX(Math.PI / 2); // (x, z) shape turned flat, facing down
+  b.add(finish({ color: "#e8dcc6", age: "#d6c8ae", grain: 0.04 }), ceil, 0, GALLERY_CEIL, 0);
   const roof = new THREE.ExtrudeGeometry(s, { depth: 0.8, bevelEnabled: false });
   roof.rotateX(-Math.PI / 2);
   b.add(mt.trim, roof, 0, 16.5, 0);
-  const curve = new THREE.CatmullRomCurve3(INNER.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
+  const curve = GALLERY_CURVE;
   const L = curve.getLength(), n = Math.floor(L / 8.5);
   for (let i = 0; i <= n; i++) {
     const u = i / n, p = curve.getPointAt(u), tg = curve.getTangentAt(u);
@@ -253,9 +291,10 @@ function gallery(b: Builder, mt: Record<keyof typeof M, THREE.Material>) {
     if (nx * (LAGOON_SIDE[0] - p.x) + nz * (LAGOON_SIDE[1] - p.z) < 0) { nx = -nx; nz = -nz; }
     if (Math.hypot(p.x - RX, p.z - RZ) < R_OUT + 2) continue;
     const ry = Math.atan2(nx, nz);
-    b.add(mt.trim, new THREE.BoxGeometry(1.4, 16.5, 0.6), p.x + nx * 0.4, 8.25, p.z + nz * 0.4, ry);
-    if (i % 9 === 4) { // a portal: framed door, pediment, a figure in a niche each side
-      b.add(mt.shade, new THREE.BoxGeometry(4.2, 7.5, 0.4), p.x + nx * 0.6, 3.75, p.z + nz * 0.6, ry);
+    if (i % 9 !== 4) b.add(mt.trim, new THREE.BoxGeometry(1.4, 16.5, 0.6), p.x + nx * 0.4, 8.25, p.z + nz * 0.4, ry);
+    else b.add(mt.trim, new THREE.BoxGeometry(5.6, 9, 0.6), p.x + nx * 0.4, 12, p.z + nz * 0.4, ry); // over the door
+    if (i % 9 === 4) { // a portal: framed door (open in 1915, shut today: Gallery.tsx), pediment, a figure in a niche each side
+      for (const sd of [-1, 1]) b.add(mt.trim, new THREE.BoxGeometry(0.5, 7.5, 1.2), p.x + nx * 0.6 + nz * sd * 2.35, 3.75, p.z + nz * 0.6 - nx * sd * 2.35, ry);
       b.add(mt.trim, new THREE.BoxGeometry(6.0, 1.2, 1.2), p.x + nx * 0.9, 8.1, p.z + nz * 0.9, ry);
       for (const sd of [-1, 1]) {
         const tx = nz * sd * 3.4, tz = -nx * sd * 3.4;

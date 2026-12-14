@@ -20,6 +20,8 @@ const FRAMED: Record<string, { x: number; z: number; yaw: number }> = {
   palace_of_fine_arts: at(-528, -14, -624.5, -131.9),
   // inside the palace of transportation, at the head of the ford line, looking down it
   ford_line: at(124, -204.5, 150, -213),
+  // in the fine arts galleries: the north room, looking down the line of doorways
+  fine_arts_galleries: at(-625.9, 4.7, -652.6, -27.7),
 };
 
 // walks round the landmark from the preferred side until there's open ground (whatever era is solid)

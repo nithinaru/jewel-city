@@ -19,6 +19,7 @@ import FineArts from "./world/FineArts";
 import Expo from "./world/Expo";
 import Life from "./world/Life";
 import Halls from "./world/Halls";
+import Gallery from "./world/Gallery";
 import Marina from "./world/Marina";
 import Bridge, { bridgeLights } from "./world/Bridge";
 import { ERA } from "@/lib/era";
@@ -118,7 +119,7 @@ const MORPH = { dur: 2.4, p: 1, from: G.eraT, to: G.eraT, warm: 0 }; // starts w
 function EraDirector() {
   const { scene } = useThree();
   // dev only: lets scripts/dev probes toggle groups to find what costs frames
-  if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") (window as unknown as { __jcScene: THREE.Scene }).__jcScene = scene;
+  useEffect(() => { if (process.env.NODE_ENV !== "production") (window as unknown as { __jcScene: THREE.Scene }).__jcScene = scene; }, [scene]);
   useFrame((_, dt) => {
     if (G.film) {
       const e = filmEra(G.film.t);
@@ -385,6 +386,7 @@ export default function Scene() {
       <FineArts />
       <Expo />
       <Halls />
+      <Gallery />
       <Life />
       <Marina />
       <Bridge />

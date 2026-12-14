@@ -241,11 +241,21 @@ export function distance(x: number, z: number, minH = 0, pad = 6) {
 export const inside = (x: number, z: number) => solidAt(x, z);
 
 // roofs over halls you can walk into: the grid only knows walls, so a flyer needs to be told the hall has a lid
-type Roof = { era: SolidEra | "both"; x0: number; z0: number; x1: number; z1: number; lo: number; hi: number };
+type Roof = { era: SolidEra | "both"; x0: number; z0: number; x1: number; z1: number; lo: number; hi: number; poly?: number[][] };
 const roofs: Roof[] = [];
 export function addRoof(era: SolidEra | "both", x0: number, z0: number, x1: number, z1: number, lo: number, hi: number) { roofs.push({ era, x0, z0, x1, z1, lo, hi }); }
+// a roof over any footprint (the fine arts gallery is a crescent)
+export function addRoofPoly(era: SolidEra | "both", poly: number[][], lo: number, hi: number) {
+  const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]);
+  roofs.push({ era, x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), lo, hi, poly });
+}
+const inPoly = (p: number[][], x: number, z: number) => {
+  let c = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
+  return c;
+};
 export function roofAt(x: number, z: number, era: SolidEra = solidEra) {
-  for (const r of roofs) if ((r.era === "both" || r.era === era) && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) return r;
+  for (const r of roofs) if ((r.era === "both" || r.era === era) && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1 && (!r.poly || inPoly(r.poly, x, z))) return r;
   return null;
 }
 
