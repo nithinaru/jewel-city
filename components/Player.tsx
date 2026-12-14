@@ -221,7 +221,9 @@ export default function Player() {
       G.yaw = wrap(G.yaw - side * FLY.turn * t);
       G.pitch = THREE.MathUtils.clamp(G.pitch - fwd * FLY.pitchRate * t, -1.4, 1.2);
       S.calm = Math.max(0, S.calm - t);
-      if (fwd === 0 && now - S.lastLook > FLY.levelAfter && S.boost <= 0 && S.calm <= 0) G.pitch += (FLY.level - G.pitch) * (1 - Math.exp(-t * 0.9));
+      // auto-level only ever lifts a steep dive back up. it never pulls your view down (that felt like the
+      // game grabbing the mouse while you stalled and fell)
+      if (fwd === 0 && G.pitch < FLY.level && now - S.lastLook > FLY.levelAfter && S.boost <= 0 && S.calm <= 0) G.pitch += (FLY.level - G.pitch) * (1 - Math.exp(-t * 0.9));
       // fixed 20 Hz ticks, rendered between the last two
       S.acc += t;
       while (S.acc >= TICK) {

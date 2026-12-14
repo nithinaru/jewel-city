@@ -19,3 +19,11 @@ skills-lock.json
 launch/clips/
 launch/video/assets/shots/
 launch/video/.hyperframes/
+
+# local only: test screenshots, launch video sources, dev probes
+shots/
+launch/
+scripts/dev/
+scripts/probe*.mjs
+scripts/fps2026.mjs
+scripts/compare.py
